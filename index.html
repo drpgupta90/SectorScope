@@ -4576,6 +4576,8 @@ async function fetchLiveData(){
         if(newSt) renderCard(sec,newSt);
       });
       if(typeof tlRenderIfVisible==='function') tlRenderIfVisible();
+      var tlPage=document.getElementById('page-tl');
+      if(tlPage && tlPage.style.display!=='none' && typeof tlFetchNiftyLive==='function') tlFetchNiftyLive();
     }
   }catch(e){
     console.warn('[live] feed unavailable:',e.message);
@@ -9742,6 +9744,20 @@ var _tlTsCache  = {};   // name -> {data, ts[]}
 function tlMetricLabel(m){ return m==='pe'?'P/E':m==='pb'?'P/B':m==='eps'?'EPS':'Price'; }
 
 /* ── data access ─────────────────────────────────────────────────── */
+/* Live Nifty 50 price from the worker's /nifty50 route (the /live feed
+   carries sectors only). Fetched only while the Timeline is open. */
+function tlFetchNiftyLive(){
+  return fetch(WORKER_BASE+'/nifty50',{redirect:'follow'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){
+      var p=parseFloat(j&&j.price);
+      if(isFinite(p)&&p>0){
+        tlNiftyLive={price:p,asOf:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+        tlRenderIfVisible();
+      }
+    })
+    .catch(function(e){ console.warn('[tl] nifty50 live unavailable:',e.message); });
+}
 function tlRows(name){
   var d=dataCache[name] || [];
   return (TL.metric==='price') ? tlLiveRows(name,d) : d;
@@ -10418,6 +10434,7 @@ function tlEnter(){
     if(load) load.style.display='none';
     tlSyncDates(); tlBuildLegend(); tlRender();
   });
+  tlFetchNiftyLive();
 }
 function tlRenderIfVisible(){
   var p=document.getElementById('page-tl');
