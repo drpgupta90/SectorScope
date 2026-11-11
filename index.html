@@ -3362,6 +3362,9 @@ var LIVE_NAME_MAP={
   /* NIFTY (Nifty50) is intentionally omitted — not one of our sectors */
 };
 var liveCache={};  /* keyed by our sector name: {price,pe,pb,asOf} */
+/* Nifty 50 live price — kept OUT of liveCache so the home page and
+   detectAppendState are unaffected. Used only by the Timeline. */
+var tlNiftyLive=null;
 /* Cross-sector inference of whether the daily-append cron has run yet today.
    'pre-append'  = live differs from last historical row in ≥1 sector
                    → either market is open, or market closed but cron hasn't
@@ -4540,7 +4543,10 @@ async function fetchLiveData(){
         pb   =parseFloat(r.PB||r.pb||r['P/B']||r.pbRatio);
       }
       var mapped=LIVE_NAME_MAP[name];
-      if(!mapped){ unmapped.push(name); return; }
+      if(!mapped){
+        if((name==='NIFTY 50'||name==='NIFTY')&&!isNaN(price)&&price>0){ tlNiftyLive={price:price,asOf:asOf}; return; }
+        unmapped.push(name); return;
+      }
       /* If EPS wasn't read directly from column 4, derive from price/PE */
       if(isNaN(eps)&&!isNaN(price)&&price>0&&!isNaN(pe)&&pe>0) eps=price/pe;
       liveCache[mapped]={
@@ -4569,6 +4575,7 @@ async function fetchLiveData(){
         var newSt=computeStats(dataCache[name],liveCache[name]);
         if(newSt) renderCard(sec,newSt);
       });
+      if(typeof tlRenderIfVisible==='function') tlRenderIfVisible();
     }
   }catch(e){
     console.warn('[live] feed unavailable:',e.message);
@@ -4596,7 +4603,7 @@ function loadAllStaggered(){
   for(var i=0;i<SECTORS.length;i++) loadSector(SECTORS[i]);
 }
 function reloadAll(){
-  loadedCount=0;failedCount=0;statCache={};dataCache={};liveCache={};
+  loadedCount=0;failedCount=0;statCache={};dataCache={};liveCache={};tlNiftyLive=null;
   appendState='pre-append';
   var chip=document.getElementById('live-chip');
   if(chip) chip.classList.remove('visible');
@@ -9735,7 +9742,39 @@ var _tlTsCache  = {};   // name -> {data, ts[]}
 function tlMetricLabel(m){ return m==='pe'?'P/E':m==='pb'?'P/B':m==='eps'?'EPS':'Price'; }
 
 /* ── data access ─────────────────────────────────────────────────── */
-function tlRows(name){ return dataCache[name] || []; }
+function tlRows(name){
+  var d=dataCache[name] || [];
+  return (TL.metric==='price') ? tlLiveRows(name,d) : d;
+}
+/* Live "today" point for the Price metric, same live price as the home
+   page. Added only when the live price is newer than the last EOD row:
+   skipped before the open / on holidays (live == last close) and after
+   the evening append (last row already dated today). With a Nifty
+   baseline, sector live points need a live Nifty too, else the gap would
+   mix today's sector price with yesterday's Nifty. */
+var _tlLiveAug={};
+function tlDayKey(ms){ return new Date(ms+19800000).toISOString().slice(0,10); }  /* IST day */
+function tlLivePrice(name){
+  if(name==='Nifty 50') return tlNiftyLive ? tlNiftyLive.price : NaN;
+  var l=liveCache[name]; return (l&&isFinite(l.price)&&l.price>0) ? l.price : NaN;
+}
+function tlLiveRows(name,d){
+  if(!d.length || name==='Gold') return d;
+  var lp=tlLivePrice(name); if(!isFinite(lp)) return d;
+  if(name!=='Nifty 50' && TL.baseline==='nifty' && !isFinite(tlLivePrice('Nifty 50'))) return d;
+  var last=d[d.length-1], lastMs=new Date(last.date).getTime();
+  if(!isFinite(lastMs)) return d;
+  if(isFinite(last.price) && Math.abs(lp-last.price)<=0.01) return d;
+  var todayKey=tlDayKey(Date.now()), lastKey=tlDayKey(lastMs);
+  if(lastKey>=todayKey) return d;
+  var c=_tlLiveAug[name];
+  if(c && c.src===d && c.price===lp && c.day===todayKey) return c.rows;
+  var days=Math.round((Date.parse(todayKey)-Date.parse(lastKey))/864e5);
+  var row={date:new Date(lastMs+days*864e5).toISOString(), price:lp, pe:NaN, pb:NaN, eps:NaN, live:true};
+  c={src:d, price:lp, day:todayKey, rows:d.concat([row])};
+  _tlLiveAug[name]=c;
+  return c.rows;
+}
 function tlTs(name){
   var d=tlRows(name), c=_tlTsCache[name];
   if(!c || c.data!==d){ c={data:d, ts:d.map(function(r){return new Date(r.date).getTime();})}; _tlTsCache[name]=c; }
@@ -9776,6 +9815,9 @@ function tlColor(name){
 function tlWindow(){
   var nrows=tlRows('Nifty 50');
   var maxMs = nrows.length ? tlTs('Nifty 50')[nrows.length-1] : Date.now();
+  /* A live "today" point may exist on sectors even when Nifty has none —
+     stretch the window end so it is not clipped. */
+  SECTORS.forEach(function(s){ var t=tlTs(s.name); if(t.length && t[t.length-1]>maxMs) maxMs=t[t.length-1]; });
   if(TL.from && TL.to) return {from:TL.from, to:TL.to, max:maxMs};
   if(TL.range==='All'){
     var min=maxMs;
