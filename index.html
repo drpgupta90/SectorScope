@@ -2926,7 +2926,7 @@ html.light .cm-paywall{background:rgba(238,241,248,.7)}
       <dt>% of Ref</dt><dd>Value at Buy divided by the Weighted Ref on the signal date — the same <code class="hp-c">% of ref</code> number the dashboard card shows. Because a signal only fires within ±1% of your threshold, this sits close to the threshold you set; for dual-metric runs it shows both PE and PB.</dd>
       <dt>EPS %</dt><dd>EPS as a % of the sector's max-ever EPS at that signal date. Low values (below 50%) flag potential value traps — the sector was cheap because earnings had collapsed. High values (above 85%) mean the cheapness was price-driven, not earnings-driven — usually higher quality signals.</dd>
       <dt>Duration <em>(valuation-mode only)</em></dt><dd>Months from buy to sell. Closed trades reached the recovery threshold within the data window; trades labelled <em>(open)</em> never crossed the threshold — their CAGR is extrapolated from the latest available price over the elapsed time, so treat them as estimates, not realised outcomes.</dd>
-      <dt>Outcome</dt><dd>Four sub-columns reflecting your chosen sell trigger: <strong>Price at Sell</strong> (the index level when the trade closed), <strong>Absolute Return</strong> (total price change, not annualised), <strong>CAGR</strong> (annualised return), and <strong>vs Nifty 50</strong> (sector CAGR minus Nifty 50 CAGR over the same period — positive means the sector beat the index). The vs Nifty 50 column requires <strong>SectorScope Plus</strong>.</dd>
+      <dt>Outcome</dt><dd>Five sub-columns reflecting your chosen sell trigger: <strong>Price at Sell</strong> (the index level when the trade closed), <strong>% of Ref</strong> (the P/E or P/B on the sell date as a % of that date's weighted ref — compare it with the buy-side % of Ref: a big rise means the return came from re-rating, little change means it came from earnings growth; for open trades it's today's reading), <strong>Absolute Return</strong> (total price change, not annualised), <strong>CAGR</strong> (annualised return), and <strong>vs Nifty 50</strong> (sector CAGR minus Nifty 50 CAGR over the same period — positive means the sector beat the index). The vs Nifty 50 column requires <strong>SectorScope Plus</strong>.</dd>
       <dt>Signals count</dt><dd>How many matching dates the engine found. Very low counts (1–3) should be treated as anecdote, not statistics.</dd>
       <dt>Avg CAGR</dt><dd>Annualised return averaged across all closed signal dates. The vs Nifty 50 column lets you see whether these returns were genuinely alpha or just riding the broader market.</dd>
       <dt>Avg Absolute Return</dt><dd>Total price-change return averaged across all closed signal dates — not annualised. Especially useful in valuation-based mode, where hold times scatter widely and CAGR alone can flatter short trades. A 5% absolute return over 3 months annualises to ~22% CAGR, the same headline number as a 50% absolute return over 24 months — very different bets that this stat lets you see at a glance.</dd>
@@ -5336,7 +5336,7 @@ function _fwdReturnRow(data, buyIdx, months){
   for(var k=buyIdx+1; k<data.length; k++){
     var sp=data[k].price;
     if(new Date(data[k].date)>=tgt && sp>0){
-      return {cagr:Math.pow(sp/bp, 12/months)-1, open:false, sellPrice:sp, exitMonths:months};
+      return {cagr:Math.pow(sp/bp, 12/months)-1, open:false, sellPrice:sp, exitMonths:months, sellIdx:k};
     }
   }
   /* No closed trade — extrapolate from latest row if ≥ ~18 days elapsed
@@ -5345,7 +5345,7 @@ function _fwdReturnRow(data, buyIdx, months){
     var lp=data[m].price;
     if(lp>0){
       var el=(new Date(data[m].date)-bd)/MS_YEAR;
-      if(el>0.05) return {cagr:Math.pow(lp/bp, 1/el)-1, open:true, sellPrice:lp, exitMonths:el*12};
+      if(el>0.05) return {cagr:Math.pow(lp/bp, 1/el)-1, open:true, sellPrice:lp, exitMonths:el*12, sellIdx:m};
     }
   }
   return {cagr:null, open:true, sellPrice:null, exitMonths:null};
@@ -5394,12 +5394,12 @@ function _fwdReturnVal(data, buyIdx, didCross, maxYears){
          annualises to absurd numbers — skip and let the next clean cross
          qualify instead. */
       if(el<=0.05) continue;
-      return {cagr:Math.pow(sp/bp, 1/el)-1, open:false, sellPrice:sp, exitMonths:el*12};
+      return {cagr:Math.pow(sp/bp, 1/el)-1, open:false, sellPrice:sp, exitMonths:el*12, sellIdx:k};
     }
     /* Trigger hasn't fired yet (any earlier cross would have returned
        above) and we've reached the cap → force-close here. */
     if(capTs!==null && rowTs>=capTs && el>0.05){
-      return {cagr:Math.pow(sp/bp, 1/el)-1, open:false, sellPrice:sp, exitMonths:el*12, capped:true};
+      return {cagr:Math.pow(sp/bp, 1/el)-1, open:false, sellPrice:sp, exitMonths:el*12, capped:true, sellIdx:k};
     }
   }
   /* Trigger never fired within available data → treat as still-open and
@@ -5408,7 +5408,7 @@ function _fwdReturnVal(data, buyIdx, didCross, maxYears){
     var lp=data[m].price;
     if(lp>0){
       var el2=(new Date(data[m].date).getTime()-bd)/MS_YEAR;
-      if(el2>0.05) return {cagr:Math.pow(lp/bp, 1/el2)-1, open:true, sellPrice:lp, exitMonths:el2*12};
+      if(el2>0.05) return {cagr:Math.pow(lp/bp, 1/el2)-1, open:true, sellPrice:lp, exitMonths:el2*12, sellIdx:m};
     }
   }
   return {cagr:null, open:true, sellPrice:null, exitMonths:null};
@@ -5645,6 +5645,19 @@ function _btCompute(){
   function fwdReturnVal(buyIdx, predicate){ return _fwdReturnVal(data, buyIdx, predicate, valMaxYears); }
   var niftyFwdReturn = _niftyFwdReturn;
 
+  /* sellpct-v1 */
+  /* Metric as % of weighted ref on the exit row (r.sellIdx). Uses the
+     worker-shipped point-in-time ref on that row; NaN when the row has
+     no ref (old cached response) — the table shows "—". For open trades
+     this is the latest row, i.e. where the trade stands today. */
+  function sellPctOf(r, field){
+    if(!r || r.sellIdx==null) return NaN;
+    var sr=data[r.sellIdx]; if(!sr) return NaN;
+    var cur=sr[field], ref=sr[field==='pe'?'peRef':'pbRef'];
+    if(!cur || isNaN(cur) || cur<=0 || !ref || isNaN(ref) || ref<=0) return NaN;
+    return cur/ref*100;
+  }
+
   /* Compute the sector + Nifty outcome for a single buy row index.
      Centralised here so the bothMode and single-metric branches below
      don't each duplicate the time-vs-val dispatch. Returns {r, n}:
@@ -5771,6 +5784,8 @@ function _btCompute(){
             med:peRef,med2:pbRef,
             pct:peRatio*100,
             pct2:pbRatio*100,
+            sellPct:sellPctOf(out.r,'pe'),
+            sellPct2:sellPctOf(out.r,'pb'),
             epsPctMax:epsPctMaxToDate,
             price:price,
             r:out.r, n:out.n
@@ -5798,6 +5813,7 @@ function _btCompute(){
           res.push({
             date:row.date,field:sField,val:cur,med:sRef,
             pct:sRatio*100,
+            sellPct:sellPctOf(out.r,sField),
             epsPctMax:epsPctMaxToDate,
             price:price,
             r:out.r, n:out.n
@@ -6096,6 +6112,9 @@ function btRenderTable(trades){
     var refPctCell=isBoth
       ? '<span style="color:var(--vchp-c)">'+pctTxt(tr.pct)+'</span> / <span style="color:var(--chp-c)">'+pctTxt(tr.pct2)+'</span>'
       : pctTxt(tr.pct);
+    var sellRefPctCell=isBoth
+      ? '<span style="color:var(--vchp-c)">'+pctTxt(tr.sellPct)+'</span> / <span style="color:var(--chp-c)">'+pctTxt(tr.sellPct2)+'</span>'
+      : pctTxt(tr.sellPct);
     var epsCell=isNaN(tr.epsPctMax)?'—':Math.round(tr.epsPctMax)+'%';
     var buyPriceCell=tr.price&&!isNaN(tr.price)?Math.round(tr.price).toLocaleString('en-IN'):'—';
     var sp=tr.r.sellPrice;
@@ -6142,6 +6161,7 @@ function btRenderTable(trades){
       +'<td>'+epsCell+'</td>'
       +(isVal?'<td>'+durCell+'</td>':'')
       +'<td class="td-sep">'+sellCell+'</td>'
+      +'<td>'+sellRefPctCell+'</td>'
       +'<td>'+fmtCAGR(absRet,tr.r.open)+'</td>'
       +'<td>'+fmtCAGR(tr.r.cagr,tr.r.open)+'</td>'
       +alphaCell(tr.r.cagr,tr.n,tr.r.open)
@@ -6160,10 +6180,11 @@ function btRenderTable(trades){
       +'<th rowspan="2" title="Value at buy as % of the weighted ref on that date">% of Ref</th>'
       +'<th rowspan="2" title="EPS as % of max EPS up to that date">EPS %</th>'
       +(isVal?'<th rowspan="2" title="Months from buy to sell (or to end of data for open trades)">Duration</th>':'')
-      +'<th colspan="4" class="th-group">'+escapeHtml(outcomeHdr)+'</th>'
+      +'<th colspan="5" class="th-group">'+escapeHtml(outcomeHdr)+'</th>'
     +'</tr>'
     +'<tr>'
       +'<th class="th-sub th-sub-sep">Price at Sell</th>'
+      +'<th class="th-sub" title="Value at sell as % of the weighted ref on that date (latest date for open trades)">% of Ref</th>'
       +'<th class="th-sub" title="Total price change from buy to sell (not annualised)">Absolute Return</th>'
       +'<th class="th-sub">CAGR</th>'
       +'<th class="th-sub">vs Nifty 50</th>'
