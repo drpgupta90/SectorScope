@@ -2923,6 +2923,7 @@ html.light .cm-paywall{background:rgba(238,241,248,.7)}
       <dt>Price at Buy</dt><dd>The index level of the sector on the signal date. Useful as a reference point when comparing to current levels.</dd>
       <dt>Value at Buy</dt><dd>The P/E or P/B ratio on the signal date. For dual-metric sectors this shows both PE and PB side by side.</dd>
       <dt>Weighted Ref</dt><dd>The weighted historical reference on that date — computed from data available up to that point only (no look-ahead). Confirms what the signal was comparing against.</dd>
+      <dt>% of Ref</dt><dd>Value at Buy divided by the Weighted Ref on the signal date — the same <code class="hp-c">% of ref</code> number the dashboard card shows. Because a signal only fires within ±1% of your threshold, this sits close to the threshold you set; for dual-metric runs it shows both PE and PB.</dd>
       <dt>EPS %</dt><dd>EPS as a % of the sector's max-ever EPS at that signal date. Low values (below 50%) flag potential value traps — the sector was cheap because earnings had collapsed. High values (above 85%) mean the cheapness was price-driven, not earnings-driven — usually higher quality signals.</dd>
       <dt>Duration <em>(valuation-mode only)</em></dt><dd>Months from buy to sell. Closed trades reached the recovery threshold within the data window; trades labelled <em>(open)</em> never crossed the threshold — their CAGR is extrapolated from the latest available price over the elapsed time, so treat them as estimates, not realised outcomes.</dd>
       <dt>Outcome</dt><dd>Four sub-columns reflecting your chosen sell trigger: <strong>Price at Sell</strong> (the index level when the trade closed), <strong>Absolute Return</strong> (total price change, not annualised), <strong>CAGR</strong> (annualised return), and <strong>vs Nifty 50</strong> (sector CAGR minus Nifty 50 CAGR over the same period — positive means the sector beat the index). The vs Nifty 50 column requires <strong>SectorScope Plus</strong>.</dd>
@@ -3032,6 +3033,7 @@ html.light .cm-paywall{background:rgba(238,241,248,.7)}
       <dt>EPS (USD) — IT and Pharma only</dt><dd>An additional metric toggle that appears only on IT and Pharma. When enabled, it draws the EPS line in USD terms — every historical EPS data point is converted at the USD/INR rate that was in effect on <em>its own date</em>, not at today's rate. So a 2010 EPS uses 2010's ~₹46/USD; a 2025 EPS uses 2025's ~₹83/USD. The shape of the resulting line is the underlying USD-denominated earnings trajectory net of currency effects — substantially flatter than the INR series for these sectors, because rupee depreciation has accounted for a meaningful chunk of the headline INR growth. Off by default. For sectors with mostly domestic INR revenue (Bank, FMCG, Realty, etc.) this toggle isn't shown — converting their INR earnings to USD would just impose FX-shaped noise on a series whose underlying drivers have nothing to do with the rupee.</dd>
       <dt>Date-range pills</dt><dd>Quick presets sit above the chart: <strong>1W · 1M · 3M · 6M · 1Y · 3Y · 5Y · 10Y · All</strong>. Tap any pill to snap the chart to that window. Behind the scenes, the data goes back to whatever the underlying NSE history starts at for each sector — typically 2010 or earlier.</dd>
       <dt>Drag-to-measure</dt><dd>Click and drag horizontally across any portion of the chart to measure how much each displayed metric changed between the two endpoints. A panel appears with the % change for each visible line — useful for quantifying event windows like "how much did Pharma's P/E re-rate from the COVID lows to mid-2021" or "how much did IT's EPS grow over the FY24-25 cycle". Direction-agnostic — drag left-to-right or right-to-left, the result is the same. Click anywhere outside the panel (or tap the ✕) to dismiss. Double-click to reset to the default 3Y window. Use the range pills or date pickers above the chart to actually zoom.</dd>
+      <dt>Hover readout</dt><dd>Hover (or drag a finger) across the chart to read each line's value on that date. P/E and P/B also show <strong>% of ref</strong> — the value as a percentage of the weighted reference on that same date, computed from data available up to then — so you can read the dashboard's <code class="hp-c">% of ref</code> badge at any point in history.</dd>
       <dt>Median, Bands &amp; Zones toggles</dt><dd>Three toggles below the chart control historical-median overlays. <strong>Median</strong> draws the rolling weighted-reference curve at every historical date — the same blended 3yr/5yr/10yr median the dashboard uses, but plotted continuously through time so you can see how it evolved. <strong>Bands</strong> draws all three component medians (3yr, 5yr, 10yr) as separate dashed curves with a small legend, useful when you want to see how the windows differ. <strong>Zones</strong> shades the chart background into five colored regions — Very Cheap / Cheap / Neutral / Expensive / Very Expensive — using the exact same thresholds the dashboard applies to today's reading (≤80% / 80–90% / 90–105% / 105–120% / >120% of weighted ref). Median and Bands are alternatives (pick one or neither), while Zones is independent and can combine with either — most useful as Median + Zones, where you see the rolling reference line traveling through its own colored zones.</dd>
     </dl>
 
@@ -6088,6 +6090,12 @@ function btRenderTable(trades){
       valCell='<span class="vc">'+f(tr.val,2)+'</span>';
       medCell=f(tr.med,2);
     }
+    /* % of weighted ref on the signal date (tr.pct / tr.pct2 are already
+       computed point-in-time by _btCompute). */
+    function pctTxt(p){ return (p==null||isNaN(p))?'—':Math.round(p)+'%'; }
+    var refPctCell=isBoth
+      ? '<span style="color:var(--vchp-c)">'+pctTxt(tr.pct)+'</span> / <span style="color:var(--chp-c)">'+pctTxt(tr.pct2)+'</span>'
+      : pctTxt(tr.pct);
     var epsCell=isNaN(tr.epsPctMax)?'—':Math.round(tr.epsPctMax)+'%';
     var buyPriceCell=tr.price&&!isNaN(tr.price)?Math.round(tr.price).toLocaleString('en-IN'):'—';
     var sp=tr.r.sellPrice;
@@ -6130,6 +6138,7 @@ function btRenderTable(trades){
       +'<td style="color:var(--txt);font-weight:600">'+buyPriceCell+'</td>'
       +'<td class="vc">'+valCell+'</td>'
       +'<td>'+medCell+'</td>'
+      +'<td>'+refPctCell+'</td>'
       +'<td>'+epsCell+'</td>'
       +(isVal?'<td>'+durCell+'</td>':'')
       +'<td class="td-sep">'+sellCell+'</td>'
@@ -6148,6 +6157,7 @@ function btRenderTable(trades){
       +'<th rowspan="2">Price at Buy</th>'
       +'<th rowspan="2">'+valHdr+'</th>'
       +'<th rowspan="2">'+medHdr+'</th>'
+      +'<th rowspan="2" title="Value at buy as % of the weighted ref on that date">% of Ref</th>'
       +'<th rowspan="2" title="EPS as % of max EPS up to that date">EPS %</th>'
       +(isVal?'<th rowspan="2" title="Months from buy to sell (or to end of data for open trades)">Duration</th>':'')
       +'<th colspan="4" class="th-group">'+escapeHtml(outcomeHdr)+'</th>'
@@ -9049,7 +9059,17 @@ function cmDrawCanvas(canvas, rows){
           v=+v / fx;
         }
       }
-      pts.push({d:t, v:+v});
+      var pt={d:t, v:+v};
+      /* refpct-v1 */
+      /* Attach the point-in-time weighted ref (worker-shipped row.peRef /
+         row.pbRef — same value the backtest uses) so the hover tooltip can
+         show "% of ref" without recomputing. Missing → tooltip falls back
+         to cmRollingRef. */
+      if(key==='pe' || key==='pb'){
+        var rRef=rows[i][key+'Ref'];
+        if(rRef!=null && !isNaN(rRef) && isFinite(rRef) && rRef>0) pt.r=+rRef;
+      }
+      pts.push(pt);
     }
     return pts;
   }
@@ -9471,11 +9491,34 @@ function cmAttachHover(){
       if(key !== 'eps' && key !== 'epsUsd') return '';
       return ' <span class="cm-tt-pct">· '+Math.round(val/max*100)+'%</span>';
     }
-    var lPctSfx = epsPctSuffix(d.leftKey, d.leftMaxEps, pL.v);
+    /* P/E and P/B: append value as % of the weighted ref on that date —
+       the same ratio the dashboard badge and backtest trigger use.
+       Prefer the exact per-row ref; otherwise take the last rolling-ref
+       point at or before this date (never a later one — no look-ahead). */
+    function refPctSuffix(key, pt){
+      if(key!=='pe' && key!=='pb') return '';
+      if(!pt || !(pt.v>0)) return '';
+      var ref=pt.r;
+      if(!(ref>0)){
+        var rs=null;
+        try{ rs=cmRollingRef(CM_STATE.sector, key); }catch(e){ rs=null; }
+        if(rs && rs.length){
+          var lo=0, hi=rs.length-1, idx=-1;
+          while(lo<=hi){
+            var mid=(lo+hi)>>1;
+            if(rs[mid].d<=pt.d){ idx=mid; lo=mid+1; } else hi=mid-1;
+          }
+          if(idx>=0 && rs[idx].weighted>0) ref=rs[idx].weighted;
+        }
+      }
+      if(!(ref>0)) return '';
+      return ' <span class="cm-tt-pct">· '+Math.round(pt.v/ref*100)+'% of ref</span>';
+    }
+    var lPctSfx = epsPctSuffix(d.leftKey, d.leftMaxEps, pL.v) + refPctSuffix(d.leftKey, pL);
     var rows='<div class="cm-tt-row"><span class="cm-tt-label"><span class="cm-tt-dot" style="background:'+lCol+'"></span>'+CM_METRICS[d.leftKey].label+'</span><span class="cm-tt-val">'+fmt(d.leftKey,pL.v)+lPctSfx+'</span></div>';
     if(pR){
       var rCol2=d.isLight?CM_METRICS[d.rightKey].cLight:CM_METRICS[d.rightKey].cDark;
-      var rPctSfx = epsPctSuffix(d.rightKey, d.rightMaxEps, pR.v);
+      var rPctSfx = epsPctSuffix(d.rightKey, d.rightMaxEps, pR.v) + refPctSuffix(d.rightKey, pR);
       rows+='<div class="cm-tt-row"><span class="cm-tt-label"><span class="cm-tt-dot" style="background:'+rCol2+'"></span>'+CM_METRICS[d.rightKey].label+'</span><span class="cm-tt-val">'+fmt(d.rightKey,pR.v)+rPctSfx+'</span></div>';
     }
     tooltip.innerHTML='<div class="cm-tt-date">'+fmtDate(anchorD)+'</div>'+rows;
