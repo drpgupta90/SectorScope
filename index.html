@@ -2185,26 +2185,16 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 <div id="page-admin" style="display:none">
   <div class="page-hero">
     <div class="page-hero-ttl">Admin</div>
-    <div class="page-hero-sub">Operator console — users, revenue, alerts, digest and data-pipeline health. Visible only to allow-listed accounts; every API call is re-verified server-side.</div>
+    <div class="page-hero-sub">Plus members, their alerts, and the data pipeline. Visible only to allow-listed accounts; every call is re-verified by the worker.</div>
   </div>
+  <!-- SS-ADMIN-v2 -->
 
   <div class="adm-tiles" id="adm-tiles"><div class="adm-state">Loading…</div></div>
 
   <div class="adm-card">
-    <div class="adm-card-head"><span>Data freshness — today's append status</span><button class="adm-btn" onclick="admLoadOverview()">Refresh</button></div>
-    <div class="adm-tbl-wrap" id="adm-fresh"><div class="adm-state">Loading…</div></div>
-    <div class="adm-append-msg" id="adm-append-msg"></div>
-  </div>
-
-  <div class="adm-card">
-    <div class="adm-card-head">Weekly digest</div>
-    <div class="adm-tbl-wrap" id="adm-digest"><div class="adm-state">Loading…</div></div>
-  </div>
-
-  <div class="adm-card">
     <div class="adm-card-head"><span>Plus members</span><button class="adm-btn" onclick="admLoadPlus()">Reload</button></div>
     <div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--bdr)">
-      <input id="adm-plus-email" type="email" placeholder="user@gmail.com (their Google sign-in)" autocomplete="off" spellcheck="false" style="flex:1 1 220px;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
+      <input id="adm-plus-email" type="email" placeholder="Their Google sign-in email" autocomplete="off" spellcheck="false" style="flex:1 1 220px;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
       <select id="adm-plus-term" style="padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
         <option value="365">1 year</option>
         <option value="30">1 month</option>
@@ -2213,31 +2203,28 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
       <input id="adm-plus-note" type="text" placeholder="Note (e.g. UPI ref)" autocomplete="off" style="flex:1 1 140px;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
       <button class="adm-btn" onclick="admGrantPlus()">Grant</button>
     </div>
-    <div class="adm-append-msg" id="adm-plus-msg" style="display:block">Grant adds time on top of any active Plus, so renewals never lose days.</div>
+    <div class="adm-append-msg" id="adm-plus-msg" style="display:block">After a UPI payment: enter their email and press Grant. Time is added on top of any Plus they still have.</div>
+    <div style="padding:8px 14px;border-top:1px solid var(--bdr)">
+      <input id="adm-plus-q" type="search" placeholder="Search members" autocomplete="off" spellcheck="false" oninput="admRenderPlus()" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
+    </div>
     <div class="adm-tbl-wrap" id="adm-plus"><div class="adm-state">Loading…</div></div>
   </div>
 
   <div class="adm-card">
-    <div class="adm-card-head">Donations (Razorpay history, closed)</div>
-    <div class="adm-tbl-wrap" id="adm-donors"><div class="adm-state">Loading…</div></div>
+    <div class="adm-card-head"><span>Alerts &mdash; Plus members</span><button class="adm-btn" onclick="admLoadAlerts()">Reload</button></div>
+    <div class="adm-tbl-wrap" id="adm-alerts"><div class="adm-state">Loading…</div></div>
   </div>
 
-  <div class="adm-card">
-    <div class="adm-card-head"><span>Videos &mdash; Plus library</span><button class="adm-btn" onclick="admLoadVideos()">Reload</button></div>
+  <details class="adm-card" id="adm-system">
+    <summary class="adm-card-head" style="cursor:pointer;list-style:none"><span>System &mdash; data freshness &amp; videos</span><span class="adm-dim" id="adm-sys-hint">tap to open</span></summary>
+    <div class="adm-card-head" style="border-top:1px solid var(--bdr)"><span>Data freshness — today's append status</span><button class="adm-btn" onclick="admLoadOverview()">Refresh</button></div>
+    <div class="adm-tbl-wrap" id="adm-fresh"><div class="adm-state">Loading…</div></div>
+    <div class="adm-append-msg" id="adm-append-msg"></div>
+    <div class="adm-card-head" style="border-top:1px solid var(--bdr)"><span>Videos &mdash; Plus library</span><button class="adm-btn" onclick="admLoadVideos()">Reload</button></div>
     <textarea id="adm-vid-json" class="adm-vid-ta" spellcheck="false" autocomplete="off" placeholder='[{"title":"Reading the valuation bands","youtubeId":"dQw4w9WgXcQ","desc":"Ten minutes on what the percentile bands do and do not tell you.","duration":"10:24","publishedAt":"2026-08-09"}]'></textarea>
     <div class="adm-append-msg" id="adm-vid-msg" style="display:block">Paste a JSON array. <strong>youtubeId</strong> accepts a bare ID or any YouTube URL. Saving replaces the whole list.</div>
     <div style="padding:10px 14px;border-top:1px solid var(--bdr)"><button class="adm-btn" onclick="admSaveVideos()">Save list</button></div>
-  </div>
-
-  <div class="adm-card">
-    <div class="adm-card-head">Users</div>
-    <div class="adm-tbl-wrap" id="adm-users"><div class="adm-state">Loading…</div></div>
-  </div>
-
-  <div class="adm-card">
-    <div class="adm-card-head">Live alerts</div>
-    <div class="adm-tbl-wrap" id="adm-alerts"><div class="adm-state">Loading…</div></div>
-  </div>
+  </details>
 </div>
 
 <div id="page-help" style="display:none">
@@ -11090,13 +11077,10 @@ function admDate(iso){ return iso?String(iso).slice(0,10):'—'; }
 function admEnter(){
   if(admLoaded) return;
   admLoaded=true;
-  admLoadOverview();
-  admLoadDigest();
-  admLoadDonors();
   admLoadPlus();
-  admLoadVideos();
-  admLoadUsers();
   admLoadAlerts();
+  admLoadOverview();
+  admLoadVideos();
 }
 
 /* ── Admin: video list editor ──
@@ -11149,8 +11133,12 @@ async function admLoadOverview(){
   try{
     var d=await admFetch('/admin/overview');
     var c=d.counts||{};
-    tiles.innerHTML=[['users','Users'],['plusActive','Plus active'],['donors','Donors'],['alertRecords','Alert records'],['digestUnsubs','Digest unsubs']]
-      .map(function(p){return '<div class="adm-tile"><div class="adm-tile-num">'+(c[p[0]]!=null?c[p[0]]:'—')+'</div><div class="adm-tile-lbl">'+p[1]+'</div></div>';}).join('');
+    admStats.users=c.users;
+    admRenderTiles();
+    /* Flag a stale feed on the collapsed System card so it is not missed. */
+    var staleN=['sectors','gsec','fx','gold'].filter(function(id){ var f=(d.feeds||{})[id]||{}; return f.error||!f.updatedToday; }).length;
+    var hint=document.getElementById('adm-sys-hint');
+    if(hint) hint.innerHTML=(staleN && !(d.market||{}).weekend) ? '<span class="adm-warn">'+staleN+' feed'+(staleN>1?'s':'')+' not updated today</span>' : 'all feeds fine';
     var mk=d.market||{};
     var blockNote=mk.weekend?'Weekend — market closed':(mk.open?'Market open until 15:30 IST':null);
     var rows=['sectors','gsec','fx','gold','repo'].map(function(id){
@@ -11173,7 +11161,6 @@ async function admLoadOverview(){
     var mktChip=mk.weekend?'weekend':(mk.open?'<span class="adm-warn">market open</span>':'<span class="adm-ok">market closed</span>');
     fresh.innerHTML='<table class="adm-tbl"><thead><tr><th>Series</th><th>Latest row</th><th>Status · today = '+admEsc(d.today)+' · '+mktChip+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
   }catch(e){
-    tiles.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>';
     fresh.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>';
   }
 }
@@ -11211,23 +11198,17 @@ async function admAppend(target){
   }
 }
 
-async function admLoadDigest(){
-  var el=document.getElementById('adm-digest');
-  try{
-    var d=await admFetch('/admin/digest');
-    var un=(d.unsubscribed||[]).map(function(u){
-      return '<tr><td>'+admEsc(u.email)+'</td><td class="adm-warn">unsubscribed</td><td class="adm-dim">'+admDate(u.at)+'</td></tr>';
-    }).join('');
-    var subs=(d.subscribers||[]).map(function(e){
-      return '<tr><td>'+admEsc(e)+'</td><td class="adm-ok">subscribed</td><td class="adm-dim">—</td></tr>';
-    }).join('');
-    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · '+d.counts.subscribers+' in / '+d.counts.unsubscribed+' out</th><th>Status</th><th>Opted out</th></tr></thead><tbody>'+un+subs+'</tbody></table>';
-  }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
-}
-
 function admPost(p,body){
   return fetch(WORKER_BASE+p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+currentUser.token},body:JSON.stringify(body)})
     .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }); });
+}
+/* Shared numbers for the tiles, filled by whichever loader owns them. */
+var admStats={};
+var admPlusRows=[];
+function admRenderTiles(){
+  var el=document.getElementById('adm-tiles'); if(!el) return;
+  el.innerHTML=[['plusActive','Plus active'],['expiring','Expiring in 30 days'],['alerts','Live alerts'],['users','Signed-in users']]
+    .map(function(p){ return '<div class="adm-tile"><div class="adm-tile-num">'+(admStats[p[0]]!=null?admStats[p[0]]:'—')+'</div><div class="adm-tile-lbl">'+p[1]+'</div></div>'; }).join('');
 }
 async function admLoadPlus(){
   var el=document.getElementById('adm-plus');
@@ -11235,19 +11216,41 @@ async function admLoadPlus(){
   try{
     var d=await admFetch('/admin/subs');
     var now=Date.now();
-    var rows=(d.active||[]).concat(d.others||[]).map(function(x){
+    admPlusRows=(d.active||[]).concat(d.others||[]).map(function(x){
       var life=(x.expiresAt==='lifetime'||!x.expiresAt);
-      var live=x.status==='active'&&(life||Date.parse(x.expiresAt)>now);
-      return {x:x,live:live,life:life,exp:life?Infinity:Date.parse(x.expiresAt)};
-    }).sort(function(a,b){ return (b.live-a.live)||(a.exp-b.exp); }).map(function(r){
-      var x=r.x;
-      return '<tr><td>'+admEsc(x.email)+'</td><td>'+(r.live?'<span style="color:var(--brand-hi)">active</span>':'<span class="adm-dim">'+admEsc(r.x.status==='active'?'expired':x.status)+'</span>')+'</td><td>'+(r.life?'Lifetime':admDate(x.expiresAt))+'</td><td class="adm-dim">'+admEsc(x.note||'')+'</td>'
-        +'<td>'+(r.live?'<button class="adm-btn" data-email="'+admEsc(x.email)+'" onclick="admRevokePlus(this.dataset.email)">Revoke</button>':'')+'</td></tr>';
-    }).join('');
-    var nLive=(d.active||[]).filter(function(x){ return x.expiresAt==='lifetime'||!x.expiresAt||Date.parse(x.expiresAt)>now; }).length;
-    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · '+nLive+' active</th><th>Status</th><th>Until</th><th>Note</th><th></th></tr></thead><tbody>'
-      +(rows||'<tr><td colspan="5" class="adm-state">No Plus members yet</td></tr>')+'</tbody></table>';
+      var exp=life?Infinity:Date.parse(x.expiresAt);
+      var live=x.status==='active'&&exp>now;
+      return { email:x.email, note:x.note||'', life:life, exp:exp, live:live,
+               revoked:x.status==='revoked', days:life?null:Math.ceil((exp-now)/864e5) };
+    }).sort(function(a,b){ return (b.live-a.live) || (a.live ? a.exp-b.exp : b.exp-a.exp); });
+    var live=admPlusRows.filter(function(r){ return r.live; });
+    admStats.plusActive=live.length;
+    admStats.expiring=live.filter(function(r){ return !r.life && r.days<=30; }).length;
+    admRenderTiles();
+    admRenderPlus();
   }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
+}
+function admRenderPlus(){
+  var el=document.getElementById('adm-plus');
+  if(!el) return;
+  var q=((document.getElementById('adm-plus-q')||{}).value||'').trim().toLowerCase();
+  var rows=admPlusRows.filter(function(r){ return !q || r.email.toLowerCase().indexOf(q)>=0 || r.note.toLowerCase().indexOf(q)>=0; });
+  var html=rows.map(function(r){
+    var st, until;
+    if(r.live && r.life){ st='<span class="adm-ok">Lifetime</span>'; until='—'; }
+    else if(r.live){
+      st=r.days<=30 ? '<span class="adm-warn">'+r.days+' day'+(r.days===1?'':'s')+' left</span>' : '<span class="adm-ok">'+r.days+' days left</span>';
+      until=admDate(new Date(r.exp).toISOString());
+    } else { st='<span class="adm-dim">'+(r.revoked?'Revoked':'Expired')+'</span>'; until=r.exp===Infinity?'—':admDate(new Date(r.exp).toISOString()); }
+    var e=admEsc(r.email);
+    var act=r.live
+      ? (r.life?'':'<button class="adm-btn" data-email="'+e+'" onclick="admExtendPlus(this.dataset.email)">+1 year</button> ')
+        +'<button class="adm-btn" data-email="'+e+'" onclick="admRevokePlus(this.dataset.email)">Revoke</button>'
+      : '<button class="adm-btn" data-email="'+e+'" onclick="admExtendPlus(this.dataset.email)">Renew 1 year</button>';
+    return '<tr><td>'+e+(r.note?'<div class="adm-dim" style="font-size:.85em">'+admEsc(r.note)+'</div>':'')+'</td><td>'+st+'</td><td>'+until+'</td><td style="text-align:right;white-space:nowrap">'+act+'</td></tr>';
+  }).join('');
+  el.innerHTML='<table class="adm-tbl"><thead><tr><th>Member · '+(admStats.plusActive||0)+' active</th><th>Status</th><th>Until</th><th></th></tr></thead><tbody>'
+    +(html||'<tr><td colspan="4" class="adm-state">'+(q?'No match':'No Plus members yet')+'</td></tr>')+'</tbody></table>';
 }
 async function admGrantPlus(){
   var msg=document.getElementById('adm-plus-msg');
@@ -11265,40 +11268,20 @@ async function admGrantPlus(){
     admLoadPlus();
   }catch(e){ msg.textContent='Grant failed: '+e.message; }
 }
+async function admExtendPlus(email){
+  if(!confirm('Add 1 year of Plus for '+email+'?')) return;
+  var msg=document.getElementById('adm-plus-msg');
+  try{
+    var r=await admPost('/admin/grant',{email:email,days:365,note:'renewal'});
+    msg.textContent='Renewed: '+email+' until '+admDate(r.expiresAt)+'.';
+    admLoadPlus();
+  }catch(e){ msg.textContent='Renew failed: '+e.message; }
+}
 async function admRevokePlus(email){
   if(!confirm('Revoke Plus for '+email+' now?')) return;
   var msg=document.getElementById('adm-plus-msg');
   try{ await admPost('/admin/revoke',{email:email}); msg.textContent='Revoked: '+email; admLoadPlus(); }
   catch(e){ msg.textContent='Revoke failed: '+e.message; }
-}
-
-async function admLoadDonors(){
-  var el=document.getElementById('adm-donors');
-  try{
-    var d=await admFetch('/admin/donors');
-    var rows=(d.donors||[]).map(function(x){
-      return '<tr><td>'+admEsc(x.email)+'</td><td>₹'+(x.total||0)+'</td><td>'+(x.count||0)+'</td><td>'+admDate(x.lastAt)+'</td><td class="adm-dim">'+admEsc(x.source||'')+'</td></tr>';
-    }).join('');
-    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · total ₹'+(d.grandTotal||0)+'</th><th>Amount</th><th>Count</th><th>Last</th><th>Source</th></tr></thead><tbody>'
-      +(rows||'<tr><td colspan="5" class="adm-state">No donors yet</td></tr>')+'</tbody></table>';
-  }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
-}
-
-async function admLoadUsers(){
-  var el=document.getElementById('adm-users');
-  try{
-    var d=await admFetch('/admin/users');
-    var rows=(d.users||[]).map(function(u){
-      var plus=u.plus
-        ? (u.plus.status==='active'
-            ? '<span class="adm-ok">active · '+admEsc(u.plus.source)+'</span>'
-            : '<span class="adm-dim">'+admEsc(u.plus.status)+'</span>')
-        : '<span class="adm-dim">—</span>';
-      return '<tr><td>'+admEsc(u.email)+'</td><td>'+admDate(u.firstSeen)+'</td><td>'+admDate(u.lastSeen)+'</td><td>'+plus+'</td></tr>';
-    }).join('');
-    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · '+(d.count||0)+' users</th><th>First seen</th><th>Last seen</th><th>Plus</th></tr></thead><tbody>'
-      +(rows||'<tr><td colspan="4" class="adm-state">No users registered yet</td></tr>')+'</tbody></table>';
-  }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
 }
 
 async function admLoadAlerts(){
@@ -11309,7 +11292,9 @@ async function admLoadAlerts(){
       var rule=admEsc((a.metric||'').toUpperCase())+' '+(a.direction==='above'?'≥':'≤')+' '+admEsc(a.threshold)+'% of median';
       return '<tr><td>'+admEsc(a.email)+'</td><td>'+admEsc(a.sector)+'</td><td>'+rule+'</td><td class="adm-dim">'+admDate(a.createdAt)+'</td></tr>';
     }).join('');
-    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · '+(d.count||0)+' live</th><th>Sector</th><th>Rule</th><th>Set on</th></tr></thead><tbody>'
+    admStats.alerts=d.count||0;
+    admRenderTiles();
+    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Member · '+(d.count||0)+' live</th><th>Sector</th><th>Rule</th><th>Set on</th></tr></thead><tbody>'
       +(rows||'<tr><td colspan="4" class="adm-state">No live alerts</td></tr>')+'</tbody></table>';
   }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
 }
