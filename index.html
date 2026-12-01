@@ -57,7 +57,6 @@ if(m) m.setAttribute('content',ssChromeColor());}catch(e){}})();</script>
 <link rel="preconnect" href="https://accounts.google.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<!-- Razorpay checkout.js is loaded on demand (see loadRazorpay) — saves ~30KB on cold load for users who never upgrade. -->
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54b7012add694a9f98e8e37d89605df2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
 :root{
@@ -1789,10 +1788,6 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           AI Summaries
         </div>
-        <div class="user-menu-item" onclick="openDonatePane();closeUserMenu()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          Support development
-        </div>
         <!-- Contact us — opens an in-app form pane (signed-in users
              only, hence its placement inside the user menu). Submits to
              the worker /contact endpoint which sends via Resend with the
@@ -2176,13 +2171,13 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
     <div class="vd-state" id="vd-state">Loading&hellip;</div>
   </div>
 
-  <!-- Gate: signed out, or signed in but not yet a donor. Copy and the
+  <!-- Gate: signed out, or signed in without Plus. Copy and the
        button action are both set by vdShowGate(). -->
   <div class="tl-gate" id="vd-gate">
     <div class="tl-gate-card">
-      <div class="tl-gate-title">Videos <span class="plus-badge">DONORS</span></div>
+      <div class="tl-gate-title">Videos <span class="plus-badge">PLUS</span></div>
       <div class="tl-gate-desc" id="vd-gate-desc"></div>
-      <button class="tl-gate-btn" id="vd-gate-btn" type="button">Support SectorScope</button>
+      <button class="tl-gate-btn" id="vd-gate-btn" type="button">See SectorScope Plus</button>
     </div>
   </div>
 </div>
@@ -2207,12 +2202,28 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
   </div>
 
   <div class="adm-card">
-    <div class="adm-card-head">Donations</div>
+    <div class="adm-card-head"><span>Plus members</span><button class="adm-btn" onclick="admLoadPlus()">Reload</button></div>
+    <div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--bdr)">
+      <input id="adm-plus-email" type="email" placeholder="user@gmail.com (their Google sign-in)" autocomplete="off" spellcheck="false" style="flex:1 1 220px;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
+      <select id="adm-plus-term" style="padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
+        <option value="365">1 year</option>
+        <option value="30">1 month</option>
+        <option value="0">Lifetime</option>
+      </select>
+      <input id="adm-plus-note" type="text" placeholder="Note (e.g. UPI ref)" autocomplete="off" style="flex:1 1 140px;min-width:0;padding:7px 9px;border-radius:6px;border:1px solid var(--bdr);background:transparent;color:inherit;font:inherit">
+      <button class="adm-btn" onclick="admGrantPlus()">Grant</button>
+    </div>
+    <div class="adm-append-msg" id="adm-plus-msg" style="display:block">Grant adds time on top of any active Plus, so renewals never lose days.</div>
+    <div class="adm-tbl-wrap" id="adm-plus"><div class="adm-state">Loading…</div></div>
+  </div>
+
+  <div class="adm-card">
+    <div class="adm-card-head">Donations (Razorpay history, closed)</div>
     <div class="adm-tbl-wrap" id="adm-donors"><div class="adm-state">Loading…</div></div>
   </div>
 
   <div class="adm-card">
-    <div class="adm-card-head"><span>Videos &mdash; donor-gated library</span><button class="adm-btn" onclick="admLoadVideos()">Reload</button></div>
+    <div class="adm-card-head"><span>Videos &mdash; Plus library</span><button class="adm-btn" onclick="admLoadVideos()">Reload</button></div>
     <textarea id="adm-vid-json" class="adm-vid-ta" spellcheck="false" autocomplete="off" placeholder='[{"title":"Reading the valuation bands","youtubeId":"dQw4w9WgXcQ","desc":"Ten minutes on what the percentile bands do and do not tell you.","duration":"10:24","publishedAt":"2026-08-09"}]'></textarea>
     <div class="adm-append-msg" id="adm-vid-msg" style="display:block">Paste a JSON array. <strong>youtubeId</strong> accepts a bare ID or any YouTube URL. Saving replaces the whole list.</div>
     <div style="padding:10px 14px;border-top:1px solid var(--bdr)"><button class="adm-btn" onclick="admSaveVideos()">Save list</button></div>
@@ -4724,6 +4735,28 @@ function initPlaceholders(){
 function initGridEvents(){
   var grid=document.getElementById('grid');if(!grid) return;
 
+  /* Plus gate (capture phase, runs before every card handler): free
+     users can look at the cards, but any tap on one opens the Plus pane.
+     Retry on an errored card stays free. */
+  grid.addEventListener('click',function(e){
+    if(userIsSubscribed()) return;
+    var a=e.target.closest('[data-action]');
+    if(a && a.dataset.action==='retry') return;
+    var card=e.target.closest('.s-card');
+    if(!a && (!card || card.dataset.rendered!=='1')) return;
+    e.preventDefault(); e.stopPropagation();
+    ssRequirePlus();
+  },true);
+  grid.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    if(userIsSubscribed()) return;
+    var card=e.target.closest('.s-card');
+    if(!card||card.dataset.rendered!=='1') return;
+    if(e.target.closest('[data-action="retry"]')) return;
+    e.preventDefault(); e.stopPropagation();
+    ssRequirePlus();
+  },true);
+
   /* Click: an action button (Chart / Detail / Retry / Flip-to-alerts)
      or a generic card-body click that opens the sector detail on the
      front, or flips back to the front from the alert pane on the back. */
@@ -6691,6 +6724,7 @@ function buildSectorDetailHTML(sec, st, data){
 }
 
 function openSectorDetail(name){
+  if(!ssRequirePlus()) return;
   const sec=SECTORS.find(function(s){return s.name===name;});
   const st=statCache[name];
   const data=dataCache[name];
@@ -8005,6 +8039,7 @@ async function runArSummary(symbol){
    result up later without re-finding the constituent row. Pane is built
    lazily on first open. ── */
 function openArSumPane(){
+  if(!ssRequirePlus()) return;
   var ovl=document.getElementById('arsum-ovl');
   if(!ovl){
     ovl=document.createElement('div');
@@ -8392,6 +8427,7 @@ function cmDefaultMetrics(sectorName){
 }
 
 function openChartModal(sectorName){
+  if(!ssRequirePlus()) return;
   var sec=SECTORS.find(function(s){return s.name===sectorName;});
   var data=dataCache[sectorName];
   if(!sec||!data||!data.length) return;
@@ -10628,13 +10664,13 @@ function vdShowGate(reason){
   app.style.display='none';
   gate.style.display='flex';
   if(reason==='signin'){
-    desc.textContent='Sign in to check whether your account has access. The video library is open to everyone who has donated to SectorScope.';
+    desc.textContent='Sign in to check whether your account has access. The video library is part of SectorScope Plus.';
     btn.textContent='Sign in';
     btn.onclick=function(){ authSignIn(); };
   } else {
-    desc.textContent='The video library is a thank-you for SectorScope donors. Any donation, any amount, unlocks it \u2014 permanently, and with no subscription attached.';
-    btn.textContent='Support SectorScope';
-    btn.onclick=function(){ openDonatePane(); };
+    desc.textContent='The video library is part of SectorScope Plus (\u20B9500 / year).';
+    btn.textContent='See SectorScope Plus';
+    btn.onclick=function(){ openPlusPane(); };
   }
 }
 
@@ -10660,7 +10696,7 @@ async function vdLoad(){
       headers:{'Authorization':'Bearer '+currentUser.token},
     });
     if(res.status===401){ vdLoading=false; vdShowGate('signin'); return; }
-    if(res.status===403){ vdLoading=false; vdShowGate('donate'); return; }
+    if(res.status===403){ vdLoading=false; vdShowGate('plus'); return; }
     if(!res.ok) throw new Error('HTTP '+res.status);
     var data=await res.json();
     vdLoaded=true;
@@ -10752,6 +10788,12 @@ document.addEventListener('click',function(e){
 var _ssNavSuppress=false;
 
 function showPage(p){
+  /* Plus gate: only the dashboard and Help are free. */
+  if(!SS_FREE_PAGES[p] && !userIsSubscribed()){
+    try{ if(location.pathname==='/videos') history.replaceState({ssPage:'dashboard'},'','/'+location.search); }catch(e){}
+    ssRequirePlus();
+    return;
+  }
   /* URL sync. Only /videos has a real path; every other page lives at
      "/". We rewrite exclusively on entering or leaving videos, so the
      other tabs' URLs — including the #donate hash — are never touched. */
@@ -10938,7 +10980,7 @@ function _persistSession(sess){
   };
   authRender();
   adminProbe();
-  vdReset();   /* donor status just became knowable — re-decide the video gate */
+  vdReset();   /* Plus status just became knowable — re-decide the video gate */
   try{ localStorage.setItem('ss_user', JSON.stringify(currentUser)); }catch(e){}
 }
 
@@ -11017,6 +11059,8 @@ function authSignIn(){
 var admLoaded=false;
 
 function adminSetVisible(v){
+  ssIsAdmin=!!v;
+  if(typeof renderSubscriptionUI==='function') renderSubscriptionUI();
   var t=document.getElementById('tab-admin'); if(t) t.style.display=v?'':'none';
   var n=document.getElementById('nav-admin'); if(n) n.style.display=v?'':'none';
   if(!v){
@@ -11049,6 +11093,7 @@ function admEnter(){
   admLoadOverview();
   admLoadDigest();
   admLoadDonors();
+  admLoadPlus();
   admLoadVideos();
   admLoadUsers();
   admLoadAlerts();
@@ -11180,6 +11225,53 @@ async function admLoadDigest(){
   }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
 }
 
+function admPost(p,body){
+  return fetch(WORKER_BASE+p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+currentUser.token},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }); });
+}
+async function admLoadPlus(){
+  var el=document.getElementById('adm-plus');
+  if(!el) return;
+  try{
+    var d=await admFetch('/admin/subs');
+    var now=Date.now();
+    var rows=(d.active||[]).concat(d.others||[]).map(function(x){
+      var life=(x.expiresAt==='lifetime'||!x.expiresAt);
+      var live=x.status==='active'&&(life||Date.parse(x.expiresAt)>now);
+      return {x:x,live:live,life:life,exp:life?Infinity:Date.parse(x.expiresAt)};
+    }).sort(function(a,b){ return (b.live-a.live)||(a.exp-b.exp); }).map(function(r){
+      var x=r.x;
+      return '<tr><td>'+admEsc(x.email)+'</td><td>'+(r.live?'<span style="color:var(--brand-hi)">active</span>':'<span class="adm-dim">'+admEsc(r.x.status==='active'?'expired':x.status)+'</span>')+'</td><td>'+(r.life?'Lifetime':admDate(x.expiresAt))+'</td><td class="adm-dim">'+admEsc(x.note||'')+'</td>'
+        +'<td>'+(r.live?'<button class="adm-btn" data-email="'+admEsc(x.email)+'" onclick="admRevokePlus(this.dataset.email)">Revoke</button>':'')+'</td></tr>';
+    }).join('');
+    var nLive=(d.active||[]).filter(function(x){ return x.expiresAt==='lifetime'||!x.expiresAt||Date.parse(x.expiresAt)>now; }).length;
+    el.innerHTML='<table class="adm-tbl"><thead><tr><th>Email · '+nLive+' active</th><th>Status</th><th>Until</th><th>Note</th><th></th></tr></thead><tbody>'
+      +(rows||'<tr><td colspan="5" class="adm-state">No Plus members yet</td></tr>')+'</tbody></table>';
+  }catch(e){ el.innerHTML='<div class="adm-state">Failed: '+admEsc(e.message)+'</div>'; }
+}
+async function admGrantPlus(){
+  var msg=document.getElementById('adm-plus-msg');
+  var email=(document.getElementById('adm-plus-email').value||'').trim().toLowerCase();
+  var days=parseInt(document.getElementById('adm-plus-term').value,10);
+  var note=(document.getElementById('adm-plus-note').value||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent='Enter a valid email.'; return; }
+  if(days===0 && !confirm('Grant LIFETIME Plus to '+email+'?')) return;
+  msg.textContent='Granting…';
+  try{
+    var r=await admPost('/admin/grant',{email:email,days:days,note:note});
+    msg.textContent='Done: '+email+' has Plus '+(r.expiresAt==='lifetime'?'for life':'until '+admDate(r.expiresAt))+'. They see it on their next page load.';
+    document.getElementById('adm-plus-email').value='';
+    document.getElementById('adm-plus-note').value='';
+    admLoadPlus();
+  }catch(e){ msg.textContent='Grant failed: '+e.message; }
+}
+async function admRevokePlus(email){
+  if(!confirm('Revoke Plus for '+email+' now?')) return;
+  var msg=document.getElementById('adm-plus-msg');
+  try{ await admPost('/admin/revoke',{email:email}); msg.textContent='Revoked: '+email; admLoadPlus(); }
+  catch(e){ msg.textContent='Revoke failed: '+e.message; }
+}
+
 async function admLoadDonors(){
   var el=document.getElementById('adm-donors');
   try{
@@ -11227,7 +11319,6 @@ function authSignOut(){
   adminSetVisible(false);
   subscriptionState=null;
   subscriptionMeta={};
-  donorLastAt=null;
   vdReset();   /* drop the cached library; the gate must come back */
   localStorage.removeItem('ss_user');
   localStorage.removeItem('ss_sub');
@@ -11235,9 +11326,7 @@ function authSignOut(){
   authRender();
   renderSubscriptionUI();
   closeUserMenu();
-  /* Hide the donate pane if it happens to be visible on sign-out */
-  var dp=document.getElementById('donate-pane');
-  if(dp) dp.classList.remove('dn-visible');
+  ssEnforcePage();
 }
 
 function toggleUserMenu(){
@@ -11340,19 +11429,61 @@ else _ssAuthInitWhenReady();
    ALERTS
 ════════════════════════════════════════ */
 
-/* Stub — replace with real KV check after Razorpay */
-/* Subscription state — loaded from Worker after sign-in */
-var subscriptionState = null; /* null=unknown, 'active'=pro, 'none'=free */
-var subscriptionMeta  = {};   /* { expiresAt, cancelledAt } from /subscription */
+/* ── SS-PLUS-GATE-v1 ────────────────────────────────────────────────
+   Plus = an active grant in KV (sub:<email>), set by the admin console
+   after a UPI payment. /subscription is the source of truth; ss_sub in
+   localStorage only fast-paths it on reload. Free (signed-in or not):
+   the dashboard view and Help. Every other page, and every tap on a
+   sector card, opens the Plus pane. The worker re-checks Plus on the
+   user-specific endpoints (alerts, AI summaries, videos). ── */
+var subscriptionState = null; /* null=unknown, 'active'=Plus, 'none'|'expired'=free */
+var subscriptionMeta  = {};   /* { expiresAt } from /subscription */
+var ssIsAdmin = false;        /* set by adminSetVisible() from /admin/check */
+var SS_PLUS_PRICE_HTML = '&#8377;500';
+var SS_PLUS_PERIOD = 'per year';
+var SS_WA_NUMBER = '918368170895';
+var SS_FREE_PAGES = { dashboard:1, help:1, admin:1 };  /* admin is server-gated */
 
-/* ── Plus is free for all signed-in users (permanent policy; the old
-   dated soft-launch would have locked every Plus feature on 1 Nov 2026).
-   subscriptionState still tracked — Razorpay endpoints remain live for
-   a possible future paid model, and active subscribers keep their
-   status meaningful. ── */
 function userIsSubscribed(){
-  if(currentUser) return true;
-  return subscriptionState === 'active';
+  return ssIsAdmin || subscriptionState === 'active';
+}
+/* Gate helper: true if allowed; otherwise opens the Plus pane. */
+function ssRequirePlus(){
+  if(userIsSubscribed()) return true;
+  if(typeof closeNavMenu==='function') closeNavMenu();
+  if(typeof closeUserMenu==='function') closeUserMenu();
+  openPlusPane();
+  return false;
+}
+function ssWhatsAppUrl(){
+  var msg='Hi, I would like to buy SectorScope Plus (\u20B9500/year).';
+  if(currentUser&&currentUser.email) msg+=' My SectorScope sign-in email is '+currentUser.email+'.';
+  return 'https://wa.me/'+SS_WA_NUMBER+'?text='+encodeURIComponent(msg);
+}
+/* Primary call-to-action for non-Plus users: sign in first, then WhatsApp. */
+function ssPlusCtaHTML(style){
+  var st=style?" style='"+style+"'":'';
+  if(!currentUser){
+    return "<button class='pp-btn-primary'"+st+" onclick='authSignIn();closePlusPane()'>Sign in with Google to continue &#8594;</button>";
+  }
+  return "<a class='pp-btn-primary'"+(style?" style='"+style+";display:inline-block;text-align:center;text-decoration:none'":" style='display:inline-block;text-align:center;text-decoration:none'")
+    +" href='"+ssWhatsAppUrl()+"' target='_blank' rel='noopener'>Message us on WhatsApp to pay &#8594;</a>";
+}
+function ssPlusHowHTML(){
+  var who=currentUser&&currentUser.email ? '<strong>'+escapeHtml(currentUser.email)+'</strong>' : 'your Google account (sign in first)';
+  var h="<div style='margin-top:12px;font-size:.78rem;line-height:1.5;color:var(--ghost)'>";
+  if(subscriptionState==='expired') h+="Your Plus has expired. ";
+  h+="Pay by UPI &#8212; tap the button and we&#39;ll send payment details on WhatsApp. Plus is switched on for "+who+" once the payment is confirmed.</div>";
+  return h;
+}
+/* Kick a non-Plus user off a gated page (after sign-out / status load). */
+function ssEnforcePage(){
+  if(userIsSubscribed()) return;
+  var ids={timeline:'page-tl',smartmoney:'page-sm',backtest:'page-bt',projections:'page-pj',videos:'page-vd'};
+  for(var p in ids){
+    var el=document.getElementById(ids[p]);
+    if(el && el.style.display!=='none'){ showPage('dashboard'); return; }
+  }
 }
 
 async function loadSubscriptionStatus(){
@@ -11364,15 +11495,12 @@ async function loadSubscriptionStatus(){
     if(!res.ok) return;
     var data=await res.json();
     subscriptionState = data.status || 'none';
-    subscriptionMeta  = { expiresAt: data.expiresAt||null, cancelledAt: data.cancelledAt||null };
-    /* Donor record piggybacked on the subscription response — used by the
-       donate pane to suppress re-asking within 6 months of last donation. */
-    donorLastAt = (data.donor && data.donor.lastAt) ? data.donor.lastAt : null;
+    subscriptionMeta  = { expiresAt: data.expiresAt||null };
     /* Cache so refresh doesn't lose Plus status before token arrives */
     try{ localStorage.setItem('ss_sub',JSON.stringify({state:subscriptionState,meta:subscriptionMeta})); }catch(e){}
     renderSubscriptionUI();
-    /* Now that donor status is known, decide whether to slide up the donate pane. */
-    maybeShowDonatePane();
+    ssEnforcePage();
+    vdReset();
   }catch(e){}
 }
 
@@ -11385,18 +11513,11 @@ function renderSubscriptionUI(){
 
   if(userIsSubscribed()){
     upgradeBtn.style.display='none';
-    cancelBtn && (cancelBtn.style.display = subscriptionMeta.cancelledAt ? 'none' : 'flex');
-
-    if(subscriptionMeta.cancelledAt){
-      var expLabel = subscriptionMeta.expiresAt
-        ? 'Plus until '+new Date(subscriptionMeta.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
-        : 'Plus (cancelling)';
-      subStatus.textContent = expLabel;
-      subStatus.style.color = 'var(--ghost)';
-    } else {
-      subStatus.textContent = 'Plus member';
-      subStatus.style.color = 'var(--brand-hi)';
-    }
+    cancelBtn && (cancelBtn.style.display='flex');   /* opens the Plus pane */
+    subStatus.textContent = (subscriptionState==='active' && subscriptionMeta.expiresAt)
+      ? 'Plus until '+new Date(subscriptionMeta.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+      : 'Plus member';
+    subStatus.style.color = 'var(--brand-hi)';
 
     if(nameEl && !document.getElementById('plus-badge')){
       var badge=document.createElement('span');
@@ -11660,6 +11781,7 @@ async function alertDelete(sector,alertId){
 
 /* ── My Alerts overlay ── */
 async function openMyAlerts(){
+  if(!ssRequirePlus()) return;
   var overlay=document.getElementById('my-alerts-overlay');
   overlay.classList.add('open');
   document.body.style.overflow='hidden';
@@ -11778,367 +11900,21 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){ closeSectorDetail(); closeMyAlerts(); closePlusPane(); }
 });
 
-/* Lazy-load Razorpay's checkout.js. Removed from <head> because most visits
-   never reach the upgrade flow — saves ~30KB JS download/parse on cold load.
-   Idempotent: subsequent calls reuse the same promise (and resolve instantly
-   once the script is in the page). */
-function loadRazorpay(){
-  if(window.Razorpay) return Promise.resolve();
-  if(window._rzpLoading) return window._rzpLoading;
-  window._rzpLoading=new Promise(function(resolve,reject){
-    var s=document.createElement('script');
-    s.src='https://checkout.razorpay.com/v1/checkout.js';
-    s.onload=function(){ resolve(); };
-    s.onerror=function(){ window._rzpLoading=null; reject(new Error('Razorpay script failed to load')); };
-    document.head.appendChild(s);
-  });
-  return window._rzpLoading;
-}
-
-/* ════════════════════════════════════════
-   DONATIONS
-   Slide-up pane shown to signed-in users who haven't snoozed and haven't
-   donated within the last 6 months. "Maybe later" snoozes for 24 hours;
-   a successful donation snoozes for 6 months. Server donor record is the
-   authoritative gate — localStorage only fast-paths it.
-════════════════════════════════════════ */
-var donorLastAt=null;                           /* ISO string from /subscription */
-var SS_DONATE_SNOOZE_KEY='ss_donate_snooze_until';
-var DONATE_SNOOZE_LATER_MS=MS_DAY;           /* 1 day */
-var DONATE_SNOOZE_POSTDONO_MS=6*30*MS_DAY;   /* approx 6 months */
-var dnSelectedAmount=100;
-var dnInFlight=false;
-
-function donateShouldShow(){
-  if(!currentUser||!currentUser.token) return false;
-  /* Don't stack on top of What's New if it's currently visible. */
-  var wn=document.getElementById('whatsnew-pane');
-  if(wn && wn.classList.contains('wn-visible')) return false;
-  /* Local snooze covers both "maybe later" and "post-donation" cases. */
-  try{
-    var until=parseInt(localStorage.getItem(SS_DONATE_SNOOZE_KEY)||'0',10);
-    if(Date.now()<until) return false;
-  }catch(e){}
-  /* Server-side donor record. Re-syncs localStorage if it was cleared. */
-  if(donorLastAt){
-    var elapsed=Date.now()-new Date(donorLastAt).getTime();
-    if(elapsed<DONATE_SNOOZE_POSTDONO_MS){
-      try{ localStorage.setItem(SS_DONATE_SNOOZE_KEY,String(Date.now()+DONATE_SNOOZE_POSTDONO_MS-elapsed)); }catch(e){}
-      return false;
-    }
-  }
-  return true;
-}
-
-function donateResetForm(){
-  var btn100=document.querySelector('#dn-amounts .dn-amount-btn[data-amount="100"]');
-  donateSelectAmount(100,btn100);
-  var inp=document.getElementById('dn-custom-input');
-  if(inp) inp.value='';
-  var err=document.getElementById('dn-error');
-  if(err) err.classList.remove('show');
-  /* Rebuild body in case the thank-you state replaced it. */
-  var body=document.getElementById('dn-body');
-  if(body && body.dataset.thanks==='1'){
-    body.dataset.thanks='';
-    body.innerHTML=DN_DEFAULT_BODY;
-    /* Re-bind selection state after innerHTML replacement. */
-    btn100=document.querySelector('#dn-amounts .dn-amount-btn[data-amount="100"]');
-    donateSelectAmount(100,btn100);
-  }
-}
-
-/* Snapshot of the default body markup, captured once on first call so we
-   can restore it after the thank-you state. */
-var DN_DEFAULT_BODY='';
-function _captureDnDefault(){
-  var body=document.getElementById('dn-body');
-  if(body) DN_DEFAULT_BODY=body.innerHTML;
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',_captureDnDefault,{once:true});
-} else {
-  _captureDnDefault();
-}
-
-function maybeShowDonatePane(){
-  if(!donateShouldShow()) return;
-  var pane=document.getElementById('donate-pane');
-  if(!pane){
-    /* DOM not yet built (script ran before pane was parsed). Defer until
-       DOMContentLoaded and try again. */
-    if(document.readyState==='loading'){
-      document.addEventListener('DOMContentLoaded',maybeShowDonatePane,{once:true});
-    }
-    return;
-  }
-  donateResetForm();
-  /* 2.5s delay lets the page settle and gives What's New a chance to
-     show first (its setTimeout is 1.5s on window load). */
-  setTimeout(function(){
-    /* Re-check gate inside the timer — user may have signed out in the
-       interim, or What's New may have just shown. */
-    if(donateShouldShow()) pane.classList.add('dn-visible');
-  },2500);
-}
-
-function openDonatePane(){
-  /* Manual open from the user menu — bypasses snooze gate. */
-  if(!currentUser){ authSignIn(); return; }
-  var pane=document.getElementById('donate-pane');
-  if(!pane) return;
-  donateResetForm();
-  pane.classList.add('dn-visible');
-}
-
-/* Deep link from the weekly digest email: sectorscope.in/#donate opens
-   the donate pane directly (bypasses the snooze gate, same as the
-   user-menu entry). The 1.5s settle delay matches the site's other
-   boot-time timers and lets the session restore complete first. Hash is
-   cleared so a refresh doesn't re-open the pane. */
+/* Razorpay and donations were removed (Dec 2026): Plus is bought over
+   UPI via WhatsApp and granted from the admin console. These two names
+   are kept as thin aliases because older markup and the #donate digest
+   link still call them. */
+function showUpgradeFlow(){ ssRequirePlus(); }
+function openDonatePane(){ openPlusPane(); }
 (function(){
-  function dnHashCheck(){
-    if(location.hash!=='#donate') return;
+  function ppHashCheck(){
+    if(location.hash!=='#donate' && location.hash!=='#plus') return;
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
-    setTimeout(openDonatePane,1500);
+    setTimeout(openPlusPane,1500);
   }
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',dnHashCheck,{once:true});
-  } else {
-    dnHashCheck();
-  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ppHashCheck,{once:true});
+  else ppHashCheck();
 })();
-
-function donateSelectAmount(amount,btn){
-  dnSelectedAmount=amount;
-  var btns=document.querySelectorAll('#dn-amounts .dn-amount-btn');
-  for(var i=0;i<btns.length;i++) btns[i].classList.remove('selected');
-  if(btn) btn.classList.add('selected');
-  var inp=document.getElementById('dn-custom-input');
-  if(inp) inp.value='';
-  var err=document.getElementById('dn-error');
-  if(err) err.classList.remove('show');
-  donateUpdatePrimaryLabel();
-}
-
-function donateCustomInput(){
-  var input=document.getElementById('dn-custom-input');
-  if(!input) return;
-  var val=parseInt(input.value,10);
-  /* Custom input takes priority — deselect preset chips. */
-  var btns=document.querySelectorAll('#dn-amounts .dn-amount-btn');
-  for(var i=0;i<btns.length;i++) btns[i].classList.remove('selected');
-  if(input.value===''){
-    /* Empty input: fall back to ₹100 preset. */
-    dnSelectedAmount=100;
-    var b=document.querySelector('#dn-amounts .dn-amount-btn[data-amount="100"]');
-    if(b) b.classList.add('selected');
-    var err=document.getElementById('dn-error');
-    if(err) err.classList.remove('show');
-  } else if(Number.isFinite(val)&&val>=100&&val<=10000){
-    dnSelectedAmount=val;
-    var err2=document.getElementById('dn-error');
-    if(err2) err2.classList.remove('show');
-  } else {
-    dnSelectedAmount=null;
-  }
-  donateUpdatePrimaryLabel();
-}
-
-function donateUpdatePrimaryLabel(){
-  var btn=document.getElementById('dn-primary-btn');
-  if(!btn) return;
-  if(dnSelectedAmount==null){
-    btn.textContent='Enter \u20B9100 \u2013 \u20B910,000';
-    btn.disabled=true;
-  } else {
-    btn.textContent='Donate \u20B9'+dnSelectedAmount.toLocaleString('en-IN');
-    btn.disabled=dnInFlight;
-  }
-}
-
-function dismissDonatePane(snoozeDays){
-  try{
-    var ms=(snoozeDays||7)*MS_DAY;
-    localStorage.setItem(SS_DONATE_SNOOZE_KEY,String(Date.now()+ms));
-  }catch(e){}
-  var pane=document.getElementById('donate-pane');
-  if(pane) pane.classList.remove('dn-visible');
-}
-
-function donateShowError(msg){
-  var err=document.getElementById('dn-error');
-  if(!err) return;
-  err.textContent=msg;
-  err.classList.add('show');
-}
-
-async function donateProceed(){
-  if(dnInFlight) return;
-  if(!currentUser||!currentUser.token){ authSignIn(); return; }
-  if(dnSelectedAmount==null||dnSelectedAmount<100||dnSelectedAmount>10000){
-    donateShowError('Amount must be \u20B9100\u2013\u20B910,000');
-    return;
-  }
-
-  dnInFlight=true;
-  var primary=document.getElementById('dn-primary-btn');
-  if(primary){ primary.disabled=true; primary.textContent='Loading\u2026'; }
-
-  try{
-    await loadRazorpay();
-    var res=await fetch(WORKER_BASE+'/create-donation',{
-      method :'POST',
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+currentUser.token },
-      body   :JSON.stringify({ amount: dnSelectedAmount }),
-    });
-    var data=await res.json();
-    if(!res.ok||!data.order_id) throw new Error(data.error||'Failed to create donation');
-
-    var rzp=new Razorpay({
-      key        : data.key_id,
-      amount     : data.amount*100,
-      currency   : 'INR',
-      order_id   : data.order_id,
-      name       : 'SectorScope',
-      description: 'Support development',
-      prefill    : { email: currentUser.email, name: currentUser.name||'' },
-      theme      : { color: '#f59e0b' },
-      handler    : function(response){ verifyDonation(response,data.amount); },
-      modal      : {
-        ondismiss: function(){
-          /* User closed the Razorpay modal without paying. Reset flight flag
-             so they can try again with a different amount. */
-          dnInFlight=false;
-          donateUpdatePrimaryLabel();
-        },
-      },
-    });
-    rzp.on('payment.failed',function(){
-      dnInFlight=false;
-      donateShowError('Payment failed. Please try again.');
-      donateUpdatePrimaryLabel();
-    });
-    rzp.open();
-  } catch(e){
-    console.error('[donate] failed:',e);
-    dnInFlight=false;
-    donateShowError(e.message||'Something went wrong');
-    donateUpdatePrimaryLabel();
-  }
-}
-
-async function verifyDonation(response,amount){
-  try{
-    var res=await fetch(WORKER_BASE+'/verify-donation',{
-      method :'POST',
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+currentUser.token },
-      body   :JSON.stringify({
-        razorpay_payment_id : response.razorpay_payment_id,
-        razorpay_order_id   : response.razorpay_order_id,
-        razorpay_signature  : response.razorpay_signature,
-      }),
-    });
-    var data=await res.json();
-    if(!res.ok) throw new Error(data.error||'Verification failed');
-
-    /* Authoritative server confirmation. Set 6-month suppress locally so we
-       don't re-ask even if /subscription returns stale donor info briefly. */
-    donorLastAt=data.lastAt||new Date().toISOString();
-    vdReset();   /* they are a donor as of now — unlock Videos without a reload */
-    try{ localStorage.setItem(SS_DONATE_SNOOZE_KEY,String(Date.now()+DONATE_SNOOZE_POSTDONO_MS)); }catch(e){}
-
-    var body=document.getElementById('dn-body');
-    if(body){
-      body.dataset.thanks='1';
-      body.innerHTML='<div class="dn-thanks">'
-        +'<span class="dn-thanks-emoji">\uD83D\uDE4F</span>'
-        +'Thank you for your support.<br>'
-        +'<span style="color:var(--ghost);font-size:.74rem">Your contribution keeps SectorScope running and ad-free.</span>'
-        +'</div>'
-        +'<div class="dn-actions"><button class="dn-dismiss-btn" onclick="closeDonatePaneAfterThanks()">Close</button></div>';
-      /* Auto-close after 6s. */
-      setTimeout(closeDonatePaneAfterThanks,6000);
-    }
-  } catch(e){
-    console.error('[donate] verify failed:',e);
-    donateShowError('Payment processed but verification failed. Please contact support if it doesn\u2019t reflect.');
-  } finally {
-    dnInFlight=false;
-  }
-}
-
-function closeDonatePaneAfterThanks(){
-  var pane=document.getElementById('donate-pane');
-  if(pane) pane.classList.remove('dn-visible');
-}
-
-function showUpgradeFlow(){
-  if(!currentUser||!currentUser.token){
-    authSignIn();
-    return;
-  }
-
-  /* Step 1 — create a Razorpay subscription order via Worker */
-  fetch(WORKER_BASE+'/create-subscription',{
-    method :'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+currentUser.token},
-    body   :JSON.stringify({ email: currentUser.email }),
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(data){
-    if(!data.subscription_id) throw new Error(data.error||'Failed to create subscription');
-
-    /* Step 2 — open Razorpay checkout */
-    var options={
-      key              : data.key_id,
-      subscription_id  : data.subscription_id,
-      name             : 'SectorScope',
-      description      : 'Pro · ₹99/month',
-      image            : 'https://sectorscope.in/assets/favicon.ico',
-      prefill          : { email: currentUser.email },
-      theme            : { color: '#6366f1' },
-      handler          : function(response){
-        /* Payment successful — verify with Worker */
-        fetch(WORKER_BASE+'/verify-payment',{
-          method :'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+currentUser.token},
-          body   :JSON.stringify({
-            razorpay_payment_id     : response.razorpay_payment_id,
-            razorpay_subscription_id: response.razorpay_subscription_id,
-            razorpay_signature      : response.razorpay_signature,
-          }),
-        })
-        .then(function(r){ return r.json(); })
-        .then(function(v){
-          if(v.ok){
-            subscriptionState='active';
-            renderSubscriptionUI();
-            /* Refresh all open alert panes */
-            document.querySelectorAll('[data-alert-sector]').forEach(function(pane){
-              var sector=pane.dataset.alertSector;
-              if(sector) renderAlertPane(sector);
-            });
-          }
-        })
-        .catch(function(e){ console.error('Verify failed',e); });
-      },
-      modal: {
-        ondismiss: function(){ console.log('Checkout dismissed'); }
-      }
-    };
-
-    var rzp;
-    return loadRazorpay().then(function(){
-      rzp=new Razorpay(options);
-      rzp.open();
-    });
-  })
-  .catch(function(e){
-    console.error('Upgrade flow error:', e);
-    alert('Could not start checkout. Please try again.');
-  });
-}
 /* ════════════════════════════════════════
    AI SUMMARY
 ════════════════════════════════════════ */
@@ -13166,7 +12942,7 @@ function buildPlusFreeHTML(){
   h += "<div class='pp-hero-title'>SECTORSCOPE<br><span class='pp-word'>PLUS</span></div>";
   h += "<div class='pp-hero-sub'>Everything you need to act on valuation signals — not just read them.</div>";
   h += "<div class='pp-cta-row'>";
-  h += "<button class='pp-btn-primary' onclick='authSignIn();closePlusPane()'>Sign in to get started &#8594;</button>";
+  h += ssPlusCtaHTML('');
   h += "<button class='pp-btn-secondary' onclick=\"document.getElementById('pp-feat-1').scrollIntoView({behavior:'smooth'})\">See what&#39;s included</button>";
   h += "</div></div>";
   h += "<hr class='pp-divider'>";
@@ -13349,18 +13125,20 @@ function buildPlusFreeHTML(){
   h += "<hr class='pp-divider'>";
   h += "<div class='pp-pricing'>";
   h += "<div class='pp-pricing-card'>";
-  h += "<div class='pp-price-amt' style='font-size:1.6rem;letter-spacing:0'>Free during launch</div>";
-  h += "<div class='pp-price-per' style='margin-bottom:18px'>SIGN IN WITH GOOGLE TO ACCESS</div>";
+  h += "<div class='pp-price-amt'>"+SS_PLUS_PRICE_HTML+"</div>";
+  h += "<div class='pp-price-per' style='margin-bottom:18px'>"+SS_PLUS_PERIOD.toUpperCase()+" &middot; PAY BY UPI</div>";
   h += "<ul class='pp-price-feats'>";
   h += "<li><strong>Email alerts</strong> on any sector</li>";
-  h += "<li><strong>AI summaries</strong> powered by Claude &#8212; 30/day</li>";
+  h += "<li><strong>AI summaries</strong> powered by Claude</li>";
   h += "<li><strong>Index constituents</strong> &#8212; weight, annual report &amp; AI summary per stock</li>";
   h += "<li><strong>Macro overlays</strong> &#8212; USD EPS, 10Y G-Sec, RBI repo rate</li>";
   h += "<li><strong>Alpha vs Nifty 50</strong> in every backtest</li>";
   h += "<li><strong>Expanded charts</strong> &#8212; multi-metric, drag-to-measure, rolling median</li>";
+  h += "<li><strong>Timeline, Smart Money, Backtest, Projections &amp; Videos</strong></li>";
   h += "<li>All future Plus features, automatically</li>";
   h += "</ul>";
-  h += "<button class='pp-btn-primary' style='width:100%;padding:13px' onclick='authSignIn();closePlusPane()'>Sign in with Google &#8594;</button>";
+  h += ssPlusCtaHTML('width:100%;padding:13px;box-sizing:border-box');
+  h += ssPlusHowHTML();
   h += "</div></div>";
   return h;
 }
@@ -13473,32 +13251,6 @@ function buildPlusPaidHTML(){
   </ul>
   <div class="wn-actions">
     <button class="wn-dismiss-btn" onclick="dismissWhatsNew()">Got it</button>
-  </div>
-</div>
-
-<div id="donate-pane" aria-live="polite" aria-label="Support SectorScope">
-  <div class="dn-header">
-    <div class="dn-badge">&#9829; Support</div>
-    <button class="dn-close" onclick="dismissDonatePane(7)" aria-label="Dismiss">&#10005;</button>
-  </div>
-  <div class="dn-body" id="dn-body">
-    <div class="dn-title">Like SectorScope? Chip in and support development.</div>
-    <div class="dn-amounts" id="dn-amounts">
-      <button type="button" class="dn-amount-btn" data-amount="100"  onclick="donateSelectAmount(100,this)">&#8377;100</button>
-      <button type="button" class="dn-amount-btn" data-amount="500"  onclick="donateSelectAmount(500,this)">&#8377;500</button>
-      <button type="button" class="dn-amount-btn" data-amount="1000" onclick="donateSelectAmount(1000,this)">&#8377;1000</button>
-    </div>
-    <div class="dn-custom-wrap">
-      <span class="dn-custom-prefix">&#8377;</span>
-      <input id="dn-custom-input" class="dn-custom-input" type="number" inputmode="numeric"
-             placeholder="Custom amount" min="100" max="10000" oninput="donateCustomInput()" />
-    </div>
-    <div class="dn-custom-hint">Any amount between &#8377;100 and &#8377;10,000</div>
-    <div class="dn-error" id="dn-error"></div>
-    <div class="dn-actions">
-      <button class="dn-primary-btn" id="dn-primary-btn" onclick="donateProceed()">Donate &#8377;100</button>
-      <button class="dn-dismiss-btn" onclick="dismissDonatePane(7)">Maybe later</button>
-    </div>
   </div>
 </div>
 
@@ -13673,12 +13425,11 @@ async function submitContactForm(){
     <div class="da-warning">
       This permanently removes everything tied to your SectorScope account:
       <ul class="da-list">
-        <li>SectorScope Plus subscription (cancelled immediately, no refund)</li>
+        <li>SectorScope Plus access (ends immediately, no refund)</li>
         <li>All your saved sector alerts</li>
-        <li>Your donation history</li>
         <li>AI summary usage record</li>
       </ul>
-      Aggregate market data is unaffected. Razorpay retains payment records as required by Indian financial law. This cannot be undone.
+      Aggregate market data is unaffected. This cannot be undone.
     </div>
     <label class="da-confirm-label" for="da-confirm-input">Type <code>DELETE</code> to confirm:</label>
     <input id="da-confirm-input" class="da-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="daUpdateConfirmState()"/>
