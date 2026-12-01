@@ -2161,7 +2161,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 <div id="page-vd" style="display:none">
   <div class="page-hero">
     <div class="page-hero-ttl">Videos</div>
-    <div class="page-hero-sub">Walkthroughs and method explainers &mdash; how the valuation bands are built, what each signal actually claims, and how to read a sector before acting on it. Open to everyone who has supported SectorScope with a donation.</div>
+    <div class="page-hero-sub">Walkthroughs and method explainers &mdash; how the valuation bands are built, what each signal actually claims, and how to read a sector before acting on it. Part of SectorScope Plus.</div>
   </div>
 
   <!-- Unlocked: library. Populated only from GET /videos, never from
@@ -3190,7 +3190,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 
     <div class="hp-card info">
       <div class="hp-card-ttl">Delivery</div>
-      <div class="hp-p" style="margin-bottom:0">The system checks live NSE data every 15 minutes during market hours (9:15am–3:30pm IST, Mon–Fri) and emails the address you signed in with. <strong>Alerts are one-time</strong> — once an alert fires, it's removed automatically and you'll need to set a new one if you want continued notifications. You can have up to 2 active alerts per sector. Manage or delete existing alerts from the same flipped-card view — saved alerts appear at the top of the form.</div>
+      <div class="hp-p" style="margin-bottom:0">Alerts are a Plus feature. They are checked once each trading day, right after NSE publishes the official closing P/E and P/B (usually by 7pm IST), and emailed to the address you signed in with. <strong>Alerts are one-time</strong> — once an alert fires, it's removed automatically and you'll need to set a new one if you want continued notifications. You can have up to 2 active alerts per sector. Manage or delete existing alerts from the same flipped-card view — saved alerts appear at the top of the form.</div>
     </div>
 
     <div class="hp-sub-h">Weekly digest — Sunday evening email</div>
@@ -11476,6 +11476,49 @@ function ssPlusHowHTML(){
   h+="Pay by UPI &#8212; tap the button and we&#39;ll send payment details on WhatsApp. Plus is switched on for "+who+" once the payment is confirmed.</div>";
   return h;
 }
+/* SS-PLUS-FEATURES-v1 — the complete list of what Plus unlocks, shown on
+   both the free and the member Plus pane. Keep this in step with the gate:
+   anything ssRequirePlus() / SS_FREE_PAGES / the worker's isPlusActive()
+   blocks should appear here. */
+var SS_PLUS_FEATURES = [
+  ['Sector deep-dive', [
+    ['Sector detail page', 'tap any card: current snapshot, historical medians, EPS growth and 5-year quarterly averages'],
+    ['Expanded charts', 'P/E, P/B, EPS and price on dual axes, 1W to All, drag to measure, rolling weighted median, valuation bands'],
+    ['Macro overlays', 'EPS in USD for IT &amp; Pharma, 10Y G-Sec yield and RBI repo rate on the chart'],
+    ['AI sector summary', 'Claude explains valuation, earnings and the two signals in plain English, with share-as-image &#8212; 30 a day'],
+    ['Index constituents', 'every stock with its official index weight'],
+    ['Shareholding pattern', 'FII, DII, promoter and pledge for the sector and each stock']
+  ]],
+  ['Company research', [
+    ['Annual report AI summary', 'Gemini + Claude read the latest annual report and write a plain-English note'],
+    ['Concall AI summary', 'the last 6 earnings calls + latest presentation: what management promised vs what it delivered'],
+    ['Documents', 'annual reports, concall transcripts and investor presentations for every constituent'],
+    ['Quarterly results', 'revenue, profit and margins with YoY / QoQ change'],
+    ['Saved summaries', 'your recent AI summaries and the shared library, under menu &#8594; AI Summaries']
+  ]],
+  ['Pages &amp; tools', [
+    ['Email alerts', 'up to 2 per sector, checked at every daily close, managed from My Alerts'],
+    ['Timeline', 'every sector against Nifty 50 on P/E, P/B, EPS or price'],
+    ['Smart Money', 'how FIIs and DIIs shifted holdings across sectors, quarter by quarter'],
+    ['Backtest', 'every trade the valuation signal would have taken, with sell rules, CAGR and alpha vs Nifty 50'],
+    ['Projections', 'where an index could trade if its multiple reverts and earnings recover'],
+    ['Advanced settings', 'your own weighted-median reference, band thresholds and metric per sector'],
+    ['Videos', 'walkthroughs of the method and how to read a sector']
+  ]]
+];
+function ssPlusAllFeaturesHTML(){
+  var h="<div style='text-align:left;margin:4px 0 18px'>";
+  SS_PLUS_FEATURES.forEach(function(g){
+    h+="<div style='font-family:var(--mono);font-size:.56rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand-hi);margin:16px 0 8px'>"+g[0]+"</div>";
+    h+="<ul class='pp-price-feats' style='margin:0'>";
+    g[1].forEach(function(f){ h+="<li><strong>"+f[0]+"</strong> &#8212; "+f[1]+"</li>"; });
+    h+="</ul>";
+  });
+  h+="<div style='margin-top:14px;font-size:.76rem;color:var(--ghost);line-height:1.5'>Plus all future Plus features, automatically. <strong style='color:var(--txt)'>Free without Plus:</strong> the dashboard of sector cards, the Help guide and the weekly digest email.</div>";
+  h+="</div>";
+  return h;
+}
+
 /* Kick a non-Plus user off a gated page (after sign-out / status load). */
 function ssEnforcePage(){
   if(userIsSubscribed()) return;
@@ -12940,7 +12983,7 @@ function buildPlusFreeHTML(){
   h += "<div class='pp-particles' id='pp-particles'></div>";
   h += "<div class='pp-hero-eyebrow'>Unlock the full toolkit</div>";
   h += "<div class='pp-hero-title'>SECTORSCOPE<br><span class='pp-word'>PLUS</span></div>";
-  h += "<div class='pp-hero-sub'>Everything you need to act on valuation signals — not just read them.</div>";
+  h += "<div class='pp-hero-sub'>The dashboard is free. Everything behind it &#8212; charts, sector pages, alerts, AI research and every tool &#8212; is Plus, for "+SS_PLUS_PRICE_HTML+" a year.</div>";
   h += "<div class='pp-cta-row'>";
   h += ssPlusCtaHTML('');
   h += "<button class='pp-btn-secondary' onclick=\"document.getElementById('pp-feat-1').scrollIntoView({behavior:'smooth'})\">See what&#39;s included</button>";
@@ -12951,11 +12994,11 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>01 &middot; Email Alerts</div>";
   h += "<div class='pp-feat-title'>Never miss a signal</div>";
-  h += "<div class='pp-feat-desc'>Set a threshold on any sector. Get an email the moment the live P/E or P/B crosses it &#8212; no refreshing required.</div>";
+  h += "<div class='pp-feat-desc'>Set a threshold on any sector. Get an email when the day&#39;s closing P/E or P/B crosses it &#8212; no refreshing required.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li>Tied directly to the <strong>% of reference</strong> framework</li>";
   h += "<li><strong>At or below / At or above</strong> &#8212; trigger when valuation crosses your level</li>";
-  h += "<li>Checked every <strong>15 min</strong> during market hours</li>";
+  h += "<li>Checked at <strong>every daily close</strong>, once NSE publishes the day&#39;s P/E and P/B</li>";
   h += "<li>Up to <strong>2 alerts per sector</strong></li>";
   h += "</ul></div>";
   h += "<div class='pp-mock'>";
@@ -12980,8 +13023,8 @@ function buildPlusFreeHTML(){
   h += "<ul class='pp-bullets'>";
   h += "<li>Powered by <strong>Claude</strong> (Anthropic)</li>";
   h += "<li>Covers valuation band, <strong>EPS trend</strong>, and PE/PB divergence</li>";
-  h += "<li>Session-cached &#8212; <strong>no repeat calls</strong> for the same sector</li>";
-  h += "<li><strong>30 summaries</strong> per day</li>";
+  h += "<li>Plus <strong>annual report</strong> and <strong>concall</strong> summaries for every constituent stock</li>";
+  h += "<li><strong>30 sector summaries</strong> a day; 4 company summaries a day</li>";
   h += "</ul></div>";
   h += "<div class='pp-mock'>";
   h += "<div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div>";
@@ -13127,16 +13170,8 @@ function buildPlusFreeHTML(){
   h += "<div class='pp-pricing-card'>";
   h += "<div class='pp-price-amt'>"+SS_PLUS_PRICE_HTML+"</div>";
   h += "<div class='pp-price-per' style='margin-bottom:18px'>"+SS_PLUS_PERIOD.toUpperCase()+" &middot; PAY BY UPI</div>";
-  h += "<ul class='pp-price-feats'>";
-  h += "<li><strong>Email alerts</strong> on any sector</li>";
-  h += "<li><strong>AI summaries</strong> powered by Claude</li>";
-  h += "<li><strong>Index constituents</strong> &#8212; weight, annual report &amp; AI summary per stock</li>";
-  h += "<li><strong>Macro overlays</strong> &#8212; USD EPS, 10Y G-Sec, RBI repo rate</li>";
-  h += "<li><strong>Alpha vs Nifty 50</strong> in every backtest</li>";
-  h += "<li><strong>Expanded charts</strong> &#8212; multi-metric, drag-to-measure, rolling median</li>";
-  h += "<li><strong>Timeline, Smart Money, Backtest, Projections &amp; Videos</strong></li>";
-  h += "<li>All future Plus features, automatically</li>";
-  h += "</ul>";
+  h += "<div style='font-family:var(--cond);font-size:1.1rem;font-weight:800;color:var(--txt);margin-bottom:2px'>Everything in Plus</div>";
+  h += ssPlusAllFeaturesHTML();
   h += ssPlusCtaHTML('width:100%;padding:13px;box-sizing:border-box');
   h += ssPlusHowHTML();
   h += "</div></div>";
@@ -13151,12 +13186,16 @@ function buildPlusPaidHTML(){
   h += "<div class='pp-member-glow'>&#10022;</div>";
   h += "<div class='pp-member-badge'>&#10022; PLUS MEMBER</div>";
   h += "<div class='pp-member-title'>YOU'RE ALL SET</div>";
-  h += "<div class='pp-member-sub'>All Plus features are active on your account.</div>";
+  h += "<div class='pp-member-sub'>All Plus features are active on your account."
+     +((subscriptionState==='active' && subscriptionMeta.expiresAt)
+        ? " Plus runs until <strong>"+new Date(subscriptionMeta.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+"</strong>; to renew, <a href='"+ssWhatsAppUrl().replace('buy','renew')+"' target='_blank' rel='noopener' style='color:var(--brand-hi)'>message us on WhatsApp</a>."
+        : "")+"</div>";
   h += "</div>";
+  h += "<div style='max-width:620px;margin:0 auto 32px;padding:0 20px'><div style='font-family:var(--cond);font-size:1.1rem;font-weight:800;color:var(--txt)'>Everything you have</div>"+ssPlusAllFeaturesHTML()+"</div>";
   h += "<hr class='pp-divider' style='margin-bottom:40px'>";
   /* ACTIVE FEATURES */
   h += "<div class='pp-feature' id='pp-feat-1'>";
-  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Email Alerts</div><div class='pp-feat-desc'>Open any sector's detail overlay and scroll to the Alerts card to set or manage thresholds.</div></div>";
+  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Email Alerts</div><div class='pp-feat-desc'>Tap Set Alert on any sector card to add a threshold; manage them all from My Alerts. Checked at every daily close.</div></div>";
   h += "<div class='pp-mock'><div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div><div class='pp-mock-body'><div class='ppm-sector-row'><div class='ppm-sector'>Nifty Bank</div><div class='ppm-band'>CHEAP</div></div><div style='font-family:var(--mono);font-size:.48rem;color:var(--ghost);margin-bottom:6px;display:flex;justify-content:space-between'><span>P/E THRESHOLD</span><span style='color:var(--brand-hi);font-weight:700'>78%</span></div><div class='ppm-track'><div class='ppm-fill'></div><div class='ppm-thumb'></div></div><div class='ppm-ticks'><span>50%</span><span>75%</span><span>100%</span><span>125%</span></div><div class='ppm-notif' style='margin-top:10px'><span style='font-size:1rem'>&#128276;</span><div><div class='ppm-notif-ttl'>Nifty Bank alert fired</div><div class='ppm-notif-body'>P/E at <span style='color:var(--vchp-c);font-weight:700'>77.8%</span> of reference</div></div></div></div></div>";
   h += "</div>";
   h += "<div class='pp-feature rev' id='pp-feat-2' style='margin-top:8px'>";
@@ -13227,32 +13266,6 @@ function buildPlusPaidHTML(){
   return h;
 }
 </script>
-
-<!-- ── WHAT'S NEW PANE ── -->
-<div id="whatsnew-pane" aria-live="polite" aria-label="What's new in SectorScope">
-  <div class="wn-header">
-    <div class="wn-badge">✦ What's New</div>
-    <button class="wn-close" onclick="dismissWhatsNew()" aria-label="Dismiss">✕</button>
-  </div>
-  <div class="wn-title">Introducing <span class="wn-plus">SectorScope Plus</span></div>
-  <ul class="wn-list">
-    <li>
-      <span class="wn-icon">🔔</span>
-      <div><strong>Custom email alerts</strong> — get notified the moment a sector hits your valuation threshold.</div>
-    </li>
-    <li>
-      <span class="wn-icon">✨</span>
-      <div><strong>AI sector summaries</strong> — plain-language valuation reads, powered by Claude. No noise, no buy/sell calls.</div>
-    </li>
-    <li>
-      <span class="wn-icon">📊</span>
-      <div><strong>Alpha vs Nifty 50</strong> — backtest results now show how much each sector beat or lagged the index.</div>
-    </li>
-  </ul>
-  <div class="wn-actions">
-    <button class="wn-dismiss-btn" onclick="dismissWhatsNew()">Got it</button>
-  </div>
-</div>
 
 <!-- ══════════════ CONTACT PANE ══════════════
      Slides up from bottom-right like donate-pane. Signed-in users only
@@ -13606,109 +13619,6 @@ async function submitDeleteAccount(){
 }
 </script>
 
-<style>
-#whatsnew-pane{
-  position:fixed;bottom:24px;right:24px;z-index:9000;
-  width:310px;
-  background:var(--bg2);
-  border:1px solid var(--bdr);
-  border-radius:16px;
-  box-shadow:0 8px 40px rgba(0,0,0,.45);
-  padding:20px 20px 16px;
-  font-family:var(--body);
-  transform:translateY(calc(100% + 100px));
-  opacity:0;
-  transition:transform .4s cubic-bezier(.22,.68,0,1.2),opacity .3s ease;
-  pointer-events:none;
-}
-#whatsnew-pane.wn-visible{
-  transform:translateY(0);
-  opacity:1;
-  pointer-events:auto;
-}
-.wn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.wn-badge{font-family:var(--mono);font-size:.55rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--brand-3);background:rgba(var(--brand-3-rgb),.12);padding:3px 8px;border-radius:20px;border:1px solid rgba(var(--brand-3-rgb),.25)}
-.wn-close{background:none;border:none;color:var(--ghost);font-size:.9rem;cursor:pointer;padding:2px 4px;line-height:1;border-radius:4px;transition:color .15s,background .15s}
-.wn-close:hover{color:var(--txt);background:var(--bg3)}
-.wn-title{font-size:1.05rem;font-weight:800;color:var(--txt);margin-bottom:14px;line-height:1.3}
-.wn-plus{background:linear-gradient(135deg,var(--brand),var(--brand-3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.wn-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
-.wn-list li{display:flex;align-items:flex-start;gap:10px;font-size:.8rem;color:var(--sub);line-height:1.5}
-.wn-list li strong{color:var(--txt)}
-.wn-icon{font-size:.95rem;flex-shrink:0;margin-top:1px}
-.wn-price{font-size:.75rem;color:var(--ghost);text-align:center;margin-bottom:14px;padding:8px;background:var(--bg3);border-radius:8px}
-.wn-price strong{color:var(--txt)}
-.wn-actions{display:flex;flex-direction:column;gap:7px}
-.wn-upgrade-btn{width:100%;padding:9px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-family:var(--body);font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .15s}
-.wn-upgrade-btn:hover{opacity:.88}
-.wn-dismiss-btn{width:100%;padding:7px;border-radius:9px;border:1px solid var(--bdr);background:transparent;color:var(--ghost);font-family:var(--body);font-size:.76rem;cursor:pointer;transition:color .15s,background .15s}
-.wn-dismiss-btn:hover{color:var(--txt);background:var(--bg3)}
-@media(max-width:400px){#whatsnew-pane{left:12px;right:12px;width:auto;bottom:16px}}
-
-/* ── DONATE PANE — twin of whatsnew, signed-in only, gated by snooze ── */
-#donate-pane{
-  position:fixed;bottom:24px;right:24px;z-index:9000;
-  width:310px;
-  background:var(--bg2);
-  border:1px solid var(--bdr);
-  border-radius:16px;
-  box-shadow:0 8px 40px rgba(0,0,0,.45);
-  padding:20px 20px 16px;
-  font-family:var(--body);
-  transform:translateY(calc(100% + 100px));
-  opacity:0;
-  transition:transform .4s cubic-bezier(.22,.68,0,1.2),opacity .3s ease;
-  pointer-events:none;
-}
-#donate-pane.dn-visible{transform:translateY(0);opacity:1;pointer-events:auto}
-.dn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.dn-badge{font-family:var(--mono);font-size:.55rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,.12);padding:3px 8px;border-radius:20px;border:1px solid rgba(251,191,36,.25)}
-.dn-close{background:none;border:none;color:var(--ghost);font-size:.9rem;cursor:pointer;padding:2px 4px;line-height:1;border-radius:4px;transition:color .15s,background .15s}
-.dn-close:hover{color:var(--txt);background:var(--bg3)}
-.dn-title{font-size:.92rem;font-weight:700;color:var(--txt);margin-bottom:14px;line-height:1.4}
-.dn-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-.dn-amount-btn{padding:9px 4px;border-radius:9px;border:1px solid var(--bdr);background:var(--bg3);color:var(--txt);font-family:var(--body);font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s}
-.dn-amount-btn:hover{border-color:var(--brand-3);background:rgba(var(--brand-3-rgb),.08)}
-.dn-amount-btn.selected{border-color:var(--brand-3);background:rgba(var(--brand-3-rgb),.14);color:var(--brand-4)}
-.dn-custom-wrap{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;background:var(--bg3);margin-bottom:4px}
-.dn-custom-prefix{color:var(--ghost);font-family:var(--mono);font-size:.78rem}
-.dn-custom-input{flex:1;background:transparent;border:none;outline:none;color:var(--txt);font-family:var(--body);font-size:.82rem;width:100%}
-.dn-custom-input::-webkit-outer-spin-button,.dn-custom-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.dn-custom-input[type=number]{-moz-appearance:textfield}
-.dn-custom-hint{font-size:.66rem;color:var(--ghost);margin-bottom:12px;text-align:right}
-.dn-error{font-size:.7rem;color:#f87171;margin:0 0 10px;text-align:center;display:none}
-.dn-error.show{display:block}
-.dn-actions{display:flex;flex-direction:column;gap:7px}
-.dn-primary-btn{width:100%;padding:9px;border-radius:9px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-family:var(--body);font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .15s}
-.dn-primary-btn:hover{opacity:.9}
-.dn-primary-btn:disabled{opacity:.5;cursor:not-allowed}
-.dn-dismiss-btn{width:100%;padding:7px;border-radius:9px;border:1px solid var(--bdr);background:transparent;color:var(--ghost);font-family:var(--body);font-size:.76rem;cursor:pointer;transition:color .15s,background .15s}
-.dn-dismiss-btn:hover{color:var(--txt);background:var(--bg3)}
-.dn-thanks{font-size:.82rem;color:var(--txt);text-align:center;padding:14px 4px;line-height:1.5}
-.dn-thanks-emoji{font-size:1.6rem;display:block;margin-bottom:8px}
-@media(max-width:400px){#donate-pane{left:12px;right:12px;width:auto;bottom:16px}}
-</style>
-
-<script>
-(function(){
-  var KEY='ss_whatsnew_v1';
-  function showWhatsNew(){
-    if(localStorage.getItem(KEY)) return;
-    var pane=document.getElementById('whatsnew-pane');
-    if(pane) setTimeout(function(){pane.classList.add('wn-visible');},1500);
-  }
-  window.dismissWhatsNew=function(){
-    localStorage.setItem(KEY,'1');
-    var pane=document.getElementById('whatsnew-pane');
-    if(!pane) return;
-    pane.style.transition='transform .3s ease,opacity .25s ease';
-    pane.style.transform='translateY(calc(100% + 100px))';
-    pane.style.opacity='0';
-    setTimeout(function(){pane.style.display='none';},320);
-  };
-  window.addEventListener('load',showWhatsNew);
-})();
-</script>
 <!-- ══════════════════════════════════════
      SS-PWA  service worker + deep link
      ══════════════════════════════════════ -->
