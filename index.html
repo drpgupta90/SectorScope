@@ -1725,6 +1725,25 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 @keyframes dwUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @keyframes dwFlick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
 @media (prefers-reduced-motion:reduce){#dwOv,#dwOv *{animation:none!important;opacity:1!important}#dwOv canvas{display:none}}
+/* bf: Warren Buffett tribute, Dec 2026 */
+#bfOv{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+  background:rgba(20,20,19,.45);-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1);
+  transition:opacity 1s ease, -webkit-backdrop-filter 1s ease, backdrop-filter 1s ease}
+#bfOv.bfOut{opacity:0;-webkit-backdrop-filter:grayscale(0);backdrop-filter:grayscale(0)}
+#bfOv .bfCard{width:100%;max-width:560px;background:#fbfbf9;color:#141413;border-radius:6px;box-shadow:0 24px 64px rgba(0,0,0,.3);
+  padding:clamp(28px,6vw,44px) clamp(20px,6vw,52px) clamp(24px,5vw,32px);box-sizing:border-box;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vw,20px);max-height:calc(100vh - 32px);overflow:auto}
+#bfOv .bfImg{width:clamp(160px,44vw,220px);height:auto;display:block}
+#bfOv .bfName{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(26px,6.5vw,32px);letter-spacing:-.01em;margin:0;color:#141413}
+#bfOv .bfYrs{font-family:var(--body),system-ui,sans-serif;font-size:13px;letter-spacing:.18em;color:#5f5f5a;margin-top:-8px}
+#bfOv .bfRule{width:48px;height:1px;background:#c9c9c4}
+#bfOv .bfMsg{font-family:Georgia,'Times New Roman',serif;font-size:clamp(16px,4.2vw,19px);line-height:1.55;color:#2a2a27;margin:0;max-width:440px}
+#bfOv .bfBtn{min-height:44px;padding:0 26px;border:1px solid #2a2a27;background:transparent;color:#2a2a27;border-radius:4px;
+  font-family:var(--body),system-ui,sans-serif;font-size:14px;font-weight:500;cursor:pointer}
+#bfOv .bfBtn:hover,#bfOv .bfBtn:focus-visible{background:#2a2a27;color:#fbfbf9;outline:none}
+#bfOv .bfBar{width:180px;height:2px;background:#e2e2de;border-radius:1px;overflow:hidden;margin-top:-6px}
+#bfOv .bfBar i{display:block;height:100%;width:0;background:#5f5f5a}
+@media (prefers-reduced-motion:reduce){#bfOv{transition:none}#bfOv .bfBar{display:none}}
 </style>
 </head>
 <body>
@@ -13726,6 +13745,62 @@ async function submitDeleteAccount(){
     };
     document.body.appendChild(el);
   }
+})();
+</script>
+<script>
+/* bf: Warren Buffett tribute — 2-8 Dec 2026 IST, once per device per day; ?buffett=1 forces */
+(function(){
+  var bfForce = /[?&]buffett=1\b/.test(location.search);
+  var bfNow = Date.now();
+  var bfFrom = Date.UTC(2026,11,1,18,30);  /* 2 Dec 2026 00:00 IST */
+  var bfTo   = Date.UTC(2026,11,8,18,30);  /* 9 Dec 2026 00:00 IST */
+  var bfKey  = 'ss_bf_2026';
+  var bfDay  = new Date(bfNow + 19800000).toISOString().slice(0,10);
+  if (!bfForce){
+    if (bfNow < bfFrom || bfNow >= bfTo) return;
+    try{ if (localStorage.getItem(bfKey) === bfDay) return; }catch(e){ return; }
+    if (navigator.webdriver) return;
+  }
+  try{ localStorage.setItem(bfKey, bfDay); }catch(e){}
+
+  var bfShow = function(){
+    if (document.getElementById('bfOv')) return;
+    var dw = document.getElementById('dwOv'); if (dw && dw.parentNode) dw.parentNode.removeChild(dw);
+    var ov = document.createElement('div');
+    ov.id = 'bfOv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','bfName');
+    ov.innerHTML = '<div class="bfCard">'+
+      '<img class="bfImg" src="/assets/buffett-line.svg" alt="Line drawing of Warren Buffett" width="220" height="198">'+
+      '<h2 class="bfName" id="bfName">Warren Buffett</h2>'+
+      '<div class="bfYrs">1930 &ndash; 2026</div>'+
+      '<div class="bfRule"></div>'+
+      '<p class="bfMsg">He taught us a stock is a piece of a business. Everything on this site starts from that idea. <em>Thank you.</em></p>'+
+      '<button type="button" class="bfBtn">Continue to SectorScope</button>'+
+      '<div class="bfBar" aria-hidden="true"><i></i></div></div>';
+    document.body.appendChild(ov);
+
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var holdMs = 10000;
+    var bar = ov.querySelector('.bfBar i');
+    if (bar && !reduce){ bar.style.transition = 'width '+holdMs+'ms linear'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.style.width = '100%'; }); }); }
+
+    var done = false, timer = 0;
+    var onKey = function(ev){ if (ev.key === 'Escape') close(); };
+    var close = function(){
+      if (done) return; done = true;
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onKey);
+      ov.classList.add('bfOut');
+      setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, reduce ? 0 : 1050);
+    };
+    ov.querySelector('.bfBtn').addEventListener('click', close);
+    ov.addEventListener('click', function(ev){ if (ev.target === ov) close(); });
+    document.addEventListener('keydown', onKey);
+    timer = setTimeout(close, holdMs);
+    try{ ov.querySelector('.bfBtn').focus({preventScroll:true}); }catch(e){}
+  };
+
+  if (document.body) bfShow();
+  else document.addEventListener('DOMContentLoaded', bfShow);
 })();
 </script>
 <script>
