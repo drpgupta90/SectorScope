@@ -8869,7 +8869,8 @@ function cmExportPNG(){
   var isLight = document.documentElement.classList.contains('light');
 
   var padX    = 24 * dpr;
-  var headerH = 80 * dpr;
+  var wsOn    = CM_STATE.showStages && userIsSubscribed();
+  var headerH = (wsOn ? 104 : 80) * dpr;
   var footerH = 36 * dpr;
   var W = src.width + padX*2;
   var H = src.height + headerH + footerH;
@@ -8944,6 +8945,31 @@ function cmExportPNG(){
   }
   ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
   ctx.fillText('·  ' + rangeStr, cursorX, lineY);
+
+  /* ws: Weinstein stage line — current stage, band, colour key */
+  if(wsOn){
+    var wsX=padX + 14*dpr, wsY=76*dpr, wsR=wsStages(CM_STATE.sector), wsCol=wsColors();
+    ctx.font = 'bold ' + (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
+    var wsHead = 'Weinstein: ' + wsSummary(wsR);
+    ctx.fillText(wsHead, wsX, wsY); wsX += ctx.measureText(wsHead).width;
+    ctx.font = (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+    var wsTail = (wsBandText(wsR) ? '  ·  ' + wsBandText(wsR) + ' (typical weekly move)' : '')
+               + (wsR.rsOk || CM_STATE.sector==='Nifty 50' ? '' : '  ·  RS unavailable');
+    ctx.fillText(wsTail, wsX, wsY); wsX += ctx.measureText(wsTail).width + 22*dpr;
+    ctx.font = (12*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    var wsKeysW = 0;
+    [1,2,3,4].forEach(function(n){ wsKeysW += 28*dpr + ctx.measureText(n + ' ' + WS_NAMES[n]).width; });
+    if(wsX + wsKeysW <= W - padX) [1,2,3,4].forEach(function(n){
+      ctx.fillStyle = 'rgba(' + wsCol[n] + ',.75)';
+      ctx.fillRect(wsX, wsY + 3*dpr, 10*dpr, 10*dpr);
+      ctx.fillStyle = isLight ? '#334155' : '#cbd5e1';
+      var lab = n + ' ' + WS_NAMES[n];
+      ctx.fillText(lab, wsX + 14*dpr, wsY);
+      wsX += 14*dpr + ctx.measureText(lab).width + 14*dpr;
+    });
+  }
 
   /* ── Chart body — 1:1 bitmap copy of the source canvas ── */
   ctx.drawImage(src, padX, headerH);
@@ -9195,21 +9221,23 @@ function wsColors(){
   return L ? {1:'100,116,139',2:'22,163,74',3:'217,119,6',4:'220,38,38'}
            : {1:'148,163,184',2:'74,222,128',3:'251,191,36',4:'248,113,113'};
 }
+function wsSummary(ws){
+  if(!ws.cur) return ws.weeks.length<35?'Not enough weekly history':'No confirmed stage yet';
+  var d=new Date(ws.since);
+  return 'Stage '+ws.cur+' · '+WS_NAMES[ws.cur]+' since '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+String(d.getFullYear()).slice(2);
+}
+function wsBandText(ws){ return isFinite(ws.band)?'band ±'+(ws.band*100).toFixed(1)+'%':''; }
 function wsRenderLegend(){
   var el=document.getElementById('cm-stage-legend'); if(!el) return;
   var on=CM_STATE.showStages && userIsSubscribed();
   el.classList.toggle('visible', on);
   if(!on){ el.innerHTML=''; return; }
   var ws=wsStages(CM_STATE.sector), col=wsColors();
-  var now;
-  if(ws.cur){
-    var d=new Date(ws.since);
-    now='<b>Stage '+ws.cur+' · '+WS_NAMES[ws.cur]+'</b> since '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+String(d.getFullYear()).slice(2);
-  } else now=ws.weeks.length<35?'Not enough weekly history':'No confirmed stage yet';
+  var now='<b>'+wsSummary(ws)+'</b>'+(wsBandText(ws)?' \u00b7 '+wsBandText(ws):'');
   var keys='';
   [1,2,3,4].forEach(function(n){ keys+='<span><i class="ws-sw" style="background:rgba('+col[n]+',.55)"></i>'+n+' '+WS_NAMES[n]+'</span>'; });
   el.innerHTML='<div class="ws-now">'+now+'</div>'
-    +(isFinite(ws.band)?'<div class="ws-band">Band ±'+(ws.band*100).toFixed(1)+'% · this sector’s typical weekly move</div>':'')
+    +(isFinite(ws.band)?'<div class="ws-band">Band = this sector’s typical weekly move</div>':'')
     +(ws.rsOk||CM_STATE.sector==='Nifty 50'?'':'<div>RS vs Nifty 50 unavailable · price rules only</div>')
     +'<div class="ws-keys">'+keys+'</div>';
 }
