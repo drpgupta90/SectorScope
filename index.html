@@ -961,6 +961,9 @@ html.light .sd-header{background:rgba(var(--lbg-rgb),.96)}
 /* drv: What drove the move — price = fundamental x multiple */
 .sd-drv{background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:14px 16px;margin-bottom:16px}
 .sd-drv-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sd-drv-cust{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.sd-drv-cust label{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:.56rem;text-transform:uppercase;letter-spacing:.6px;color:var(--ghost)}
+.sd-drv-cust input{font:inherit;font-size:.8rem;text-transform:none;letter-spacing:0;color:var(--txt);background:var(--bg);border:1px solid var(--bdr);border-radius:7px;padding:6px 8px;min-height:32px}
 .sd-drv-cyc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin-bottom:6px}
 .sd-drv-dir{font-weight:700;font-size:.85rem}
 .sd-drv-live{font-family:var(--mono);font-size:.56rem;text-transform:uppercase;letter-spacing:.8px;border:1px solid var(--bdr);border-radius:5px;padding:2px 6px;color:var(--sub)}
@@ -6708,8 +6711,8 @@ function cyEnsureNifty(after){
    Each stage run from cyCycles() with its price change split into
    implied EPS (or book value) change × P/E (or P/B) change. Bar shares use
    log contributions; mixed signs fall back to magnitude shares. */
-var SD_DRV={sector:null,idx:null,tab:'3M'};
-var SD_DRV_TABS=[['3M','3 months',3],['6M','6 months',6],['1Y','1 year',12],['WS','Weinstein stages',0]];
+var SD_DRV={sector:null,idx:null,tab:'3M',cFrom:null,cTo:null,cOn:false};
+var SD_DRV_TABS=[['3M','3 months',3],['6M','6 months',6],['1Y','1 year',12],['CU','Custom',0],['WS','Weinstein stages',0]];
 var CY_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function cyMonLabel(iso){ return CY_MON[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(2,4); }
 function sdDrvPct(v,dp){ return (v>=0?'+':'')+(v*100).toFixed(dp==null?1:dp)+'%'; }
@@ -6729,6 +6732,29 @@ function sdDriverCalc(name, months){
   if(!start || (target-new Date(start.date))/864e5>20) return null;
   var sp=cySplit(start,end,useB);
   return { from:start.date, to:end.date, p:sp.p, f:sp.f, m:sp.m };
+}
+/* Split between two chosen dates: each end snaps to the last valid row
+   on or before it (weekends, holidays). null if either end has no data. */
+function sdDriverRange(name, fromIso, toIso){
+  var data=dataCache[name]||[], useB=cardType(name)==='pb', key=useB?'pb':'pe';
+  var ok=function(r){ return r && r.price>0 && r[key]>0; };
+  var pick=function(iso){ for(var i=data.length-1;i>=0;i--){ if(data[i].date<=iso && ok(data[i])) return data[i]; } return null; };
+  var a=pick(fromIso), b=pick(toIso);
+  if(!a||!b||a.date>=b.date) return null;
+  var sp=cySplit(a,b,useB);
+  return { from:a.date, to:b.date, p:sp.p, f:sp.f, m:sp.m };
+}
+function sdDrvLatestDate(name){
+  var d=dataCache[name]||[];
+  for(var i=d.length-1;i>=0;i--){ if(d[i]&&d[i].price>0) return d[i].date; }
+  return new Date().toISOString().slice(0,10);
+}
+function sdDrvCustomGo(){
+  var f=document.getElementById('sd-drv-from'), t=document.getElementById('sd-drv-to');
+  if(!f||!t) return;
+  SD_DRV.cFrom=f.value; SD_DRV.cTo=t.value; SD_DRV.cOn=true;
+  var el=document.getElementById('sd-drv-section');
+  if(el && SD_DRV.sector) el.outerHTML=sdDriversHTML(SD_DRV.sector);
 }
 /* Headline number, split bar and plain-English read for one window. */
 function sdDrvCard(r, useB){
@@ -6775,6 +6801,29 @@ function sdDriversTab(t){
 }
 function sdDriversHTML(name){
   var ct=cardType(name), useB=(ct==='pb');
+  if(SD_DRV.tab==='CU'){
+    var last=sdDrvLatestDate(name);
+    if(!SD_DRV.cTo){ SD_DRV.cTo=last; }
+    if(!SD_DRV.cFrom){ var d0=new Date(SD_DRV.cTo); d0.setMonth(d0.getMonth()-3); SD_DRV.cFrom=d0.toISOString().slice(0,10); }
+    var first=(dataCache[name]||[]).length?dataCache[name][0].date:'';
+    var form='<div class="sd-drv-cust">'
+      +'<label>From<input type="date" id="sd-drv-from" value="'+SD_DRV.cFrom+'" min="'+first+'" max="'+last+'"></label>'
+      +'<label>To<input type="date" id="sd-drv-to" value="'+SD_DRV.cTo+'" min="'+first+'" max="'+last+'"></label>'
+      +'<button type="button" class="sd-drv-pill on" onclick="sdDrvCustomGo()">OK</button>'
+      +'</div>';
+    var out='';
+    if(SD_DRV.cOn){
+      if(SD_DRV.cFrom>=SD_DRV.cTo) out='<div class="sd-drv-note">Pick a start date before the end date.</div>';
+      else {
+        var rc=sdDriverRange(name, SD_DRV.cFrom, SD_DRV.cTo);
+        out=rc ? '<div class="sd-drv-cyc"><span>'+cyMonLabel(rc.from)+' → '+cyMonLabel(rc.to)+' · '+cyMonthsBetween(rc.from,rc.to)+' months</span></div>'+sdDrvCard(rc,useB)
+               : '<div class="sd-drv-note">No data for those dates.</div>';
+      }
+    }
+    return '<div class="sd-drv" id="sd-drv-section">'+sdDrvTabs()+form+out
+      +(ct==='dual'?'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">Uses P/E for this sector.</div>':'')
+      +'</div>';
+  }
   if(SD_DRV.tab!=='WS'){
     var months=3; SD_DRV_TABS.forEach(function(t){ if(t[0]===SD_DRV.tab) months=t[2]; });
     var r=sdDriverCalc(name, months);
@@ -6835,7 +6884,7 @@ function sdDriversSet(i){
 }
 
 function buildSectorDetailHTML(sec, st, data){
-  SD_DRV.sector=sec.name; SD_DRV.idx=null; SD_DRV.tab='3M';
+  SD_DRV.sector=sec.name; SD_DRV.idx=null; SD_DRV.tab='3M'; SD_DRV.cFrom=null; SD_DRV.cTo=null; SD_DRV.cOn=false;
   cyEnsureNifty(function(){ if(SD_DRV.sector===sec.name && SD_DRV.tab==='WS'){ SD_DRV.idx=null; sdDriversSet(null); } });
   const ct=cardType(sec.name);
   const bndObj=(ct==='pb'?BAND[st.pbBand]:BAND[st.peBand])||BAND.na;
