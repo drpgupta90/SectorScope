@@ -1555,15 +1555,12 @@ html.light .cm-header{background:rgba(var(--lbg-rgb),.96)}
 /* ws: Weinstein stages toggle + legend */
 .cm-checkbox-stage{display:inline-block;width:14px;height:11px;flex-shrink:0;opacity:.55;transition:opacity .12s;background:linear-gradient(90deg,#94a3b8 0 25%,#16a34a 25% 50%,#d97706 50% 75%,#dc2626 75%)}
 .cm-checkbox.checked .cm-checkbox-stage{opacity:1}
-#cm-cyc-legend{left:62px;right:auto;top:auto;bottom:46px;max-width:min(320px,70%)}
-.cm-views .cm-view{font-family:var(--mono);font-size:.6rem;padding:5px 11px;min-height:30px;border-radius:7px;border:1px solid var(--bdr);background:transparent;color:var(--sub);cursor:pointer}
-.cm-views .cm-view.on{background:var(--bg2);color:var(--txt);border-color:var(--sub)}
 #cm-stage-legend{left:62px;right:auto;top:auto;bottom:46px;max-width:min(300px,70%)}
 .cm-stage-legend .ws-now{font-size:.66rem;color:var(--txt);letter-spacing:.2px}
 .cm-stage-legend .ws-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
 .cm-stage-legend .ws-keys{display:flex;flex-wrap:wrap;gap:4px 10px}
 .cm-stage-legend .ws-keys span{display:flex;align-items:center;gap:4px}
-@media (max-width:560px){#cm-stage-legend,#cm-cyc-legend{left:48px;bottom:40px}}
+@media (max-width:560px){#cm-stage-legend{left:48px;bottom:40px}}
 @media (max-height:500px),(max-width:560px){.cm-stage-legend .ws-keys,.cm-stage-legend .ws-band{display:none}.cm-stage-legend{padding:5px 8px}}
 
 /* On-chart legend for the Median Bands toggle. Visible only while showBands
@@ -3374,8 +3371,6 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
   </div>
   <div class="cm-body">
     <div class="cm-bar">
-      <div class="cm-group cm-views" id="cm-views" role="tablist" aria-label="Chart view"></div>
-      <div class="cm-divider"></div>
       <div class="cm-group" id="cm-metrics"><!-- populated by openChartModal() --></div>
       <div class="cm-divider"></div>
       <div class="cm-group" id="cm-overlay"><!-- populated by openChartModal() --></div>
@@ -3397,7 +3392,6 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
       <div class="cm-tooltip" id="cm-tooltip"></div>
       <div class="cm-delta-panel" id="cm-delta-panel"></div>
       <div class="cm-bands-legend cm-stage-legend" id="cm-stage-legend" aria-live="polite"></div>
-      <div class="cm-bands-legend cm-stage-legend" id="cm-cyc-legend" aria-live="polite"></div>
       <div class="cm-bands-legend" id="cm-bands-legend">
         <div class="cm-bands-legend-row">
           <svg class="cm-bands-legend-dash" viewBox="0 0 26 8"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="1 4"/></svg>
@@ -6714,18 +6708,92 @@ function cyEnsureNifty(after){
    Each stage run from cyCycles() with its price change split into
    implied EPS (or book value) change × P/E (or P/B) change. Bar shares use
    log contributions; mixed signs fall back to magnitude shares. */
-var SD_DRV={sector:null,idx:null};
+var SD_DRV={sector:null,idx:null,tab:'3M'};
+var SD_DRV_TABS=[['3M','3 months',3],['6M','6 months',6],['1Y','1 year',12],['WS','Weinstein stages',0]];
 var CY_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function cyMonLabel(iso){ return CY_MON[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(2,4); }
 function sdDrvPct(v,dp){ return (v>=0?'+':'')+(v*100).toFixed(dp==null?1:dp)+'%'; }
 function cyStageClr(n){ return 'rgb('+wsColors()[n]+')'; }
 function cyLen(q){ return q.months>=2?q.months+' months':q.weeks+' weeks'; }
+/* Price change over the last `months`, from the last valid row on or
+   before that date to the latest row. null when history doesn't reach. */
+function sdDriverCalc(name, months){
+  var data=dataCache[name]||[], useB=cardType(name)==='pb', key=useB?'pb':'pe';
+  var ok=function(r){ return r && r.price>0 && r[key]>0; };
+  var end=null, i;
+  for(i=data.length-1;i>=0;i--){ if(ok(data[i])){ end=data[i]; break; } }
+  if(!end) return null;
+  var target=new Date(end.date); target.setMonth(target.getMonth()-months);
+  var tIso=target.toISOString().slice(0,10), start=null;
+  for(var j=i;j>=0;j--){ if(data[j].date<=tIso && ok(data[j])){ start=data[j]; break; } }
+  if(!start || (target-new Date(start.date))/864e5>20) return null;
+  var sp=cySplit(start,end,useB);
+  return { from:start.date, to:end.date, p:sp.p, f:sp.f, m:sp.m };
+}
+/* Headline number, split bar and plain-English read for one window. */
+function sdDrvCard(r, useB){
+  var fN=useB?'Book value':'Earnings', mN=useB?'P/B':'P/E';
+  var pc=r.p>=0?'var(--chp-c)':'var(--vexp-c)';
+  if(r.f==null){
+    return '<div class="sd-drv-head"><span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span></div>'
+      +'<div class="sd-drv-note">'+mN+' data is missing at one end of this period, so the split isn’t available.</div>';
+  }
+  var lf=Math.log(1+r.f), lm=Math.log(1+r.m), tot=Math.abs(lf)+Math.abs(lm)||1;
+  var shF=Math.abs(lf)/tot, leadF=shF>=0.5;
+  var share=function(x){ return x>=0.8?'most':x>=0.6?'about two-thirds':x>=0.4?'about half':x>=0.2?'about a third':'a small part'; };
+  var fTxt=fN.toLowerCase(), mTxt='the '+mN, gain=useB?'book growth':'profits';
+  var note;
+  if(Math.abs(r.p)<0.03) note='Price went roughly nowhere, while '+fTxt+' moved '+sdDrvPct(r.f)+' and '+mTxt+' '+sdDrvPct(r.m)+'.';
+  else if(r.f>=0&&r.m>=0) note='Both '+fTxt+' and '+mTxt+' rose. '+(leadF?'Profits did more of the work.':'Most of the gain came from the market paying a richer multiple, not from '+gain+'.');
+  else if(r.f<0&&r.m<0) note='Both fell. '+(leadF?'Falling '+fTxt+' did more of the damage.':'Most of the fall came from a lower multiple (de-rating), not from '+gain+'.');
+  else if(r.f>=0) note=fN+' grew '+sdDrvPct(r.f)+', but '+mTxt+' shrank '+sdDrvPct(r.m).replace('-','')+(r.p>=0?' — growth carried the price despite a cheaper multiple.':' — the de-rating outweighed the growth.');
+  else note=fN+' fell '+sdDrvPct(r.f).replace('-','')+', but '+mTxt+' rose '+sdDrvPct(r.m)+(r.p>=0?' — the price rose on a richer multiple, not on '+gain+'.':' — a richer multiple softened the fall.');
+  var wF=Math.round(shF*100), wM=100-wF;
+  var lead=leadF?fN:(r.m>=0?'Re-rating':'De-rating');
+  return '<div class="sd-drv-head">'
+      +'<span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span>'
+      +'<span class="sd-drv-eq">= '+fTxt+' <b class="sd-drv-tag-f">'+sdDrvPct(r.f)+'</b> × '+mN+' <b class="sd-drv-tag-m">'+sdDrvPct(r.m)+'</b></span>'
+    +'</div>'
+    +'<div class="sd-drv-bar" role="img" aria-label="'+fN+' '+wF+'% of the move, '+mN+' '+wM+'%">'
+      +(wF>0?'<div class="sd-drv-f" style="width:'+wF+'%">'+(wF>=18?fN+' · '+wF+'%':'')+'</div>':'')
+      +(wM>0?'<div class="sd-drv-m" style="width:'+wM+'%">'+(wM>=18?mN+' · '+wM+'%':'')+'</div>':'')
+    +'</div>'
+    +'<div class="sd-drv-note"><b class="'+(leadF?'sd-drv-tag-f':'sd-drv-tag-m')+'">'+lead+'</b> explains '+share(leadF?shF:1-shF)+' of the move. '+note+'</div>';
+}
+function sdDrvTabs(){
+  var h='<div class="sd-drv-pills" role="tablist" aria-label="Period">';
+  SD_DRV_TABS.forEach(function(t){
+    var on=SD_DRV.tab===t[0];
+    h+='<button type="button" role="tab" class="sd-drv-pill'+(on?' on':'')+'" aria-selected="'+on+'" onclick="sdDriversTab(\''+t[0]+'\')">'+t[1]+'</button>';
+  });
+  return h+'</div>';
+}
+function sdDriversTab(t){
+  SD_DRV.tab=t; SD_DRV.idx=null;
+  var el=document.getElementById('sd-drv-section');
+  if(el && SD_DRV.sector) el.outerHTML=sdDriversHTML(SD_DRV.sector);
+}
 function sdDriversHTML(name){
+  var ct=cardType(name), useB=(ct==='pb');
+  if(SD_DRV.tab!=='WS'){
+    var months=3; SD_DRV_TABS.forEach(function(t){ if(t[0]===SD_DRV.tab) months=t[2]; });
+    var r=sdDriverCalc(name, months);
+    var body=r
+      ? '<div class="sd-drv-cyc"><span>'+cyMonLabel(r.from)+' → '+cyMonLabel(r.to)+'</span></div>'+sdDrvCard(r,useB)
+      : '<div class="sd-drv-note">Not enough history for this period.</div>';
+    return '<div class="sd-drv" id="sd-drv-section">'+sdDrvTabs()+body
+      +(months<6?'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">NSE refreshes index earnings as companies report each quarter, so over 3 months part of the move can show up as re-rating until the new figures arrive.</div>':'')
+      +(ct==='dual'?'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">Uses P/E for this sector.</div>':'')
+      +'</div>';
+  }
+  return sdDrvStagesHTML(name);
+}
+function sdDrvStagesHTML(name){
   var ct=cardType(name), useB=(ct==='pb');
   var fN=useB?'Book value':'Earnings', mN=useB?'P/B':'P/E';
   var cy=cyCycles(name), ph=cy.phases;
   if(!ph.length){
-    return '<div class="sd-drv" id="sd-drv-section"><div class="sd-drv-note">'
+    return '<div class="sd-drv" id="sd-drv-section">'+sdDrvTabs()+'<div class="sd-drv-note">'
       +(cy.weeks<35?'Not enough weekly history to read Weinstein stages yet.':'No confirmed Weinstein stage yet.')
       +'</div></div>';
   }
@@ -6735,32 +6803,7 @@ function sdDriversHTML(name){
   var head='<div class="sd-drv-cyc"><span class="sd-drv-dir" style="color:'+clr+'">Stage '+r.stage+' · '+WS_NAMES[r.stage]+'</span>'
     +'<span>'+when+' · '+cyLen(r)+(r.inProgress?' so far':'')+'</span>'
     +(r.inProgress?'<span class="sd-drv-live">in progress</span>':'')+'</div>';
-  var pc=r.p>=0?'var(--chp-c)':'var(--vexp-c)';
-  if(r.f==null){
-    head+='<div class="sd-drv-head"><span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span></div>'
-      +'<div class="sd-drv-note">'+mN+' data is missing at one end of this period, so the split isn’t available.</div>';
-  } else {
-    var lf=Math.log(1+r.f), lm=Math.log(1+r.m), tot=Math.abs(lf)+Math.abs(lm)||1;
-    var shF=Math.abs(lf)/tot, leadF=shF>=0.5;
-    var share=function(x){ return x>=0.8?'most':x>=0.6?'about two-thirds':x>=0.4?'about half':x>=0.2?'about a third':'a small part'; };
-    var fTxt=fN.toLowerCase(), mTxt='the '+mN, gain=useB?'book growth':'profits';
-    var note;
-    if(Math.abs(r.p)<0.03) note='Price went roughly nowhere, while '+fTxt+' moved '+sdDrvPct(r.f)+' and '+mTxt+' '+sdDrvPct(r.m)+'.';
-    else if(r.f>=0&&r.m>=0) note='Both '+fTxt+' and '+mTxt+' rose. '+(leadF?'Profits did more of the work.':'Most of the gain came from the market paying a richer multiple, not from '+gain+'.');
-    else if(r.f<0&&r.m<0) note='Both fell. '+(leadF?'Falling '+fTxt+' did more of the damage.':'Most of the fall came from a lower multiple (de-rating), not from '+gain+'.');
-    else if(r.f>=0) note=fN+' grew '+sdDrvPct(r.f)+', but '+mTxt+' shrank '+sdDrvPct(r.m).replace('-','')+(r.p>=0?' — growth carried the price despite a cheaper multiple.':' — the de-rating outweighed the growth.');
-    else note=fN+' fell '+sdDrvPct(r.f).replace('-','')+', but '+mTxt+' rose '+sdDrvPct(r.m)+(r.p>=0?' — the price rose on a richer multiple, not on '+gain+'.':' — a richer multiple softened the fall.');
-    var wF=Math.round(shF*100), wM=100-wF;
-    head+='<div class="sd-drv-head">'
-        +'<span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span>'
-        +'<span class="sd-drv-eq">= '+fTxt+' <b class="sd-drv-tag-f">'+sdDrvPct(r.f)+'</b> × '+mN+' <b class="sd-drv-tag-m">'+sdDrvPct(r.m)+'</b></span>'
-      +'</div>'
-      +'<div class="sd-drv-bar" role="img" aria-label="'+fN+' '+wF+'% of the move, '+mN+' '+wM+'%">'
-        +(wF>0?'<div class="sd-drv-f" style="width:'+wF+'%">'+(wF>=18?fN+' · '+wF+'%':'')+'</div>':'')
-        +(wM>0?'<div class="sd-drv-m" style="width:'+wM+'%">'+(wM>=18?mN+' · '+wM+'%':'')+'</div>':'')
-      +'</div>'
-      +'<div class="sd-drv-note">'+(leadF?fN:'The '+mN+' change')+' explains '+share(leadF?shF:1-shF)+' of the move. '+note+'</div>';
-  }
+  head+=sdDrvCard(r,useB);
   var rows='';
   for(var k=ph.length-1;k>=0&&k>=ph.length-12;k--){
     var q=ph[k], drvTxt='—';
@@ -6778,7 +6821,7 @@ function sdDriversHTML(name){
       +'<td class="sd-drv-tag-m">'+(q.m==null?'—':sdDrvPct(q.m,0))+'</td>'
       +'<td>'+drvTxt+'</td></tr>';
   }
-  return '<div class="sd-drv" id="sd-drv-section">'+head
+  return '<div class="sd-drv" id="sd-drv-section">'+sdDrvTabs()+head
     +'<div class="sd-drv-tblw"><table class="sd-drv-tbl"><thead><tr><th>Stage</th><th>Period</th><th>Length</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
     +'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">Periods are Weinstein stages on weekly closes: price vs its 30-week average (band ±'+(isFinite(cy.band)?(cy.band*100).toFixed(1):'—')+'%, this sector’s typical weekly move), the average’s direction'
     +(cy.rsOk?', and strength vs Nifty 50.':'. Strength vs Nifty 50 isn’t loaded, so price rules only.')
@@ -6792,8 +6835,8 @@ function sdDriversSet(i){
 }
 
 function buildSectorDetailHTML(sec, st, data){
-  SD_DRV.sector=sec.name; SD_DRV.idx=null;
-  cyEnsureNifty(function(){ if(SD_DRV.sector===sec.name){ SD_DRV.idx=null; sdDriversSet(null); } });
+  SD_DRV.sector=sec.name; SD_DRV.idx=null; SD_DRV.tab='3M';
+  cyEnsureNifty(function(){ if(SD_DRV.sector===sec.name && SD_DRV.tab==='WS'){ SD_DRV.idx=null; sdDriversSet(null); } });
   const ct=cardType(sec.name);
   const bndObj=(ct==='pb'?BAND[st.pbBand]:BAND[st.peBand])||BAND.na;
   const showPE=(ct==='pe'||ct==='dual');
@@ -8526,7 +8569,7 @@ function repoRateAt(timestamp){ return _lookupStepFunction(REPO_SERIES, timestam
    - Dual Y-axis on canvas
 ════════════════════════════════════════ */
 
-var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:true,showBands:false,showZones:false,showStages:false,view:'chart'};
+var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:true,showBands:false,showZones:false,showStages:false};
 var CM_DRAW=null;  /* set by cmDrawCanvas, consumed by hover handler */
 var CM_DRAG=null;  /* { active, startX, currentX } during a zoom drag */
 
@@ -8614,7 +8657,6 @@ function openChartModal(sectorName){
   if(!sec||!data||!data.length) return;
 
   CM_STATE.sector=sectorName;
-  CM_STATE.view='chart';
   CM_STATE.metrics=cmDefaultMetrics(sectorName);
   CM_STATE.range='3Y';
   CM_STATE.from=null;
@@ -9035,8 +9077,7 @@ function cmExportPNG(){
 
   var padX    = 24 * dpr;
   var wsOn    = CM_STATE.showStages && userIsSubscribed();
-  var cyOn    = CM_STATE.view==='cycles' && userIsSubscribed();
-  var headerH = ((wsOn || cyOn) ? 104 : 80) * dpr;
+  var headerH = (wsOn ? 104 : 80) * dpr;
   var footerH = 36 * dpr;
   var W = src.width + padX*2;
   var H = src.height + headerH + footerH;
@@ -9135,19 +9176,6 @@ function cmExportPNG(){
       ctx.fillText(lab, wsX + 14*dpr, wsY);
       wsX += 14*dpr + ctx.measureText(lab).width + 14*dpr;
     });
-  }
-
-  /* cy: current Weinstein period line */
-  if(cyOn){
-    var cyEx=cyCycles(CM_STATE.sector), cyPh=cyEx.phases, cyLast=cyPh[cyPh.length-1];
-    ctx.font = 'bold ' + (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
-    var cyHead = cyLast ? ('Weinstein: Stage ' + cyLast.stage + ' · ' + WS_NAMES[cyLast.stage] + ' since ' + cyMonLabel(cyLast.from) + ' · ' + cyLen(cyLast) + ' · ' + sdDrvPct(cyLast.p,0)) : 'Weinstein: no confirmed stage yet';
-    ctx.fillText(cyHead, padX + 14*dpr, 76*dpr);
-    var cyW = ctx.measureText(cyHead).width;
-    ctx.font = (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-    ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-    if(isFinite(cyEx.band)) ctx.fillText('  ·  band ±' + (cyEx.band*100).toFixed(1) + '% (typical weekly move)', padX + 14*dpr + cyW, 76*dpr);
   }
 
   /* ── Chart body — 1:1 bitmap copy of the source canvas ── */
@@ -9421,58 +9449,6 @@ function wsRenderLegend(){
     +'<div class="ws-keys">'+keys+'</div>';
 }
 
-/* ── cy: Chart | Cycles view ──
-   Cycles view = Price only, shaded by up/down cycle from cyCycles(), with
-   turning points labelled. Metric and overlay pickers are replaced by a
-   short caption while it's on; switching back restores the previous
-   metrics and overlays. */
-var CM_VIEW_SAVED=null;
-function cmSetView(v){
-  if(CM_STATE.view===v) return;
-  if(v==='cycles') cyEnsureNifty(function(){ if(CM_STATE.view==='cycles') cmRenderChart(); });
-  if(v==='cycles'){
-    CM_VIEW_SAVED={metrics:CM_STATE.metrics.slice(),range:CM_STATE.range,from:CM_STATE.from,to:CM_STATE.to,
-      showMedian:CM_STATE.showMedian,showBands:CM_STATE.showBands,showZones:CM_STATE.showZones,showStages:CM_STATE.showStages};
-    CM_STATE.metrics=['cls']; CM_STATE.range='All'; CM_STATE.from=null; CM_STATE.to=null;
-    CM_STATE.showMedian=false; CM_STATE.showBands=false; CM_STATE.showZones=false; CM_STATE.showStages=false;
-  } else if(CM_VIEW_SAVED){
-    for(var k in CM_VIEW_SAVED) CM_STATE[k]=CM_VIEW_SAVED[k];
-    CM_VIEW_SAVED=null;
-  }
-  CM_STATE.view=v;
-  cmRenderControls();
-  cmRenderChart();
-}
-var cmRenderControlsBase=cmRenderControls;
-cmRenderControls=function(){
-  cmRenderControlsBase();
-  var vRow=document.getElementById('cm-views');
-  if(vRow){
-    vRow.innerHTML=['chart','cycles'].map(function(v){
-      var on=CM_STATE.view===v;
-      return '<button type="button" role="tab" class="cm-view'+(on?' on':'')+'" aria-selected="'+on+'" onclick="cmSetView(\''+v+'\')">'+(v==='chart'?'Chart':'Cycles')+'</button>';
-    }).join('');
-  }
-  if(CM_STATE.view==='cycles'){
-    var mRow=document.getElementById('cm-metrics'), oRow=document.getElementById('cm-overlay');
-    if(mRow) mRow.innerHTML='<span class="cm-checkbox checked" style="cursor:default"><span class="cm-checkbox-dot" style="background:var(--txt)"></span>Price · Weinstein stage periods</span>';
-    if(oRow) oRow.innerHTML='';
-  }
-};
-function cyRenderLegend(){
-  var el=document.getElementById('cm-cyc-legend'); if(!el) return;
-  var on=CM_STATE.view==='cycles' && userIsSubscribed();
-  el.classList.toggle('visible', on);
-  if(!on){ el.innerHTML=''; return; }
-  var cy=cyCycles(CM_STATE.sector), ph=cy.phases, col=wsColors();
-  if(!ph.length){ el.innerHTML='<div class="ws-now">'+(cy.weeks<35?'Not enough weekly history':'No confirmed stage yet')+'</div>'; return; }
-  var r=ph[ph.length-1], keys='';
-  [1,2,3,4].forEach(function(n){ keys+='<span><i class="ws-sw" style="background:rgba('+col[n]+',.55)"></i>'+n+' '+WS_NAMES[n]+'</span>'; });
-  el.innerHTML='<div class="ws-now"><b>Stage '+r.stage+' · '+WS_NAMES[r.stage]+' since '+cyMonLabel(r.from)+'</b> · '+cyLen(r)+' · '+sdDrvPct(r.p,0)+'</div>'
-    +'<div class="ws-band">Weinstein periods · band ±'+(isFinite(cy.band)?(cy.band*100).toFixed(1):'—')+'%'+(cy.rsOk?'':' · RS vs Nifty not loaded')+'</div>'
-    +'<div class="ws-keys">'+keys+'</div>';
-}
-
 function cmRenderChart(){
   var wrap=document.getElementById('cm-canvas-wrap');
   /* Clear any active measurement — it would point at the old window. */
@@ -9488,7 +9464,6 @@ function cmRenderChart(){
 
   cmDrawCanvas(canvas, rows);
   wsRenderLegend();
-  cyRenderLegend();
 
   /* Plus gate: blur + paywall over the canvas */
   if(!userIsSubscribed()){
@@ -9710,47 +9685,6 @@ function cmDrawCanvas(canvas, rows){
     var d=new Date(t);
     var lbl=d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+(((xMax-xMin)>365*MS_DAY)?(' '+String(d.getFullYear()).slice(2)):'');
     ctx.fillText(lbl, xPx(t), mt+ph+7);
-  }
-
-  /* ── cy: Weinstein period shading + labels (Cycles view) ──
-     One shaded band per stage run; advancing and declining runs of 2+
-     months get their move and length written at their end. */
-  if(CM_STATE.view==='cycles' && userIsSubscribed()){
-    var cyR=cyCycles(CM_STATE.sector), cyC=wsColors(), cyL=document.documentElement.classList.contains('light');
-    var cyY=(leftKey==='cls')?yLeftPx:((rightKey==='cls')?yRightPx:null);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
-    cyR.phases.forEach(function(cp){
-      var t0=new Date(cp.from).getTime(), t1=new Date(cp.to).getTime();
-      if(t1<xMin||t0>xMax) return;
-      var x0=xPx(Math.max(t0,xMin)), x1=xPx(Math.min(t1,xMax));
-      ctx.fillStyle='rgba('+cyC[cp.stage]+',0.12)';
-      ctx.fillRect(x0,mt,Math.max(1,x1-x0),ph);
-      ctx.fillStyle='rgba('+cyC[cp.stage]+',0.85)';
-      ctx.fillRect(x0,mt+ph-4,Math.max(1,x1-x0),4);
-    });
-    ctx.restore();
-    if(cyY){
-      ctx.save();
-      ctx.font='600 '+(pw<500?10:11)+'px '+getComputedStyle(document.body).fontFamily;
-      ctx.textAlign='center';
-      var rowsByDate={};
-      (dataCache[CM_STATE.sector]||[]).forEach(function(r){ rowsByDate[r.date]=r; });
-      cyR.phases.forEach(function(cp){
-        if((cp.stage!==2&&cp.stage!==4)||cp.months<2) return;
-        var t1=new Date(cp.to).getTime(); if(t1<xMin||t1>xMax) return;
-        var rr=rowsByDate[cp.to]; if(!rr) return;
-        var x=xPx(t1), y=cyY(rr.price), isPeak=cp.stage===2;
-        ctx.fillStyle='rgba('+cyC[cp.stage]+',1)';
-        ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill();
-        var lbl=sdDrvPct(cp.p,0)+' · '+cp.months+'m';
-        /* Advancing labels above, declining below; flip inside near the edge. */
-        var ly=isPeak?(y-9<mt+16?y+18:y-9):(y+16>mt+ph-8?y-9:y+16);
-        ctx.fillStyle=cyL?'#0f172a':'#e2e8f0';
-        ctx.fillText(lbl,Math.min(ml+pw-24,Math.max(ml+24,x)),ly);
-      });
-      ctx.restore();
-    }
   }
 
   /* ── ws: Weinstein stage shading + 30-week average ──
