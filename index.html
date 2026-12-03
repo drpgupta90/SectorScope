@@ -1617,32 +1617,34 @@ html.light .cm-tooltip{background:rgba(255,255,255,.96);box-shadow:0 8px 24px rg
 .cm-checkbox-sw{font-family:var(--mono);font-size:.56rem;font-weight:700;color:#69f0ae;opacity:.6}
 .cm-checkbox.checked .cm-checkbox-sw{opacity:1}
 html.light .cm-checkbox-sw{color:#047857}
-.cm-pa{position:absolute;left:0;right:0;bottom:0;height:138px;display:none;padding:8px 18px 10px;background:var(--bg);border-top:1px solid var(--bdr);box-sizing:border-box;z-index:3}
+/* PA_VIEW_V1: readings replace the chart; opened from the corner button */
+.cm-pa-btn{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.74rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.cm-pa-btn[hidden]{display:none}
+.cm-pa-btn:hover{border-color:var(--sub)}
+.cm-pa-btn:focus-visible,.pa-back:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.cm-pa{position:absolute;left:0;right:0;bottom:0;top:0;display:none;padding:14px 18px 18px;background:var(--bg2);box-sizing:border-box;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cm-body.pa-on .cm-pa{display:block}
-.cm-body.pa-on .cm-canvas-wrap{bottom:138px}
-.pa-top{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
-.pa-title{font-family:var(--cond);font-size:.95rem;font-weight:700;color:var(--txt)}
-.pa-asof{font-size:.64rem;color:var(--ghost);overflow:hidden;text-overflow:ellipsis}
-.pa-tiles{display:grid;grid-template-columns:1.5fr 1fr 1.1fr 1fr 1.2fr;gap:8px;height:96px}
-.pa-tile{background:var(--bg2);border:1px solid var(--bdr);border-radius:9px;padding:7px 10px;overflow:hidden;min-width:0}
-.pa-lbl{font-size:.56rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.6px}
-.pa-head{font-family:var(--cond);font-size:1.05rem;font-weight:700;color:var(--txt);line-height:1.25}
-.pa-head small{font-size:.66rem;color:var(--sub);font-weight:600}
-.pa-sub{font-size:.66rem;color:var(--sub);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pa-bar{position:relative;height:5px;border-radius:3px;margin:4px 0 2px;background:linear-gradient(90deg,var(--exp-c),var(--neu-c),var(--chp-c));opacity:.85}
-.pa-bar i{position:absolute;top:-3px;width:3px;height:11px;margin-left:-1px;border-radius:2px;background:var(--txt)}
-.pa-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.56rem;color:var(--ghost)}
-.pa-lv{display:grid;grid-template-columns:62px 1fr auto;gap:6px;font-size:.66rem;line-height:1.55;align-items:baseline}
+.pa-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pa-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.76rem;font-weight:600;cursor:pointer}
+.pa-back:hover{border-color:var(--sub)}
+.pa-title{font-family:var(--cond);font-size:1.15rem;font-weight:700;color:var(--txt)}
+.pa-asof{font-size:.7rem;color:var(--sub)}
+.pa-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pa-tile{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pa-lbl{font-size:.62rem;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
+.pa-head{font-family:var(--cond);font-size:1.3rem;font-weight:700;color:var(--txt);line-height:1.2}
+.pa-head small{font-size:.74rem;color:var(--sub);font-weight:600}
+.pa-sub{font-size:.76rem;color:var(--sub);line-height:1.45}
+.pa-note{font-size:.66rem;color:var(--ghost);line-height:1.4;margin-top:2px}
+.pa-bar{position:relative;height:6px;border-radius:3px;margin:6px 0 2px;background:linear-gradient(90deg,var(--exp-c),var(--neu-c),var(--chp-c));opacity:.85}
+.pa-bar i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--txt)}
+.pa-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:var(--sub)}
+.pa-lv{display:grid;grid-template-columns:78px 1fr auto;gap:8px;font-size:.76rem;line-height:1.7;align-items:baseline}
 .pa-lv b{font-family:var(--mono);font-weight:600;color:var(--txt)}
 .pa-lv em{font-style:normal;font-family:var(--mono);color:var(--sub)}
 .pa-r{color:var(--exp-c);font-weight:600}.pa-s{color:var(--chp-c);font-weight:600}
-@media(max-width:860px){
-  .pa-tiles{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .pa-tiles::-webkit-scrollbar{display:none}
-  .pa-tile{flex:0 0 200px}
-  .pa-asof{display:none}
-  .cm-pa{padding:6px 12px 8px}
-}
+.pa-foot{margin:12px 0 0;font-size:.66rem;color:var(--ghost)}
+@media(max-width:560px){.cm-pa{padding:10px 12px 14px}.pa-tiles{grid-template-columns:1fr}}
 @media(max-height:500px){
   /* phones in landscape are wider than 680px but short: use the same
      single scrolling control row as portrait phones */
@@ -1651,9 +1653,9 @@ html.light .cm-checkbox-sw{color:#047857}
   .cm-bar::-webkit-scrollbar{display:none}
   .cm-group{flex-wrap:nowrap;flex-shrink:0}
   .cm-divider{display:none}
-  .cm-pa{height:74px}.cm-body.pa-on .cm-canvas-wrap{bottom:74px}
-  .pa-top{display:none}.pa-tiles{height:62px}.pa-sub,.pa-bar,.pa-ends{display:none}
-  .pa-lv:nth-of-type(n+3){display:none}
+  .cm-pa{padding:10px 14px 14px}
+  .pa-top{margin-bottom:8px}
+  .pa-tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 }
 .pa-line{margin-right:auto;display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:62%;font-family:var(--mono);font-size:.55rem;font-weight:600;letter-spacing:.2px;padding:7px 9px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg2);color:var(--sub);cursor:pointer;white-space:nowrap;overflow:hidden}
 .pa-line:hover{border-color:var(--sub);color:var(--txt)}
@@ -3445,6 +3447,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
     </div>
     <div class="cm-canvas-wrap" id="cm-canvas-wrap">
       <canvas id="cm-canvas" class="cm-canvas"></canvas>
+      <button type="button" class="cm-pa-btn" id="cm-pa-btn" hidden onpointerdown="event.stopPropagation()" onclick="paToggleView(true)" aria-label="Show price action readings instead of the chart"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h8"></path></svg>Price action</button>
       <div class="cm-drag-rect" id="cm-drag-rect"></div>
       <div class="cm-crosshair" id="cm-crosshair"></div>
       <div class="cm-dot cm-dot-left"  id="cm-dot-left"></div>
@@ -8682,7 +8685,9 @@ function repoRateAt(timestamp){ return _lookupStepFunction(REPO_SERIES, timestam
 
 var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:true,showBands:false,showZones:false,showStages:false,
   /* pa: price style + price-action overlays (session-sticky) */
-  priceStyle:'line',showLevels:false,showSwings:false};
+  priceStyle:'line',showLevels:false,showSwings:false,
+  /* PA_VIEW_V1: true while the price-action readings replace the chart */
+  paView:false};
 var CM_DRAW=null;  /* set by cmDrawCanvas, consumed by hover handler */
 var CM_DRAG=null;  /* { active, startX, currentX } during a zoom drag */
 
@@ -8776,6 +8781,7 @@ function openChartModal(sectorName, opts){
   CM_STATE.to=null;
   CM_STATE.showMedian=false;
   CM_STATE.showBands=false;
+  CM_STATE.paView=false;
   if(opts&&opts.pa){
     CM_STATE.metrics=['cls']; CM_STATE.priceStyle='candles';
     CM_STATE.showLevels=true; CM_STATE.showSwings=true; CM_STATE.range='6M';
@@ -9853,7 +9859,7 @@ function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
   /* period caption, top-left of the plot */
   ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.textBaseline='top';
   ctx.fillStyle=g.isLight?'rgba(71,85,105,.8)':'rgba(148,163,184,.75)';
-  if(cd&&!cd.lineMode) ctx.fillText({day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[cd.per]+' CANDLES',g.ml+6,g.mt+6);
+  if(cd&&!cd.lineMode) ctx.fillText({day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[cd.per]+' CANDLES',g.ml+6+(paViewAvailable()?132:0),g.mt+(paViewAvailable()?16:6));
   ctx.restore();
 }
 /* Hover: OHLC of the candle under the cursor */
@@ -9872,37 +9878,63 @@ function paTooltipRows(t){
 }
 
 /* ── Strip under the chart ── */
+/* PA_VIEW_V1 — readings are a view that replaces the chart, opened from
+   a corner button. The button shows only while Price is plotted and Key
+   levels or Swings is on, i.e. when the user is reading price action. */
+function paViewAvailable(){
+  return CM_STATE.metrics.indexOf('cls')>=0 && (CM_STATE.showLevels||CM_STATE.showSwings) && userIsSubscribed();
+}
+function paToggleView(on){
+  CM_STATE.paView=!!on;
+  cmRenderChart();
+  var t=document.getElementById(on?'cm-pa-back':'cm-pa-btn');
+  if(t){ try{ t.focus({preventScroll:true}); }catch(e){} }
+}
+function paPlaceBtn(){
+  var btn=document.getElementById('cm-pa-btn');
+  if(!btn||btn.hidden||!CM_DRAW) return;
+  btn.style.left=(CM_DRAW.ml+8)+'px';
+  btn.style.top =(CM_DRAW.mt+8)+'px';
+}
 function paRenderStrip(){
-  var body=document.querySelector('#chart-modal .cm-body'), el=document.getElementById('cm-pa');
+  var body=document.querySelector('#chart-modal .cm-body'), el=document.getElementById('cm-pa'), btn=document.getElementById('cm-pa-btn');
   if(!body||!el) return;
-  var on=CM_STATE.priceStyle==='candles'&&CM_STATE.metrics.indexOf('cls')>=0&&userIsSubscribed();
-  var r=on?paRead(CM_STATE.sector):null;
-  body.classList.toggle('pa-on',!!r);
-  if(!r){ el.innerHTML=''; return; }
+  var r=paViewAvailable()?paRead(CM_STATE.sector):null;
+  if(!r) CM_STATE.paView=false;
+  if(btn) btn.hidden=!r||CM_STATE.paView;
+  body.classList.toggle('pa-on',!!r&&CM_STATE.paView);
+  if(!r||!CM_STATE.paView){ el.innerHTML=''; return; }
+  var bar=document.querySelector('#chart-modal .cm-bar');
+  el.style.top=((bar&&bar.offsetHeight)||0)+'px';
   var tile=function(lbl,head,tone,sub){
     return '<div class="pa-tile"><div class="pa-lbl">'+lbl+'</div>'
       +'<div class="pa-head" style="color:'+paToneColor(tone)+'">'+head+'</div>'
       +'<div class="pa-sub">'+sub+'</div></div>';
   };
   var g=r.range52, s=r.structure, v=r.vol, ses=r.session;
-  var bar='<div class="pa-bar"><i style="left:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></i></div>'
+  var bar52='<div class="pa-bar"><i style="left:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></i></div>'
     +'<div class="pa-ends"><span>'+paNum(g.lo)+'</span><span>'+paNum(g.hi)+'</span></div>';
   var lv='';
   if(!r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>none</b><em>at 52W high</em></div>';
   if(r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>'+paNum(r.resist.v)+'</b><em>'+paPct((r.resist.v/r.close-1)*100)+'</em></div>';
   r.support.forEach(function(sp){ lv+='<div class="pa-lv"><span class="pa-s">Support</span><b>'+paNum(sp.v)+'</b><em>'+paPct((sp.v/r.close-1)*100)+'</em></div>'; });
-  if(!lv) lv='<div class="pa-sub">No repeated turning points within the last year.</div>';
-  el.innerHTML='<div class="pa-top"><span class="pa-title">Price action</span>'
-      +'<span class="pa-asof">as of '+fmtDate(r.asOf)+' close · describes what price has done, not a forecast</span></div>'
+  if(!r.support.length) lv+='<div class="pa-sub">No repeated turning points below the price in the last year.</div>';
+  el.innerHTML='<div class="pa-top">'
+      +'<button type="button" class="pa-back" id="cm-pa-back" onclick="paToggleView(false)">'
+        +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Back to chart</button>'
+      +'<span class="pa-title">Price action</span>'
+      +'<span class="pa-asof">as of '+fmtDate(r.asOf)+' close</span></div>'
     +'<div class="pa-tiles">'
       +tile('Structure', s.label, s.tone, s.text)
-      +'<div class="pa-tile"><div class="pa-lbl">52-week range</div><div class="pa-head">'+Math.round(g.pos)+'% <small>of range</small></div>'+bar
+      +'<div class="pa-tile"><div class="pa-lbl">52-week range</div><div class="pa-head">'+Math.round(g.pos)+'% <small>of range</small></div>'+bar52
         +'<div class="pa-sub">'+(g.offHigh>-0.05?'At the 52-week high':Math.abs(g.offHigh).toFixed(1)+'% below the 52-week high')+'</div></div>'
-      +'<div class="pa-tile"><div class="pa-lbl">Nearest levels</div>'+lv+'</div>'
+      +'<div class="pa-tile"><div class="pa-lbl">Nearest levels</div>'+lv
+        +'<div class="pa-note">Prices the index turned at three or more times in the past year.</div></div>'
       +(v?tile('Volatility', v.label, v.tone, '14-day average daily range '+v.atr.toFixed(2)+'%, '+v.ratio.toFixed(1)+'× its 1-year norm of '+v.med.toFixed(2)+'%'+(v.closeBased?' (close-to-close)':'')+'.')
          :tile('Volatility','—','na','Not enough history.'))
       +tile('Last session', ses.label, ses.tone, ses.text)
-    +'</div>';
+    +'</div>'
+    +'<p class="pa-foot">Describes what price has done. Not a forecast or advice.</p>';
 }
 
 /* ── Card line (home dashboard) ── */
@@ -9931,6 +9963,7 @@ function cmRenderChart(){
 
   paRenderStrip();
   cmDrawCanvas(canvas, rows);
+  paPlaceBtn();
   wsRenderLegend();
 
   /* Plus gate: blur + paywall over the canvas */
