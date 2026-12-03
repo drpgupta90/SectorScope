@@ -6672,7 +6672,13 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
      4. clean-up: no phase shorter than 4 months, no full cycle
         (peak→peak or trough→trough) shorter than 16 months — the short
         phase is merged into its neighbours, keeping the higher peak /
-        lower trough
+        lower trough. Exception (as in Pagan–Sossounov): a short phase
+        whose move is at least 1.5× the threshold is a real crash or
+        surge (e.g. Mar 2020) and is kept.
+     5. every turning point is then re-placed on the true high/low
+        between its neighbours, and the current phase is checked against
+        price since: a "peak" later exceeded (or "trough" later undercut)
+        is dropped, so the in-progress phase always matches price.
    The phase after the last confirmed turning point runs to the latest
    month and is flagged inProgress. Each phase carries the earnings-vs-
    rating split over its exact start/end rows (P/E, or P/B for P/B
@@ -6744,19 +6750,42 @@ function cyCycles(name){
     if(k1.i<k2.i) tps.splice(k-1,4,k1,k2);
     else tps.splice(k,2);
   };
+  var big=function(k){ return Math.abs(Math.log(m[tps[k+1].i].price/m[tps[k].i].price))>=1.5*T; };
+  var replace=function(){ /* each turning point onto the true extreme between its neighbours */
+    for(var k=0;k<tps.length;k++){
+      var lo=k>0?tps[k-1].i+1:0, hi=k+1<tps.length?tps[k+1].i-1:m.length-1, best=tps[k].i;
+      for(var x=lo;x<=hi;x++){
+        if(tps[k].t==='P'?m[x].price>m[best].price:m[x].price<m[best].price) best=x;
+      }
+      tps[k].i=best;
+    }
+  };
+  replace();
   for(var guard=0; guard<200; guard++){
     var done=true;
     for(var a=0;a<tps.length-1;a++){
-      if(tps[a+1].i-tps[a].i<CY_MIN_PHASE){ merge(a); done=false; break; }
+      if(tps[a+1].i-tps[a].i<CY_MIN_PHASE && !big(a)){ merge(a); done=false; break; }
     }
-    if(!done) continue;
+    if(!done){ replace(); continue; }
     for(var b=0;b<tps.length-2;b++){
       if(tps[b+2].i-tps[b].i<CY_MIN_CYCLE){
-        merge((tps[b+1].i-tps[b].i)<=(tps[b+2].i-tps[b+1].i)?b:b+1);
-        done=false; break;
+        var s1=big(b), s2=big(b+1);
+        if(s1&&s2) continue;
+        var pick=s1?b+1:s2?b:((tps[b+1].i-tps[b].i)<=(tps[b+2].i-tps[b+1].i)?b:b+1);
+        merge(pick); done=false; break;
       }
     }
-    if(done) break;
+    if(!done){ replace(); continue; }
+    break;
+  }
+  /* The in-progress phase must agree with price since the last turning point. */
+  for(var g2=0; g2<50 && tps.length; g2++){
+    var lt=tps[tps.length-1], beaten=false;
+    for(var y=lt.i+1;y<m.length;y++){
+      if(lt.t==='P'?m[y].price>m[lt.i].price:m[y].price<m[lt.i].price){ beaten=true; break; }
+    }
+    if(!beaten) break;
+    tps.pop(); replace();
   }
 
   /* phases */
