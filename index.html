@@ -1604,6 +1604,62 @@ html.light .cm-tooltip{background:rgba(255,255,255,.96);box-shadow:0 8px 24px rg
 .cm-tt-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
 .cm-tt-val{font-family:var(--mono);font-weight:600;color:var(--txt);font-size:.74rem}
 .cm-tt-pct{color:var(--sub);font-weight:500;margin-left:2px;font-size:.68rem}
+/* pa: price action (PRICE_ACTION_V1) */
+.cm-tt-ohlc{font-family:var(--mono);font-size:.66rem;color:var(--txt);margin-top:5px;padding-top:5px;border-top:1px solid var(--bdr2)}
+.cm-tt-ohlc2{font-family:var(--mono);font-size:.64rem;color:var(--sub);margin-top:2px}
+.cm-tt-per{color:var(--ghost);margin-right:6px;text-transform:uppercase;font-size:.58rem}
+.cm-seg{display:inline-flex;padding:2px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg2);margin-left:4px}
+.cm-seg button{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:0;border-radius:5px;background:transparent;color:var(--sub);font-family:var(--body);font-size:.72rem;cursor:pointer;line-height:1}
+.cm-seg button.on{background:var(--bg3);color:var(--txt);font-weight:600}
+.cm-cdl-ic{width:10px;height:11px;flex-shrink:0;background:linear-gradient(90deg,transparent 1px,#26a69a 1px 2px,transparent 2px 6px,#ef5350 6px 7px,transparent 7px),linear-gradient(90deg,transparent 0,#26a69a 0 4px,transparent 4px 5px,#ef5350 5px 9px,transparent 9px);background-size:10px 11px,10px 5px;background-position:0 0,0 3px;background-repeat:no-repeat}
+.cm-checkbox-lv{display:inline-block;width:14px;height:0;flex-shrink:0;border-top:2px dashed #a5b4fc;opacity:.6}
+.cm-checkbox.checked .cm-checkbox-lv{opacity:1}
+.cm-checkbox-sw{font-family:var(--mono);font-size:.56rem;font-weight:700;color:#69f0ae;opacity:.6}
+.cm-checkbox.checked .cm-checkbox-sw{opacity:1}
+html.light .cm-checkbox-sw{color:#047857}
+.cm-pa{position:absolute;left:0;right:0;bottom:0;height:138px;display:none;padding:8px 18px 10px;background:var(--bg);border-top:1px solid var(--bdr);box-sizing:border-box;z-index:3}
+.cm-body.pa-on .cm-pa{display:block}
+.cm-body.pa-on .cm-canvas-wrap{bottom:138px}
+.pa-top{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
+.pa-title{font-family:var(--cond);font-size:.95rem;font-weight:700;color:var(--txt)}
+.pa-asof{font-size:.64rem;color:var(--ghost);overflow:hidden;text-overflow:ellipsis}
+.pa-tiles{display:grid;grid-template-columns:1.5fr 1fr 1.1fr 1fr 1.2fr;gap:8px;height:96px}
+.pa-tile{background:var(--bg2);border:1px solid var(--bdr);border-radius:9px;padding:7px 10px;overflow:hidden;min-width:0}
+.pa-lbl{font-size:.56rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.6px}
+.pa-head{font-family:var(--cond);font-size:1.05rem;font-weight:700;color:var(--txt);line-height:1.25}
+.pa-head small{font-size:.66rem;color:var(--sub);font-weight:600}
+.pa-sub{font-size:.66rem;color:var(--sub);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pa-bar{position:relative;height:5px;border-radius:3px;margin:4px 0 2px;background:linear-gradient(90deg,var(--exp-c),var(--neu-c),var(--chp-c));opacity:.85}
+.pa-bar i{position:absolute;top:-3px;width:3px;height:11px;margin-left:-1px;border-radius:2px;background:var(--txt)}
+.pa-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.56rem;color:var(--ghost)}
+.pa-lv{display:grid;grid-template-columns:62px 1fr auto;gap:6px;font-size:.66rem;line-height:1.55;align-items:baseline}
+.pa-lv b{font-family:var(--mono);font-weight:600;color:var(--txt)}
+.pa-lv em{font-style:normal;font-family:var(--mono);color:var(--sub)}
+.pa-r{color:var(--exp-c);font-weight:600}.pa-s{color:var(--chp-c);font-weight:600}
+@media(max-width:860px){
+  .pa-tiles{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pa-tiles::-webkit-scrollbar{display:none}
+  .pa-tile{flex:0 0 200px}
+  .pa-asof{display:none}
+  .cm-pa{padding:6px 12px 8px}
+}
+@media(max-height:500px){
+  /* phones in landscape are wider than 680px but short: use the same
+     single scrolling control row as portrait phones */
+  .cm-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:6px 12px;gap:8px;
+    -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 18px),transparent 100%)}
+  .cm-bar::-webkit-scrollbar{display:none}
+  .cm-group{flex-wrap:nowrap;flex-shrink:0}
+  .cm-divider{display:none}
+  .cm-pa{height:74px}.cm-body.pa-on .cm-canvas-wrap{bottom:74px}
+  .pa-top{display:none}.pa-tiles{height:62px}.pa-sub,.pa-bar,.pa-ends{display:none}
+  .pa-lv:nth-of-type(n+3){display:none}
+}
+.pa-line{margin-right:auto;display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:62%;font-family:var(--mono);font-size:.55rem;font-weight:600;letter-spacing:.2px;padding:7px 9px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg2);color:var(--sub);cursor:pointer;white-space:nowrap;overflow:hidden}
+.pa-line:hover{border-color:var(--sub);color:var(--txt)}
+.pa-line:focus-visible{outline:2px solid var(--sub);outline-offset:2px}
+.pa-line>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.pa-line-pos{color:var(--sub);font-weight:500;flex-shrink:0}
 /* Drag-to-measure panel — appears after dragging a range across the chart, shows
    % change of each displayed metric between the dragged endpoints. Pointer-events:auto
    so the close button is clickable; tooltip's pointer-events:none stays as-is. */
@@ -3373,6 +3429,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
     <button class="sd-close" onclick="closeChartModal()" aria-label="Close chart">✕</button>
   </div>
   <div class="cm-body">
+    <div class="cm-pa" id="cm-pa" role="region" aria-label="Price action"></div>
     <div class="cm-bar">
       <div class="cm-group" id="cm-metrics"><!-- populated by openChartModal() --></div>
       <div class="cm-divider"></div>
@@ -3755,23 +3812,27 @@ function normalise(raw){
   }
   var di=ci(['date']),pi=ci(['close','price','index','value']),
       pei=ci(['pe','p/e','price_earning']),pbi=ci(['pb','p/b','price_book']),epsi=ci(['eps','earning']),
-      peri=ci(['pe_ref','peref']),pbri=ci(['pb_ref','pbref']);
+      peri=ci(['pe_ref','peref']),pbri=ci(['pb_ref','pbref']),
+      /* pa: exact-match only, so no fuzzy header can be mistaken for OHLC */
+      pao=hdr?hdr.indexOf('open'):-1,pah=hdr?hdr.indexOf('high'):-1,pal=hdr?hdr.indexOf('low'):-1;
   return rows.map(function(row){
-    var date,price,pe,pb,eps,peRef,pbRef;
+    var date,price,pe,pb,eps,peRef,pbRef,open=NaN,high=NaN,low=NaN;
     if(Array.isArray(row)){
       date=String(row[di>=0?di:0]||'');price=+(row[pi>=0?pi:1])||NaN;
       pe=+(row[pei>=0?pei:2])||NaN;pb=+(row[pbi>=0?pbi:3])||NaN;eps=epsi>=0?(+row[epsi]||NaN):NaN;
       peRef=peri>=0?(+row[peri]||NaN):NaN;
       pbRef=pbri>=0?(+row[pbri]||NaN):NaN;
+      if(pao>=0){open=+row[pao]||NaN;high=+row[pah]||NaN;low=+row[pal]||NaN;}
     }else{
       date=String(row.date||row.Date||'');
       price=+(row.close||row.price||row.index||row.value||NaN);
       pe=+(row.pe||row['p/e']||NaN);pb=+(row.pb||row['p/b']||NaN);eps=+(row.eps||row.earning||NaN);
       peRef=+(row.pe_ref||row.peRef||NaN);
       pbRef=+(row.pb_ref||row.pbRef||NaN);
+      open=+(row.open||NaN);high=+(row.high||NaN);low=+(row.low||NaN);
     }
     if((isNaN(eps)||eps===0)&&!isNaN(price)&&!isNaN(pe)&&pe!==0) eps=price/pe;
-    return{date,price,pe,pb,eps,peRef,pbRef};
+    return{date,price,pe,pb,eps,peRef,pbRef,open,high,low};
   }).filter(function(r){return r.date;});
 }
 
@@ -4340,7 +4401,7 @@ function buildCard(sec,st){
             +'</div>'
           +'</div>'
           +frontChart
-          +'<div class="cf-foot"><button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
+          +'<div class="cf-foot">'+paCardLine(sec.name)+'<button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
         +'</div>'
       +'</div>'
     +'</div>';
@@ -4386,7 +4447,7 @@ function buildCard(sec,st){
           +'</div>'
         +'</div>'
         +frontChart
-        +'<div class="cf-foot"><button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
+        +'<div class="cf-foot">'+paCardLine(sec.name)+'<button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
       +'</div>'
     +'</div>';
     var back='<div class="card-face card-back '+bnd.cls+'" style="--acc:'+sc+'">'
@@ -4428,7 +4489,7 @@ function buildCard(sec,st){
         +'</div>'
       +'</div>'
       +frontChart
-      +'<div class="cf-foot"><button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
+      +'<div class="cf-foot">'+paCardLine(sec.name)+'<button class="set-alert-btn" data-action="flip" data-sector="'+sec.name+'" aria-label="Set alert for '+fullName+'">🔔 Set Alert</button></div>'
     +'</div>'
   +'</div>';
   var back='<div class="card-face card-back '+bnd.cls+'" style="--acc:'+sc+'">'
@@ -4811,6 +4872,7 @@ function initGridEvents(){
       e.stopPropagation();
       if(action==='chart')        openChartModal(name);
       else if(action==='detail')  openSectorDetail(name);
+      else if(action==='pa')      openChartModal(name,{pa:true});
       else if(action==='retry')   retrySector(name);
       else if(action==='flip'){
         /* Set Alert button on the front — flip to the alert pane and
@@ -8618,7 +8680,9 @@ function repoRateAt(timestamp){ return _lookupStepFunction(REPO_SERIES, timestam
    - Dual Y-axis on canvas
 ════════════════════════════════════════ */
 
-var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:true,showBands:false,showZones:false,showStages:false};
+var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:true,showBands:false,showZones:false,showStages:false,
+  /* pa: price style + price-action overlays (session-sticky) */
+  priceStyle:'line',showLevels:false,showSwings:false};
 var CM_DRAW=null;  /* set by cmDrawCanvas, consumed by hover handler */
 var CM_DRAG=null;  /* { active, startX, currentX } during a zoom drag */
 
@@ -8688,9 +8752,9 @@ var REPO_SECTORS={'Bank':1, 'PSU Bank':1, 'Fin Services':1};
    cmRenderControls with `false`, or add the sector names here. */
 var ROE_SECTORS={'Bank':1, 'PSU Bank':1, 'Fin Services':1};
 
-var CM_RANGES=['1W','1M','3M','1Y','3Y','5Y','All'];
+var CM_RANGES=['1W','1M','3M','6M','1Y','3Y','5Y','All'];
 function cmRangeDays(r){
-  return r==='1W'?7:r==='1M'?30:r==='3M'?90:r==='1Y'?365:r==='3Y'?1095:r==='5Y'?1825:Infinity;
+  return r==='1W'?7:r==='1M'?30:r==='3M'?90:r==='6M'?182:r==='1Y'?365:r==='3Y'?1095:r==='5Y'?1825:Infinity;
 }
 
 function cmDefaultMetrics(sectorName){
@@ -8699,7 +8763,7 @@ function cmDefaultMetrics(sectorName){
   return ['pe','eps'];
 }
 
-function openChartModal(sectorName){
+function openChartModal(sectorName, opts){
   if(!ssRequirePlus()) return;
   var sec=SECTORS.find(function(s){return s.name===sectorName;});
   var data=dataCache[sectorName];
@@ -8712,6 +8776,10 @@ function openChartModal(sectorName){
   CM_STATE.to=null;
   CM_STATE.showMedian=false;
   CM_STATE.showBands=false;
+  if(opts&&opts.pa){
+    CM_STATE.metrics=['cls']; CM_STATE.priceStyle='candles';
+    CM_STATE.showLevels=true; CM_STATE.showSwings=true; CM_STATE.range='6M';
+  }
 
   document.getElementById('cm-title').textContent='Nifty '+sec.name;
   document.getElementById('cm-color-bar').style.background=sec.color;
@@ -8931,6 +8999,39 @@ function cmRenderControls(){
     if(CM_STATE.showStages && !(dataCache['Nifty 50']&&dataCache['Nifty 50'].length)){
       _ensureNifty50Loaded().then(function(){ if(CM_STATE.showStages) cmRenderChart(); }).catch(function(){});
     }
+  });
+
+  /* pa: Line | Candles (metrics row) and Key levels / Swings (overlay row).
+     All act on the Price axis, so switching one on adds Price if needed. */
+  var paCls=CM_STATE.metrics.indexOf('cls')>=0, paCdl=CM_STATE.priceStyle==='candles';
+  mRow.insertAdjacentHTML('beforeend',
+    '<span class="cm-seg" role="group" aria-label="Price style">'
+      +'<button type="button" data-pstyle="line" aria-pressed="'+(!paCdl)+'"'+(!paCdl?' class="on"':'')+'>Line</button>'
+      +'<button type="button" data-pstyle="candles" aria-pressed="'+paCdl+'"'+(paCdl?' class="on"':'')+'><span class="cm-cdl-ic" aria-hidden="true"></span>Candles</button>'
+    +'</span>');
+  oRow.insertAdjacentHTML('beforeend',
+    '<label class="cm-checkbox'+(CM_STATE.showLevels&&paCls?' checked':'')+'" data-pa="levels" title="Prices the index turned at three or more times in the past year, plus the 52-week high and low">'
+      +'<span class="cm-checkbox-lv"></span>Key levels</label>'
+    +'<label class="cm-checkbox'+(CM_STATE.showSwings&&paCls?' checked':'')+'" data-pa="swings" title="Swing highs and lows on the candles: HH higher high · HL higher low · LH lower high · LL lower low">'
+      +'<span class="cm-checkbox-sw">HH</span>Swings</label>');
+  function paEnsureCls(){
+    if(CM_STATE.metrics.indexOf('cls')<0){ CM_STATE.metrics.push('cls'); if(CM_STATE.metrics.length>2) CM_STATE.metrics.shift(); }
+  }
+  mRow.querySelectorAll('[data-pstyle]').forEach(function(el){
+    el.addEventListener('click',function(){
+      CM_STATE.priceStyle=this.dataset.pstyle;
+      if(CM_STATE.priceStyle==='candles') paEnsureCls();
+      cmRenderControls(); cmRenderChart();
+    });
+  });
+  oRow.querySelectorAll('[data-pa]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var k=this.dataset.pa==='levels'?'showLevels':'showSwings';
+      var wasOn=CM_STATE[k]&&CM_STATE.metrics.indexOf('cls')>=0;
+      CM_STATE[k]=!wasOn;
+      if(CM_STATE[k]) paEnsureCls();
+      cmRenderControls(); cmRenderChart();
+    });
   });
 
   /* Range pills */
@@ -9498,6 +9599,323 @@ function wsRenderLegend(){
     +'<div class="ws-keys">'+keys+'</div>';
 }
 
+/* ════════════════════════════════════════
+   pa: PRICE ACTION  (PRICE_ACTION_V1)
+   Everything here reads dataCache rows, whose open/high/low come from the
+   /sector payload (worker SECTOR_OHLC_V1). Rows without OHLC (pre-2011
+   history for most sectors, or an old cached payload) fall back to the
+   close, so every reading degrades rather than breaks.
+
+   paRead(sector) — the readings behind the strip and the card line:
+     structure  last two major swing highs and lows (daily pivots, 6 bars
+                each side, last ~300 sessions):
+                  HH+HL Uptrend · LH+LL Downtrend
+                  HH most recent after LL  → Turning up
+                  LL most recent after HH  → Turning down
+                  anything else            → Range-bound
+                A close beyond the latest swing counts as the next swing.
+     range52    52-week (250-session) high/low and where the close sits.
+     levels     prices the index turned at ≥3 times in the last year
+                (4-bar pivots clustered within 1.2%); nearest above/below.
+     vol        14-day ATR as % of price vs its own 1-year median.
+     session    last day: change, where it closed in its range, streak.
+   Description only — no forecast. Cached per sector + row count + last date.
+════════════════════════════════════════ */
+var PA_CACHE={};
+var PA_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function paHi(r){ return r.high>0?r.high:r.price; }
+function paLo(r){ return r.low>0?r.low:r.price; }
+function paHasOHLC(r){ return r.open>0&&r.high>0&&r.low>0&&r.price>0; }
+function paDay(d){ var x=new Date(d); return x.getDate()+' '+PA_MON[x.getMonth()]; }
+function paNum(v){ return (v==null||!isFinite(v))?'—':Math.round(v).toLocaleString('en-IN'); }
+function paPct(v,dp){ if(v==null||!isFinite(v)) return '—'; return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(dp==null?1:dp)+'%'; }
+
+/* Pivot highs/lows: bar i is a pivot when it is the extreme of the k bars
+   on each side. Returns [{t:'H'|'L', i, v}] in time order. */
+function paPivots(bars, k, from){
+  var out=[];
+  for(var i=Math.max(from||0,k);i<bars.length-k;i++){
+    var h=bars[i].h, l=bars[i].l, isH=true, isL=true;
+    for(var j=i-k;j<=i+k;j++){
+      if(j===i) continue;
+      if(bars[j].h>h||(bars[j].h===h&&j<i)) isH=false;
+      if(bars[j].l<l||(bars[j].l===l&&j<i)) isL=false;
+      if(!isH&&!isL) break;
+    }
+    if(isH) out.push({t:'H',i:i,v:h});
+    if(isL) out.push({t:'L',i:i,v:l});
+  }
+  return out;
+}
+
+function paRead(sectorName){
+  var rows=dataCache[sectorName]||[];
+  var n=rows.length;
+  if(n<60) return null;
+  var key=sectorName+'|'+n+'|'+rows[n-1].date+'|'+(rows[n-1].high||0);
+  if(PA_CACHE[key]) return PA_CACHE[key];
+
+  var bars=[];
+  for(var i=0;i<n;i++){
+    var r=rows[i]; if(!(r.price>0)) continue;
+    bars.push({d:r.date, o:r.open>0?r.open:r.price, h:paHi(r), l:paLo(r), c:r.price, ok:paHasOHLC(r)});
+  }
+  var N=bars.length; if(N<60) return null;
+  var last=bars[N-1], prev=bars[N-2], C=last.c;
+  var res={asOf:last.d, close:C, ohlcOk:last.ok};
+
+  /* 52-week range */
+  var y0=Math.max(0,N-250), hi=-Infinity, lo=Infinity, hiD=null, loD=null;
+  for(var i=y0;i<N;i++){ if(bars[i].h>hi){hi=bars[i].h;hiD=bars[i].d;} if(bars[i].l<lo){lo=bars[i].l;loD=bars[i].d;} }
+  res.range52={hi:hi, lo:lo, hiD:hiD, loD:loD, pos:hi>lo?(C-lo)/(hi-lo)*100:NaN, offHigh:(C/hi-1)*100};
+
+  /* Volatility: 14-day ATR% vs its own 1-year median */
+  var trp=[];
+  for(var i=1;i<N;i++){
+    var b=bars[i], pc=bars[i-1].c;
+    trp.push(Math.max(b.h-b.l, Math.abs(b.h-pc), Math.abs(b.l-pc))/b.c*100);
+  }
+  var atrs=[], s=0;
+  for(var i=0;i<trp.length;i++){ s+=trp[i]; if(i>=14) s-=trp[i-14]; if(i>=13) atrs.push(s/14); }
+  if(atrs.length){
+    var a=atrs[atrs.length-1], hist=atrs.slice(-250).slice().sort(function(x,y){return x-y;});
+    var med=hist[Math.floor(hist.length/2)], ratio=a/med;
+    var okRange=bars.slice(-15).every(function(b){return b.ok;});
+    res.vol={atr:a, med:med, ratio:ratio, closeBased:!okRange,
+      label: ratio>=1.25?'Elevated':ratio<=0.8?'Calm':'Normal',
+      tone : ratio>=1.25?'neu':ratio<=0.8?'chp':'na'};
+  }
+
+  /* Key levels: 4-bar pivots over the last year, clustered within 1.2% */
+  var pv=paPivots(bars,4,y0), vals=pv.map(function(p){return p.v;}).sort(function(x,y){return x-y;});
+  var cl=[];
+  for(var i=0;i<vals.length;i++){
+    var c=cl[cl.length-1];
+    if(c&&Math.abs(vals[i]/(c.sum/c.n)-1)<0.012){ c.sum+=vals[i]; c.n++; }
+    else cl.push({sum:vals[i], n:1});
+  }
+  res.levels=cl.filter(function(c){return c.n>=3;}).map(function(c){return {v:c.sum/c.n, n:c.n};});
+  var above=res.levels.filter(function(l){return l.v>C*1.002;}).sort(function(x,y){return x.v-y.v;});
+  var below=res.levels.filter(function(l){return l.v<C*0.998;}).sort(function(x,y){return y.v-x.v;});
+  res.resist=above.length?{v:above[0].v, n:above[0].n}:(hi>C*1.002?{v:hi, n:0, is52:true}:null);
+  res.support=below.slice(0,2);
+  if(!res.support.length&&lo<C*0.998) res.support=[{v:lo, n:0, is52:true}];
+
+  /* Structure from major swings */
+  var sw=paPivots(bars,6,Math.max(0,N-300));
+  var H=sw.filter(function(p){return p.t==='H';}), L=sw.filter(function(p){return p.t==='L';});
+  /* A close beyond the latest swing is treated as the next swing, now. */
+  if(H.length&&C>H[H.length-1].v) H.push({t:'H',i:N-1,v:C,live:true});
+  if(L.length&&C<L[L.length-1].v) L.push({t:'L',i:N-1,v:C,live:true});
+  var st={key:'na', label:'Not enough swings', tone:'na', text:'Not enough clear swing highs and lows in the last year to read a structure.'};
+  if(H.length>=2&&L.length>=2){
+    var h1=H[H.length-2], h2=H[H.length-1], l1=L[L.length-2], l2=L[L.length-1];
+    var hUp=h2.v>h1.v, lUp=l2.v>l1.v, hiLast=h2.i>l2.i;
+    var dH=function(p){return p.live?'at the latest close':'on '+paDay(bars[p.i].d);};
+    var nH=function(p){return p.live?'The latest close of '+paNum(p.v):'The '+paDay(bars[p.i].d)+' high of '+paNum(p.v);};
+    var nL=function(p){return p.live?'The latest close of '+paNum(p.v):'The '+paDay(bars[p.i].d)+' low of '+paNum(p.v);};
+    if(hUp&&lUp) st={key:'up', label:'Uptrend', tone:'up',
+      text:'Higher highs ('+paNum(h2.v)+' '+dH(h2)+') and higher lows ('+paNum(l2.v)+' '+dH(l2)+').'};
+    else if(!hUp&&!lUp) st={key:'down', label:'Downtrend', tone:'down',
+      text:'Lower highs ('+paNum(h2.v)+' '+dH(h2)+') and lower lows ('+paNum(l2.v)+' '+dH(l2)+').'};
+    else if(hUp&&!lUp&&hiLast) st={key:'turnUp', label:'Turning up', tone:'up',
+      text:nH(h2)+' broke the prior swing high ('+paNum(h1.v)+') after lower lows. A pullback that holds above '+paNum(h1.v)+' would confirm an uptrend.'};
+    else if(hUp&&!lUp) st={key:'turnDown', label:'Turning down', tone:'down',
+      text:nL(l2)+' broke the prior swing low ('+paNum(l1.v)+') after a higher high. A bounce that fails below '+paNum(l1.v)+' would confirm a downtrend.'};
+    else st={key:'range', label:'Range-bound', tone:'neu',
+      text:'Lower highs and higher lows: price is squeezing between '+paNum(h2.v)+' and '+paNum(l2.v)+'.'};
+  }
+  res.structure=st;
+
+  /* Last session */
+  var chg=(C/prev.c-1)*100, rng=last.h-last.l, where=rng>0?(C-last.l)/rng:0.5;
+  var streak=1, dir=C>prev.c?1:C<prev.c?-1:0;
+  for(var i=N-2;i>0&&dir!==0;i--){ var dd=bars[i].c>bars[i-1].c?1:bars[i].c<bars[i-1].c?-1:0; if(dd!==dir) break; streak++; }
+  var ses={chg:chg, where:where, streak:dir?streak:0, dir:dir, ok:last.ok};
+  if(!last.ok){ ses.label=chg>=0?'Up day':'Down day'; ses.tone=chg>=0?'up':'down';
+    ses.text='Closed '+paPct(chg,2)+'. No intraday range for this day.'; }
+  else {
+    var body=Math.abs(C-last.o)/(rng||1);
+    if(where>=2/3&&chg>=0){ ses.label='Strong close'; ses.tone='up'; }
+    else if(where<=1/3&&chg<=0){ ses.label='Weak close'; ses.tone='down'; }
+    else if(body<0.25){ ses.label='Indecisive'; ses.tone='neu'; }
+    else { ses.label=chg>=0?'Up day':'Down day'; ses.tone=chg>=0?'up':'down'; }
+    var third=where>=2/3?'upper third':where<=1/3?'lower third':'middle';
+    var ord=function(k){return k+(k%10===1&&k!==11?'st':k%10===2&&k!==12?'nd':k%10===3&&k!==13?'rd':'th');};
+    ses.text='Closed '+paPct(chg,2)+', in the '+third+' of the day’s range'
+      +(dir&&streak>=2?'. '+ord(streak)+' '+(dir>0?'higher':'lower')+' close in a row.':'.');
+  }
+  res.session=ses;
+
+  PA_CACHE[key]=res;
+  return res;
+}
+
+function paToneColor(t){
+  return t==='up'?'var(--chp-c)':t==='down'?'var(--exp-c)':t==='neu'?'var(--neu-c)':'var(--sub)';
+}
+
+/* ── Chart: candle building + drawing ── */
+function paCandleAxis(leftKey,rightKey){
+  if(CM_STATE.priceStyle!=='candles') return null;
+  return leftKey==='cls'?'L':(rightKey==='cls'?'R':null);
+}
+/* Daily candles up to ~300 bars, else weekly, else monthly. A period's
+   candle is "ok" only if every day in it had OHLC; others draw as a line. */
+function paBuildCandles(rows){
+  var per='day';
+  if(rows.length>300) per=(rows.length/5>320)?'month':'week';
+  var out=[], cur=null;
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i]; if(!(r.price>0)) continue;
+    var t=new Date(r.date).getTime(); if(!isFinite(t)) continue;
+    var dt=new Date(t);
+    var k=per==='day'?i:per==='week'?Math.floor((t/MS_DAY+3)/7):(dt.getFullYear()*12+dt.getMonth());
+    if(!cur||cur.k!==k){
+      cur={k:k, t0:t, t1:t, o:r.open>0?r.open:r.price, h:paHi(r), l:paLo(r), c:r.price, ok:paHasOHLC(r)};
+      out.push(cur);
+    } else {
+      cur.t1=t; cur.h=Math.max(cur.h,paHi(r)); cur.l=Math.min(cur.l,paLo(r)); cur.c=r.price; cur.ok=cur.ok&&paHasOHLC(r);
+    }
+  }
+  for(var j=0;j<out.length;j++){ out[j].t=(out[j].t0+out[j].t1)/2; out[j].pc=j?out[j-1].c:NaN; }
+  return {per:per, list:out};
+}
+function paDrawCandles(ctx, rows, xPx, mapY, g){
+  var cd=paBuildCandles(rows), list=cd.list;
+  if(!list.length) return null;
+  var upC=g.isLight?'#0d9488':'#26a69a', dnC=g.isLight?'#dc2626':'#ef5350', bg=g.isLight?'#ffffff':'#0d1120';
+  var slot=g.pw/Math.max(1,list.length), w=Math.max(1,Math.min(14,slot*0.64));
+  ctx.save(); ctx.beginPath(); ctx.rect(g.ml,g.mt,g.pw,g.ph); ctx.clip();
+  /* close-only periods as a thin line, so long ranges stay continuous */
+  ctx.strokeStyle=g.isLight?'rgba(71,85,105,.7)':'rgba(203,213,225,.55)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); var on=false;
+  for(var i=0;i<list.length;i++){
+    var c=list[i];
+    if(c.ok){ if(on){ ctx.lineTo(xPx(c.t),mapY(c.c)); ctx.stroke(); ctx.beginPath(); on=false; } continue; }
+    if(!on){ ctx.moveTo(xPx(c.t),mapY(c.c)); on=true; } else ctx.lineTo(xPx(c.t),mapY(c.c));
+  }
+  if(on) ctx.stroke();
+  for(var i=0;i<list.length;i++){
+    var c=list[i]; if(!c.ok) continue;
+    var x=Math.round(xPx(c.t))+0.5, up=c.c>=c.o, col=up?upC:dnC;
+    var yo=mapY(c.o), yc=mapY(c.c), top=Math.min(yo,yc), h=Math.max(1,Math.abs(yo-yc));
+    ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,mapY(c.h)); ctx.lineTo(x,top); ctx.moveTo(x,top+h); ctx.lineTo(x,mapY(c.l)); ctx.stroke();
+    if(w<3){ ctx.fillStyle=col; ctx.fillRect(x-w/2,top,w,h); continue; }
+    if(up){ ctx.fillStyle=bg; ctx.fillRect(x-w/2,top,w,h); ctx.strokeRect(x-w/2+0.5,top+0.5,w-1,Math.max(0,h-1)); }
+    else { ctx.fillStyle=col; ctx.fillRect(x-w/2,top,w,h); }
+  }
+  ctx.restore();
+  return cd;
+}
+/* Key levels (current, from paRead) + swing labels on the visible candles. */
+function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
+  var r=paRead(CM_STATE.sector);
+  ctx.save(); ctx.beginPath(); ctx.rect(g.ml,g.mt,g.pw,g.ph); ctx.clip();
+  ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textBaseline='bottom'; ctx.textAlign='left';
+  if(CM_STATE.showLevels&&r){
+    var lvCol=g.isLight?'rgba(79,70,229,.75)':'rgba(165,180,252,.7)';
+    var hiCol=g.isLight?'rgba(180,83,9,.8)':'rgba(255,215,64,.7)';
+    var lines=r.levels.map(function(l){return {v:l.v, col:lvCol, dash:[5,4], txt:paNum(l.v)+' · '+l.n+'×'};});
+    lines.push({v:r.range52.hi, col:hiCol, dash:[2,3], txt:'52W HIGH '+paNum(r.range52.hi)});
+    lines.push({v:r.range52.lo, col:hiCol, dash:[2,3], txt:'52W LOW '+paNum(r.range52.lo)});
+    /* draw high-to-low so a label is skipped (line kept) when it would
+       overlap the one above it — long ranges squeeze levels together */
+    var lastLblY=-99;
+    lines.sort(function(a,b){return b.v-a.v;}).forEach(function(l){
+      if(!(l.v>axisRng[0]&&l.v<axisRng[1])) return;
+      var y=Math.round(mapY(l.v))+0.5;
+      ctx.strokeStyle=l.col; ctx.setLineDash(l.dash); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke();
+      ctx.setLineDash([]);
+      if(y-lastLblY<12) return;
+      ctx.fillStyle=l.col; ctx.fillText(l.txt,g.ml+5,y-2); lastLblY=y;
+    });
+  }
+  if(CM_STATE.showSwings&&cd&&cd.list.length>12){
+    var bars=cd.list.map(function(c){return {h:c.h,l:c.l};});
+    var k=cd.per==='day'?5:3, piv=paPivots(bars,k,0);
+    /* thin out on long daily windows so labels don't collide */
+    while(piv.length>28&&k<12){ k+=2; piv=paPivots(bars,k,0); }
+    var lastH=null,lastL=null, up=g.isLight?'#047857':'#69f0ae', dn=g.isLight?'#c2410c':'#ff7043';
+    ctx.font='bold 9px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+    piv.forEach(function(p){
+      var c=cd.list[p.i], lab=null;
+      if(p.t==='H'){ if(lastH!=null) lab=p.v>lastH?'HH':'LH'; lastH=p.v; }
+      else { if(lastL!=null) lab=p.v>lastL?'HL':'LL'; lastL=p.v; }
+      if(!lab) return;
+      ctx.fillStyle=(lab==='HH'||lab==='HL')?up:dn;
+      if(p.t==='H'){ ctx.textBaseline='bottom'; ctx.fillText(lab,xPx(c.t),mapY(p.v)-3); }
+      else { ctx.textBaseline='top'; ctx.fillText(lab,xPx(c.t),mapY(p.v)+3); }
+    });
+  }
+  /* period caption, top-left of the plot */
+  ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillStyle=g.isLight?'rgba(71,85,105,.8)':'rgba(148,163,184,.75)';
+  if(cd&&!cd.lineMode) ctx.fillText({day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[cd.per]+' CANDLES',g.ml+6,g.mt+6);
+  ctx.restore();
+}
+/* Hover: OHLC of the candle under the cursor */
+function paTooltipRows(t){
+  var cd=CM_DRAW&&CM_DRAW.candles; if(!cd||!cd.list.length) return '';
+  var L=cd.list, lo=0, hi=L.length-1;
+  while(lo<hi){ var m=(lo+hi)>>1; if(L[m].t1<t) lo=m+1; else hi=m; }
+  if(lo>0&&Math.abs(L[lo-1].t-t)<Math.abs(L[lo].t-t)) lo--;
+  var c=L[lo]; if(!c||!c.ok) return '';
+  var per=cd.per==='day'?'':(cd.per==='week'?'Week':'Month');
+  var chg=isFinite(c.pc)?(c.c/c.pc-1)*100:NaN;
+  return '<div class="cm-tt-ohlc">'+(per?'<span class="cm-tt-per">'+per+'</span>':'')
+    +'O '+paNum(c.o)+' · H '+paNum(c.h)+' · L '+paNum(c.l)+' · C '+paNum(c.c)+'</div>'
+    +'<div class="cm-tt-ohlc2"><span style="color:'+(chg>=0?'var(--chp-c)':'var(--exp-c)')+'">'+paPct(chg,2)+'</span>'
+    +' · range '+(c.l>0?((c.h-c.l)/(isFinite(c.pc)?c.pc:c.l)*100).toFixed(1):'—')+'%</div>';
+}
+
+/* ── Strip under the chart ── */
+function paRenderStrip(){
+  var body=document.querySelector('#chart-modal .cm-body'), el=document.getElementById('cm-pa');
+  if(!body||!el) return;
+  var on=CM_STATE.priceStyle==='candles'&&CM_STATE.metrics.indexOf('cls')>=0&&userIsSubscribed();
+  var r=on?paRead(CM_STATE.sector):null;
+  body.classList.toggle('pa-on',!!r);
+  if(!r){ el.innerHTML=''; return; }
+  var tile=function(lbl,head,tone,sub){
+    return '<div class="pa-tile"><div class="pa-lbl">'+lbl+'</div>'
+      +'<div class="pa-head" style="color:'+paToneColor(tone)+'">'+head+'</div>'
+      +'<div class="pa-sub">'+sub+'</div></div>';
+  };
+  var g=r.range52, s=r.structure, v=r.vol, ses=r.session;
+  var bar='<div class="pa-bar"><i style="left:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></i></div>'
+    +'<div class="pa-ends"><span>'+paNum(g.lo)+'</span><span>'+paNum(g.hi)+'</span></div>';
+  var lv='';
+  if(!r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>none</b><em>at 52W high</em></div>';
+  if(r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>'+paNum(r.resist.v)+'</b><em>'+paPct((r.resist.v/r.close-1)*100)+'</em></div>';
+  r.support.forEach(function(sp){ lv+='<div class="pa-lv"><span class="pa-s">Support</span><b>'+paNum(sp.v)+'</b><em>'+paPct((sp.v/r.close-1)*100)+'</em></div>'; });
+  if(!lv) lv='<div class="pa-sub">No repeated turning points within the last year.</div>';
+  el.innerHTML='<div class="pa-top"><span class="pa-title">Price action</span>'
+      +'<span class="pa-asof">as of '+fmtDate(r.asOf)+' close · describes what price has done, not a forecast</span></div>'
+    +'<div class="pa-tiles">'
+      +tile('Structure', s.label, s.tone, s.text)
+      +'<div class="pa-tile"><div class="pa-lbl">52-week range</div><div class="pa-head">'+Math.round(g.pos)+'% <small>of range</small></div>'+bar
+        +'<div class="pa-sub">'+(g.offHigh>-0.05?'At the 52-week high':Math.abs(g.offHigh).toFixed(1)+'% below the 52-week high')+'</div></div>'
+      +'<div class="pa-tile"><div class="pa-lbl">Nearest levels</div>'+lv+'</div>'
+      +(v?tile('Volatility', v.label, v.tone, '14-day average daily range '+v.atr.toFixed(2)+'%, '+v.ratio.toFixed(1)+'× its 1-year norm of '+v.med.toFixed(2)+'%'+(v.closeBased?' (close-to-close)':'')+'.')
+         :tile('Volatility','—','na','Not enough history.'))
+      +tile('Last session', ses.label, ses.tone, ses.text)
+    +'</div>';
+}
+
+/* ── Card line (home dashboard) ── */
+function paCardLine(sectorName){
+  var r; try{ r=paRead(sectorName); }catch(e){ r=null; }
+  if(!r||r.structure.key==='na') return '';
+  var s=r.structure, ic=s.tone==='up'?'▲':s.tone==='down'?'▼':'◆';
+  var pos=Math.round(r.range52.pos);
+  return '<button class="pa-line" data-action="pa" data-sector="'+sectorName+'" aria-label="Price action for Nifty '+sectorName+': '+s.label+', '+pos+'% of 52-week range. Open candle chart.">'
+    +'<span style="color:'+paToneColor(s.tone)+'">'+ic+' '+s.label+'</span>'
+    +'<span class="pa-line-pos">'+pos+'% 52W</span></button>';
+}
+
 function cmRenderChart(){
   var wrap=document.getElementById('cm-canvas-wrap');
   /* Clear any active measurement — it would point at the old window. */
@@ -9511,6 +9929,7 @@ function cmRenderChart(){
   var canvas=document.getElementById('cm-canvas');
   var rows=cmFilteredRows();
 
+  paRenderStrip();
   cmDrawCanvas(canvas, rows);
   wsRenderLegend();
 
@@ -9566,6 +9985,10 @@ function cmDrawCanvas(canvas, rows){
      margin only needs to clear that one row — was 92px when the bar wrapped to 3+ rows. */
   var ml=54, mr=54, mt=64, mb=34;
   if(W<560) { mt=58; ml=44; mr=44; mb=30; }
+  /* pa: the control bar can wrap to two rows on desktop (more toggles);
+     clear its real height so nothing hides under it. Phones use the
+     single scrolling row and keep the fixed margin. */
+  else { var cmBarEl=document.querySelector('#chart-modal .cm-bar'); if(cmBarEl&&cmBarEl.offsetHeight) mt=Math.max(mt, cmBarEl.offsetHeight+18); }
   var pw=W-ml-mr, ph=H-mt-mb;
 
   /* Decide which metric goes on which axis */
@@ -9624,6 +10047,8 @@ function cmDrawCanvas(canvas, rows){
         }
       }
       var pt={d:t, v:+v};
+      /* pa: carry the day's high/low so the Price axis fits the candles */
+      if(key==='cls' && rows[i].high>0 && rows[i].low>0){ pt.h=+rows[i].high; pt.l=+rows[i].low; }
       /* refpct-v1 */
       /* Attach the point-in-time weighted ref (worker-shipped row.peRef /
          row.pbRef — same value the backtest uses) so the hover tooltip can
@@ -9640,7 +10065,11 @@ function cmDrawCanvas(canvas, rows){
   function rangeOf(pts){
     if(!pts.length) return [0,1];
     var mn=pts[0].v,mx=pts[0].v;
-    for(var i=1;i<pts.length;i++){if(pts[i].v<mn)mn=pts[i].v;if(pts[i].v>mx)mx=pts[i].v;}
+    var cdlR=CM_STATE.priceStyle==='candles';
+    for(var i=0;i<pts.length;i++){
+      var lo=(cdlR&&pts[i].l>0)?pts[i].l:pts[i].v, hi=(cdlR&&pts[i].h>0)?pts[i].h:pts[i].v;
+      if(lo<mn)mn=lo; if(hi>mx)mx=hi;
+    }
     if(mn===mx){mn-=1;mx+=1;}
     /* 6% padding */
     var pad=(mx-mn)*0.06;
@@ -9907,8 +10336,16 @@ function cmDrawCanvas(canvas, rows){
     });
     ctx.stroke();
   }
-  drawLine(leftPts,  isLight?CM_METRICS[leftKey].cLight :CM_METRICS[leftKey].cDark,  yLeftPx, 1.8);
-  if(rightKey) drawLine(rightPts, isLight?CM_METRICS[rightKey].cLight:CM_METRICS[rightKey].cDark, yRightPx, 1.6);
+  /* pa: Price as candles on whichever axis carries it (PRICE_ACTION_V1) */
+  var paAxis=paCandleAxis(leftKey,rightKey), paCd=null, paG={ml:ml,mt:mt,pw:pw,ph:ph,isLight:isLight};
+  if(paAxis) paCd=paDrawCandles(ctx, rows, xPx, paAxis==='L'?yLeftPx:yRightPx, paG);
+  if(paAxis!=='L') drawLine(leftPts,  isLight?CM_METRICS[leftKey].cLight :CM_METRICS[leftKey].cDark,  yLeftPx, 1.8);
+  if(rightKey && paAxis!=='R') drawLine(rightPts, isLight?CM_METRICS[rightKey].cLight:CM_METRICS[rightKey].cDark, yRightPx, 1.6);
+  var paClsAxis=leftKey==='cls'?'L':(rightKey==='cls'?'R':null);
+  if(paClsAxis && (CM_STATE.showLevels||CM_STATE.showSwings||paCd) && userIsSubscribed()){
+    if(!paCd && CM_STATE.showSwings){ paCd=paBuildCandles(rows); paCd.lineMode=true; }
+    paDrawOverlays(ctx, paCd, xPx, paClsAxis==='L'?yLeftPx:yRightPx, paClsAxis==='L'?leftRng:rightRng, paG);
+  }
 
   /* On-chart legend: visible only while showBands is on (and user can see
      bands at all). Toggling here — outside the if-block below — ensures it
@@ -9984,6 +10421,7 @@ function cmDrawCanvas(canvas, rows){
        reads these for the same treatment on hovered values. null when the
        axis isn't EPS-flavoured. */
     leftMaxEps:leftMaxEps, rightMaxEps:rightMaxEps,
+    candles:(paCd&&!paCd.lineMode)?paCd:null,
     isLight:isLight
   };
 
@@ -10121,6 +10559,7 @@ function cmAttachHover(){
       var rPctSfx = epsPctSuffix(d.rightKey, d.rightMaxEps, pR.v) + refPctSuffix(d.rightKey, pR);
       rows+='<div class="cm-tt-row"><span class="cm-tt-label"><span class="cm-tt-dot" style="background:'+rCol2+'"></span>'+CM_METRICS[d.rightKey].label+'</span><span class="cm-tt-val">'+fmt(d.rightKey,pR.v)+rPctSfx+'</span></div>';
     }
+    rows+=paTooltipRows(anchorD);
     tooltip.innerHTML='<div class="cm-tt-date">'+fmtDate(anchorD)+'</div>'+rows;
 
     /* Position tooltip — prefer right of cursor, flip left near right edge */
