@@ -6661,16 +6661,16 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
 }
 
 /* ── cy: price up/down cycles ──
-   Turning points on month-end closes, in the spirit of Bry–Boschan as
+   Turning points on weekly closes, in the spirit of Bry–Boschan as
    adapted for stock prices by Pagan & Sossounov:
-     1. month-end close per calendar month
-     2. sector's typical monthly move = std-dev of monthly log returns
-        over its whole history
+     1. last close of each Mon–Sun week (same bucketing as Weinstein)
+     2. sector's typical monthly move = std-dev of weekly log returns
+        × √(52/12), i.e. scaled to a month, over its whole history
      3. threshold T = 3.5 × that (log terms), clamped to 10%–45%: a
         rise of T from the lowest close confirms a trough, a fall of T
         from the highest close confirms a peak (zig-zag)
-     4. clean-up: no phase shorter than 4 months, no full cycle
-        (peak→peak or trough→trough) shorter than 16 months — the short
+     4. clean-up: no phase shorter than 17 weeks (~4 months), no full
+        cycle (peak→peak or trough→trough) shorter than 69 weeks (~16 months) — the short
         phase is merged into its neighbours, keeping the higher peak /
         lower trough. Exception (as in Pagan–Sossounov): a short phase
         whose move is at least 1.5× the threshold is a real crash or
@@ -6684,19 +6684,20 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
    rating split over its exact start/end rows (P/E, or P/B for P/B
    sectors — same cardType() split as the rest of the app). */
 var CY_CACHE={};
-var CY_MULT=3.5, CY_MIN_PHASE=4, CY_MIN_CYCLE=16;
-function cyMonthly(rows){
+var CY_MULT=3.5, CY_MIN_PHASE=17, CY_MIN_CYCLE=69; /* weeks */
+function cyWeekly(rows){
   var out=[], last=null;
   for(var i=0;i<rows.length;i++){
     var r=rows[i]; if(!(r&&r.price>0)||!r.date) continue;
-    var k=r.date.slice(0,7);
+    var t=new Date(r.date).getTime(); if(!isFinite(t)) continue;
+    var k=Math.floor((t/864e5+3)/7);
     if(k===last) out[out.length-1]=r; else { out.push(r); last=k; }
   }
   return out;
 }
+/* Shown in months (easier to read); measured in days, not calendar months. */
 function cyMonthsBetween(a,b){
-  return (parseInt(b.slice(0,4),10)-parseInt(a.slice(0,4),10))*12
-       + (parseInt(b.slice(5,7),10)-parseInt(a.slice(5,7),10));
+  return Math.max(0,Math.round((new Date(b).getTime()-new Date(a).getTime())/864e5/30.4375));
 }
 function cySplit(a,b,useB){
   var key=useB?'pb':'pe', out={p:b.price/a.price-1, f:null, m:null};
@@ -6711,15 +6712,15 @@ function cyCycles(name){
   var useB=cardType(name)==='pb';
   var key=name+'|'+rows.length+'|'+(rows.length?rows[rows.length-1].date:'');
   if(CY_CACHE[key]) return CY_CACHE[key];
-  var m=cyMonthly(rows);
-  var res={phases:[], threshold:NaN, sigma:NaN, useB:useB, months:m.length};
-  if(m.length<24){ CY_CACHE[key]=res; return res; }
+  var m=cyWeekly(rows);
+  var res={phases:[], threshold:NaN, sigma:NaN, useB:useB, weeks:m.length};
+  if(m.length<104){ CY_CACHE[key]=res; return res; }
 
   var rets=[], mean=0, v=0;
   for(var i=1;i<m.length;i++) rets.push(Math.log(m[i].price/m[i-1].price));
   rets.forEach(function(x){ mean+=x; }); mean/=rets.length;
   rets.forEach(function(x){ v+=(x-mean)*(x-mean); }); v/=(rets.length-1);
-  var sigma=Math.sqrt(v);
+  var sigma=Math.sqrt(v)*Math.sqrt(52/12); /* weekly → monthly-equivalent */
   var T=Math.min(Math.log(1.45),Math.max(Math.log(1.10),CY_MULT*sigma));
   res.sigma=sigma; res.threshold=Math.exp(T)-1;
 
@@ -6822,7 +6823,7 @@ function sdDriversHTML(name){
   var cy=cyCycles(name), ph=cy.phases;
   if(!ph.length){
     return '<div class="sd-drv" id="sd-drv-section"><div class="sd-drv-note">'
-      +(cy.months<24?'Not enough price history to find cycles yet.':'No up or down cycle large enough to count yet.')
+      +(cy.weeks<104?'Not enough price history to find cycles yet.':'No up or down cycle large enough to count yet.')
       +'</div></div>';
   }
   var idx=(SD_DRV.idx==null||SD_DRV.idx>=ph.length)?ph.length-1:SD_DRV.idx;
@@ -6874,7 +6875,7 @@ function sdDriversHTML(name){
   }
   return '<div class="sd-drv" id="sd-drv-section">'+head
     +'<div class="sd-drv-tblw"><table class="sd-drv-tbl"><thead><tr><th>Cycle</th><th>Length</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-    +'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">A new cycle starts after a move of about ±'+Math.round(cy.threshold*100)+'% from the last peak or trough (3.5× this sector’s typical monthly move), on month-end closes; each up or down phase lasts at least 4 months.'
+    +'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">A new cycle starts after a move of about ±'+Math.round(cy.threshold*100)+'% from the last peak or trough (3.5× this sector’s typical monthly move), on weekly closes; each up or down phase lasts at least 4 months.'
     +(ct==='dual'?' Uses P/E for this sector.':'')+' Tap a row to see that cycle.</div>'
     +'</div>';
 }
@@ -9560,7 +9561,7 @@ function cyRenderLegend(){
   el.classList.toggle('visible', on);
   if(!on){ el.innerHTML=''; return; }
   var cy=cyCycles(CM_STATE.sector), ph=cy.phases, col=cyColors();
-  if(!ph.length){ el.innerHTML='<div class="ws-now">'+(cy.months<24?'Not enough history':'No cycle large enough yet')+'</div>'; return; }
+  if(!ph.length){ el.innerHTML='<div class="ws-now">'+(cy.weeks<104?'Not enough history':'No cycle large enough yet')+'</div>'; return; }
   var r=ph[ph.length-1], up=r.dir==='up';
   el.innerHTML='<div class="ws-now"><b>'+(up?'Up-cycle':'Down-cycle')+' since '+cyMonLabel(r.from)+'</b> · '+r.months+'m · '+sdDrvPct(r.p,0)+'</div>'
     +'<div class="ws-band">New cycle after a ±'+Math.round(cy.threshold*100)+'% move · phases ≥4 months</div>'
