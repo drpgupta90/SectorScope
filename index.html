@@ -6660,42 +6660,17 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
   return out;
 }
 
-/* ── cy: price up/down cycles ──
-   Turning points on weekly closes, in the spirit of Bry–Boschan as
-   adapted for stock prices by Pagan & Sossounov:
-     1. last close of each Mon–Sun week (same bucketing as Weinstein)
-     2. sector's typical monthly move = std-dev of weekly log returns
-        × √(52/12), i.e. scaled to a month, over its whole history
-     3. threshold T = 3.5 × that (log terms), clamped to 10%–45%: a
-        rise of T from the lowest close confirms a trough, a fall of T
-        from the highest close confirms a peak (zig-zag)
-     4. clean-up: no phase shorter than 17 weeks (~4 months), no full
-        cycle (peak→peak or trough→trough) shorter than 69 weeks (~16 months) — the short
-        phase is merged into its neighbours, keeping the higher peak /
-        lower trough. Exception (as in Pagan–Sossounov): a short phase
-        whose move is at least 1.5× the threshold is a real crash or
-        surge (e.g. Mar 2020) and is kept.
-     5. every turning point is then re-placed on the true high/low
-        between its neighbours, and the current phase is checked against
-        price since: a "peak" later exceeded (or "trough" later undercut)
-        is dropped, so the in-progress phase always matches price.
-   The phase after the last confirmed turning point runs to the latest
-   month and is flagged inProgress. Each phase carries the earnings-vs-
-   rating split over its exact start/end rows (P/E, or P/B for P/B
-   sectors — same cardType() split as the rest of the app). */
+/* ── cy: Weinstein stage periods ──
+   Periods are runs of consecutive weeks in the same Weinstein stage from
+   wsStages() (weekly closes, 30-week average and its direction, Mansfield
+   RS vs Nifty 50, band = the sector's typical weekly move). Each run is
+   measured from the close of the week before it began (where the stage
+   changed) to its last week's close; the latest run is in progress.
+   Each carries the exact split price = fundamental × multiple: implied
+   EPS × P/E, or book value × P/B for P/B sectors (cardType()). Basing and
+   topping are mostly sideways, so their splits are small; they still
+   show whether earnings were building while price went nowhere. */
 var CY_CACHE={};
-var CY_MULT=3.5, CY_MIN_PHASE=17, CY_MIN_CYCLE=69; /* weeks */
-function cyWeekly(rows){
-  var out=[], last=null;
-  for(var i=0;i<rows.length;i++){
-    var r=rows[i]; if(!(r&&r.price>0)||!r.date) continue;
-    var t=new Date(r.date).getTime(); if(!isFinite(t)) continue;
-    var k=Math.floor((t/864e5+3)/7);
-    if(k===last) out[out.length-1]=r; else { out.push(r); last=k; }
-  }
-  return out;
-}
-/* Shown in months (easier to read); measured in days, not calendar months. */
 function cyMonthsBetween(a,b){
   return Math.max(0,Math.round((new Date(b).getTime()-new Date(a).getTime())/864e5/30.4375));
 }
@@ -6708,147 +6683,76 @@ function cySplit(a,b,useB){
   return out;
 }
 function cyCycles(name){
-  var rows=dataCache[name]||[];
-  var useB=cardType(name)==='pb';
-  var key=name+'|'+rows.length+'|'+(rows.length?rows[rows.length-1].date:'');
+  var ws=wsStages(name), wk=ws.weeks||[], useB=cardType(name)==='pb';
+  var key=name+'|'+wk.length+'|'+ws.rsOk+'|'+(wk.length?wk[wk.length-1].t:'');
   if(CY_CACHE[key]) return CY_CACHE[key];
-  var m=cyWeekly(rows);
-  var res={phases:[], threshold:NaN, sigma:NaN, useB:useB, weeks:m.length};
-  if(m.length<104){ CY_CACHE[key]=res; return res; }
-
-  var rets=[], mean=0, v=0;
-  for(var i=1;i<m.length;i++) rets.push(Math.log(m[i].price/m[i-1].price));
-  rets.forEach(function(x){ mean+=x; }); mean/=rets.length;
-  rets.forEach(function(x){ v+=(x-mean)*(x-mean); }); v/=(rets.length-1);
-  var sigma=Math.sqrt(v)*Math.sqrt(52/12); /* weekly → monthly-equivalent */
-  var T=Math.min(Math.log(1.45),Math.max(Math.log(1.10),CY_MULT*sigma));
-  res.sigma=sigma; res.threshold=Math.exp(T)-1;
-
-  /* zig-zag */
-  var tps=[], state=null, hiI=0, loI=0;
-  for(var j=1;j<m.length;j++){
-    var c=m[j].price;
-    if(state!=='down' && c>m[hiI].price) hiI=j;
-    if(state!=='up'   && c<m[loI].price) loI=j;
-    if(state===null){
-      if(Math.log(c/m[loI].price)>=T){ tps.push({i:loI,t:'T'}); state='up'; hiI=j; }
-      else if(Math.log(c/m[hiI].price)<=-T){ tps.push({i:hiI,t:'P'}); state='down'; loI=j; }
-    } else if(state==='up'){
-      if(Math.log(c/m[hiI].price)<=-T){ tps.push({i:hiI,t:'P'}); state='down'; loI=j; }
-    } else {
-      if(Math.log(c/m[loI].price)>=T){ tps.push({i:loI,t:'T'}); state='up'; hiI=j; }
-    }
-  }
-
-  /* clean-up: merge short phases / short cycles */
-  var better=function(a,b){ /* same type: keep the more extreme */
-    return a.t==='P' ? (m[a.i].price>=m[b.i].price?a:b) : (m[a.i].price<=m[b.i].price?a:b);
-  };
-  var merge=function(k){ /* remove the phase tps[k]→tps[k+1] */
-    if(k===0){ tps.splice(0,1); return; }
-    if(k+1===tps.length-1){ tps.splice(k+1,1); return; }
-    var k1=better(tps[k-1],tps[k+1]), k2=better(tps[k],tps[k+2]);
-    if(k1.i<k2.i) tps.splice(k-1,4,k1,k2);
-    else tps.splice(k,2);
-  };
-  var big=function(k){ return Math.abs(Math.log(m[tps[k+1].i].price/m[tps[k].i].price))>=1.5*T; };
-  var replace=function(){ /* each turning point onto the true extreme between its neighbours */
-    for(var k=0;k<tps.length;k++){
-      var lo=k>0?tps[k-1].i+1:0, hi=k+1<tps.length?tps[k+1].i-1:m.length-1, best=tps[k].i;
-      for(var x=lo;x<=hi;x++){
-        if(tps[k].t==='P'?m[x].price>m[best].price:m[x].price<m[best].price) best=x;
-      }
-      tps[k].i=best;
-    }
-  };
-  replace();
-  for(var guard=0; guard<200; guard++){
-    var done=true;
-    for(var a=0;a<tps.length-1;a++){
-      if(tps[a+1].i-tps[a].i<CY_MIN_PHASE && !big(a)){ merge(a); done=false; break; }
-    }
-    if(!done){ replace(); continue; }
-    for(var b=0;b<tps.length-2;b++){
-      if(tps[b+2].i-tps[b].i<CY_MIN_CYCLE){
-        var s1=big(b), s2=big(b+1);
-        if(s1&&s2) continue;
-        var pick=s1?b+1:s2?b:((tps[b+1].i-tps[b].i)<=(tps[b+2].i-tps[b+1].i)?b:b+1);
-        merge(pick); done=false; break;
+  var res={phases:[], band:ws.band, rsOk:ws.rsOk, weeks:wk.length, useB:useB};
+  for(var i=0;i<wk.length;){
+    var st=wk[i].stage, j=i;
+    while(j+1<wk.length && wk[j+1].stage===st) j++;
+    if(st){
+      var a=(i>0?wk[i-1]:wk[i]).r, b=wk[j].r;
+      if(a&&b&&b.date>a.date){
+        var sp=cySplit(a,b,useB);
+        res.phases.push({ stage:st, from:a.date, to:b.date, weeks:j-(i>0?i-1:i),
+          months:cyMonthsBetween(a.date,b.date), inProgress:j===wk.length-1,
+          p:sp.p, f:sp.f, m:sp.m });
       }
     }
-    if(!done){ replace(); continue; }
-    break;
-  }
-  /* The in-progress phase must agree with price since the last turning point. */
-  for(var g2=0; g2<50 && tps.length; g2++){
-    var lt=tps[tps.length-1], beaten=false;
-    for(var y=lt.i+1;y<m.length;y++){
-      if(lt.t==='P'?m[y].price>m[lt.i].price:m[y].price<m[lt.i].price){ beaten=true; break; }
-    }
-    if(!beaten) break;
-    tps.pop(); replace();
-  }
-
-  /* phases */
-  var lastI=m.length-1;
-  for(var q=0;q<tps.length;q++){
-    var s=tps[q], e=(q+1<tps.length)?tps[q+1].i:lastI;
-    if(e<=s.i) continue;
-    var a0=m[s.i], b0=m[e], sp=cySplit(a0,b0,useB);
-    res.phases.push({
-      dir: s.t==='T'?'up':'down',
-      from: a0.date, to: b0.date,
-      months: cyMonthsBetween(a0.date,b0.date),
-      inProgress: q+1>=tps.length,
-      p: sp.p, f: sp.f, m: sp.m
-    });
+    i=j+1;
   }
   CY_CACHE[key]=res;
   return res;
 }
+/* RS needs the Nifty 50 series; load it once, then redraw whatever is open. */
+function cyEnsureNifty(after){
+  if(dataCache['Nifty 50']&&dataCache['Nifty 50'].length) return;
+  _ensureNifty50Loaded().then(after).catch(function(){});
+}
 
-/* ── drv: What drove the move — per price cycle ──
-   price = fundamental × multiple exactly (index P/E = price ÷ EPS, P/B =
-   price ÷ book value), so each up or down cycle's price change splits
-   into implied EPS (or book value for P/B sectors) change × P/E (or P/B)
-   change. Cycles come from cyCycles(). Bar shares use log contributions;
-   mixed signs fall back to magnitude shares. */
+/* ── drv: What drove the move — per Weinstein stage period ──
+   Each stage run from cyCycles() with its price change split into
+   implied EPS (or book value) change × P/E (or P/B) change. Bar shares use
+   log contributions; mixed signs fall back to magnitude shares. */
 var SD_DRV={sector:null,idx:null};
 var CY_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function cyMonLabel(iso){ return CY_MON[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(2,4); }
 function sdDrvPct(v,dp){ return (v>=0?'+':'')+(v*100).toFixed(dp==null?1:dp)+'%'; }
+function cyStageClr(n){ return 'rgb('+wsColors()[n]+')'; }
+function cyLen(q){ return q.months>=2?q.months+' months':q.weeks+' weeks'; }
 function sdDriversHTML(name){
   var ct=cardType(name), useB=(ct==='pb');
   var fN=useB?'Book value':'Earnings', mN=useB?'P/B':'P/E';
   var cy=cyCycles(name), ph=cy.phases;
   if(!ph.length){
     return '<div class="sd-drv" id="sd-drv-section"><div class="sd-drv-note">'
-      +(cy.weeks<104?'Not enough price history to find cycles yet.':'No up or down cycle large enough to count yet.')
+      +(cy.weeks<35?'Not enough weekly history to read Weinstein stages yet.':'No confirmed Weinstein stage yet.')
       +'</div></div>';
   }
   var idx=(SD_DRV.idx==null||SD_DRV.idx>=ph.length)?ph.length-1:SD_DRV.idx;
-  var r=ph[idx], up=r.dir==='up';
-  var dirLbl=up?'Up-cycle':'Down-cycle', dirClr=up?'var(--chp-c)':'var(--vexp-c)';
+  var r=ph[idx], clr=cyStageClr(r.stage);
   var when=cyMonLabel(r.from)+' → '+(r.inProgress?'now':cyMonLabel(r.to));
-  var head='<div class="sd-drv-cyc"><span class="sd-drv-dir" style="color:'+dirClr+'">'+(up?'▲ ':'▼ ')+dirLbl+'</span>'
-    +'<span>'+when+' · '+r.months+' months'+(r.inProgress?' so far':'')+'</span>'
+  var head='<div class="sd-drv-cyc"><span class="sd-drv-dir" style="color:'+clr+'">Stage '+r.stage+' · '+WS_NAMES[r.stage]+'</span>'
+    +'<span>'+when+' · '+cyLen(r)+(r.inProgress?' so far':'')+'</span>'
     +(r.inProgress?'<span class="sd-drv-live">in progress</span>':'')+'</div>';
+  var pc=r.p>=0?'var(--chp-c)':'var(--vexp-c)';
   if(r.f==null){
-    head+='<div class="sd-drv-head"><span class="sd-drv-big" style="color:'+dirClr+'">'+sdDrvPct(r.p)+'</span></div>'
-      +'<div class="sd-drv-note">'+mN+' data is missing at one end of this cycle, so the split isn’t available.</div>';
+    head+='<div class="sd-drv-head"><span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span></div>'
+      +'<div class="sd-drv-note">'+mN+' data is missing at one end of this period, so the split isn’t available.</div>';
   } else {
     var lf=Math.log(1+r.f), lm=Math.log(1+r.m), tot=Math.abs(lf)+Math.abs(lm)||1;
     var shF=Math.abs(lf)/tot, leadF=shF>=0.5;
     var share=function(x){ return x>=0.8?'most':x>=0.6?'about two-thirds':x>=0.4?'about half':x>=0.2?'about a third':'a small part'; };
     var fTxt=fN.toLowerCase(), mTxt='the '+mN, gain=useB?'book growth':'profits';
     var note;
-    if(r.f>=0&&r.m>=0) note='Both '+fTxt+' and '+mTxt+' rose. '+(leadF?'Profits did more of the work.':'Most of the gain came from the market paying a richer multiple, not from '+gain+'.');
+    if(Math.abs(r.p)<0.03) note='Price went roughly nowhere, while '+fTxt+' moved '+sdDrvPct(r.f)+' and '+mTxt+' '+sdDrvPct(r.m)+'.';
+    else if(r.f>=0&&r.m>=0) note='Both '+fTxt+' and '+mTxt+' rose. '+(leadF?'Profits did more of the work.':'Most of the gain came from the market paying a richer multiple, not from '+gain+'.');
     else if(r.f<0&&r.m<0) note='Both fell. '+(leadF?'Falling '+fTxt+' did more of the damage.':'Most of the fall came from a lower multiple (de-rating), not from '+gain+'.');
     else if(r.f>=0) note=fN+' grew '+sdDrvPct(r.f)+', but '+mTxt+' shrank '+sdDrvPct(r.m).replace('-','')+(r.p>=0?' — growth carried the price despite a cheaper multiple.':' — the de-rating outweighed the growth.');
     else note=fN+' fell '+sdDrvPct(r.f).replace('-','')+', but '+mTxt+' rose '+sdDrvPct(r.m)+(r.p>=0?' — the price rose on a richer multiple, not on '+gain+'.':' — a richer multiple softened the fall.');
     var wF=Math.round(shF*100), wM=100-wF;
     head+='<div class="sd-drv-head">'
-        +'<span class="sd-drv-big" style="color:'+dirClr+'">'+sdDrvPct(r.p)+'</span>'
+        +'<span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span>'
         +'<span class="sd-drv-eq">= '+fTxt+' <b class="sd-drv-tag-f">'+sdDrvPct(r.f)+'</b> × '+mN+' <b class="sd-drv-tag-m">'+sdDrvPct(r.m)+'</b></span>'
       +'</div>'
       +'<div class="sd-drv-bar" role="img" aria-label="'+fN+' '+wF+'% of the move, '+mN+' '+wM+'%">'
@@ -6858,25 +6762,27 @@ function sdDriversHTML(name){
       +'<div class="sd-drv-note">'+(leadF?fN:'The '+mN+' change')+' explains '+share(leadF?shF:1-shF)+' of the move. '+note+'</div>';
   }
   var rows='';
-  for(var k=ph.length-1;k>=0&&k>=ph.length-10;k--){
-    var q=ph[k], qu=q.dir==='up', drvTxt='—';
+  for(var k=ph.length-1;k>=0&&k>=ph.length-12;k--){
+    var q=ph[k], drvTxt='—';
     if(q.f!=null){
       var a1=Math.abs(Math.log(1+q.f)), a2=Math.abs(Math.log(1+q.m));
       drvTxt=a1>=a2?'<span class="sd-drv-tag-f">'+fN+'</span>':'<span class="sd-drv-tag-m">'+(q.m>=0?'Re-rating':'De-rating')+'</span>';
     }
     rows+='<tr'+(k===idx?' class="on"':'')+'>'
       +'<td><button type="button" class="sd-drv-row" onclick="sdDriversSet('+k+')" aria-pressed="'+(k===idx)+'">'
-        +'<span style="color:'+(qu?'var(--chp-c)':'var(--vexp-c)')+'">'+(qu?'▲':'▼')+'</span> '+cyMonLabel(q.from)+' → '+(q.inProgress?'now':cyMonLabel(q.to))+'</button></td>'
-      +'<td>'+q.months+'m</td>'
+        +'<i class="ws-sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle;background:'+cyStageClr(q.stage)+'"></i> '+q.stage+' '+WS_NAMES[q.stage]+'</button></td>'
+      +'<td>'+cyMonLabel(q.from)+' → '+(q.inProgress?'now':cyMonLabel(q.to))+'</td>'
+      +'<td>'+(q.months>=2?q.months+'m':q.weeks+'w')+'</td>'
       +'<td style="color:'+(q.p>=0?'var(--chp-c)':'var(--vexp-c)')+'">'+sdDrvPct(q.p,0)+'</td>'
       +'<td class="sd-drv-tag-f">'+(q.f==null?'—':sdDrvPct(q.f,0))+'</td>'
       +'<td class="sd-drv-tag-m">'+(q.m==null?'—':sdDrvPct(q.m,0))+'</td>'
       +'<td>'+drvTxt+'</td></tr>';
   }
   return '<div class="sd-drv" id="sd-drv-section">'+head
-    +'<div class="sd-drv-tblw"><table class="sd-drv-tbl"><thead><tr><th>Cycle</th><th>Length</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-    +'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">A new cycle starts after a move of about ±'+Math.round(cy.threshold*100)+'% from the last peak or trough (3.5× this sector’s typical monthly move), on weekly closes; each up or down phase lasts at least 4 months.'
-    +(ct==='dual'?' Uses P/E for this sector.':'')+' Tap a row to see that cycle.</div>'
+    +'<div class="sd-drv-tblw"><table class="sd-drv-tbl"><thead><tr><th>Stage</th><th>Period</th><th>Length</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +'<div class="sd-drv-note" style="margin-top:8px;font-size:.7rem">Periods are Weinstein stages on weekly closes: price vs its 30-week average (band ±'+(isFinite(cy.band)?(cy.band*100).toFixed(1):'—')+'%, this sector’s typical weekly move), the average’s direction'
+    +(cy.rsOk?', and strength vs Nifty 50.':'. Strength vs Nifty 50 isn’t loaded, so price rules only.')
+    +(ct==='dual'?' Uses P/E for this sector.':'')+' Tap a row to see that period.</div>'
     +'</div>';
 }
 function sdDriversSet(i){
@@ -6887,6 +6793,7 @@ function sdDriversSet(i){
 
 function buildSectorDetailHTML(sec, st, data){
   SD_DRV.sector=sec.name; SD_DRV.idx=null;
+  cyEnsureNifty(function(){ if(SD_DRV.sector===sec.name){ SD_DRV.idx=null; sdDriversSet(null); } });
   const ct=cardType(sec.name);
   const bndObj=(ct==='pb'?BAND[st.pbBand]:BAND[st.peBand])||BAND.na;
   const showPE=(ct==='pe'||ct==='dual');
@@ -9230,17 +9137,17 @@ function cmExportPNG(){
     });
   }
 
-  /* cy: cycle line — current cycle, threshold */
+  /* cy: current Weinstein period line */
   if(cyOn){
     var cyEx=cyCycles(CM_STATE.sector), cyPh=cyEx.phases, cyLast=cyPh[cyPh.length-1];
     ctx.font = 'bold ' + (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
     ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
-    var cyHead = cyLast ? ('Cycles: ' + (cyLast.dir==='up'?'Up-cycle':'Down-cycle') + ' since ' + cyMonLabel(cyLast.from) + ' · ' + cyLast.months + 'm · ' + sdDrvPct(cyLast.p,0)) : 'Cycles: none large enough yet';
+    var cyHead = cyLast ? ('Weinstein: Stage ' + cyLast.stage + ' · ' + WS_NAMES[cyLast.stage] + ' since ' + cyMonLabel(cyLast.from) + ' · ' + cyLen(cyLast) + ' · ' + sdDrvPct(cyLast.p,0)) : 'Weinstein: no confirmed stage yet';
     ctx.fillText(cyHead, padX + 14*dpr, 76*dpr);
     var cyW = ctx.measureText(cyHead).width;
     ctx.font = (13*dpr) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
     ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-    if(isFinite(cyEx.threshold)) ctx.fillText('  ·  new cycle after a ±' + Math.round(cyEx.threshold*100) + '% move, phases ≥ 4 months', padX + 14*dpr + cyW, 76*dpr);
+    if(isFinite(cyEx.band)) ctx.fillText('  ·  band ±' + (cyEx.band*100).toFixed(1) + '% (typical weekly move)', padX + 14*dpr + cyW, 76*dpr);
   }
 
   /* ── Chart body — 1:1 bitmap copy of the source canvas ── */
@@ -9430,8 +9337,8 @@ function wsWeekly(rows){
     var r=rows[i]; if(!(r.price>0)) continue;
     var t=new Date(r.date).getTime(); if(!isFinite(t)) continue;
     var k=Math.floor((t/MS_DAY+3)/7);
-    if(k===lastKey) out[out.length-1]={k:k,t:t,c:r.price};
-    else { out.push({k:k,t:t,c:r.price}); lastKey=k; }
+    if(k===lastKey) out[out.length-1]={k:k,t:t,c:r.price,r:r};
+    else { out.push({k:k,t:t,c:r.price,r:r}); lastKey=k; }
   }
   return out;
 }
@@ -9522,6 +9429,7 @@ function wsRenderLegend(){
 var CM_VIEW_SAVED=null;
 function cmSetView(v){
   if(CM_STATE.view===v) return;
+  if(v==='cycles') cyEnsureNifty(function(){ if(CM_STATE.view==='cycles') cmRenderChart(); });
   if(v==='cycles'){
     CM_VIEW_SAVED={metrics:CM_STATE.metrics.slice(),range:CM_STATE.range,from:CM_STATE.from,to:CM_STATE.to,
       showMedian:CM_STATE.showMedian,showBands:CM_STATE.showBands,showZones:CM_STATE.showZones,showStages:CM_STATE.showStages};
@@ -9547,25 +9455,22 @@ cmRenderControls=function(){
   }
   if(CM_STATE.view==='cycles'){
     var mRow=document.getElementById('cm-metrics'), oRow=document.getElementById('cm-overlay');
-    if(mRow) mRow.innerHTML='<span class="cm-checkbox checked" style="cursor:default"><span class="cm-checkbox-dot" style="background:var(--txt)"></span>Price · up and down cycles</span>';
+    if(mRow) mRow.innerHTML='<span class="cm-checkbox checked" style="cursor:default"><span class="cm-checkbox-dot" style="background:var(--txt)"></span>Price · Weinstein stage periods</span>';
     if(oRow) oRow.innerHTML='';
   }
 };
-function cyColors(){
-  var L=document.documentElement.classList.contains('light');
-  return L?{up:'22,163,74',down:'220,38,38'}:{up:'74,222,128',down:'248,113,113'};
-}
 function cyRenderLegend(){
   var el=document.getElementById('cm-cyc-legend'); if(!el) return;
   var on=CM_STATE.view==='cycles' && userIsSubscribed();
   el.classList.toggle('visible', on);
   if(!on){ el.innerHTML=''; return; }
-  var cy=cyCycles(CM_STATE.sector), ph=cy.phases, col=cyColors();
-  if(!ph.length){ el.innerHTML='<div class="ws-now">'+(cy.weeks<104?'Not enough history':'No cycle large enough yet')+'</div>'; return; }
-  var r=ph[ph.length-1], up=r.dir==='up';
-  el.innerHTML='<div class="ws-now"><b>'+(up?'Up-cycle':'Down-cycle')+' since '+cyMonLabel(r.from)+'</b> · '+r.months+'m · '+sdDrvPct(r.p,0)+'</div>'
-    +'<div class="ws-band">New cycle after a ±'+Math.round(cy.threshold*100)+'% move · phases ≥4 months</div>'
-    +'<div class="ws-keys"><span><i class="ws-sw" style="background:rgba('+col.up+',.55)"></i>Up-cycle</span><span><i class="ws-sw" style="background:rgba('+col.down+',.55)"></i>Down-cycle</span></div>';
+  var cy=cyCycles(CM_STATE.sector), ph=cy.phases, col=wsColors();
+  if(!ph.length){ el.innerHTML='<div class="ws-now">'+(cy.weeks<35?'Not enough weekly history':'No confirmed stage yet')+'</div>'; return; }
+  var r=ph[ph.length-1], keys='';
+  [1,2,3,4].forEach(function(n){ keys+='<span><i class="ws-sw" style="background:rgba('+col[n]+',.55)"></i>'+n+' '+WS_NAMES[n]+'</span>'; });
+  el.innerHTML='<div class="ws-now"><b>Stage '+r.stage+' · '+WS_NAMES[r.stage]+' since '+cyMonLabel(r.from)+'</b> · '+cyLen(r)+' · '+sdDrvPct(r.p,0)+'</div>'
+    +'<div class="ws-band">Weinstein periods · band ±'+(isFinite(cy.band)?(cy.band*100).toFixed(1):'—')+'%'+(cy.rsOk?'':' · RS vs Nifty not loaded')+'</div>'
+    +'<div class="ws-keys">'+keys+'</div>';
 }
 
 function cmRenderChart(){
@@ -9807,9 +9712,11 @@ function cmDrawCanvas(canvas, rows){
     ctx.fillText(lbl, xPx(t), mt+ph+7);
   }
 
-  /* ── cy: cycle shading + turning-point labels (Cycles view) ── */
+  /* ── cy: Weinstein period shading + labels (Cycles view) ──
+     One shaded band per stage run; advancing and declining runs of 2+
+     months get their move and length written at their end. */
   if(CM_STATE.view==='cycles' && userIsSubscribed()){
-    var cyR=cyCycles(CM_STATE.sector), cyC=cyColors(), cyL=document.documentElement.classList.contains('light');
+    var cyR=cyCycles(CM_STATE.sector), cyC=wsColors(), cyL=document.documentElement.classList.contains('light');
     var cyY=(leftKey==='cls')?yLeftPx:((rightKey==='cls')?yRightPx:null);
     ctx.save();
     ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
@@ -9817,9 +9724,9 @@ function cmDrawCanvas(canvas, rows){
       var t0=new Date(cp.from).getTime(), t1=new Date(cp.to).getTime();
       if(t1<xMin||t0>xMax) return;
       var x0=xPx(Math.max(t0,xMin)), x1=xPx(Math.min(t1,xMax));
-      ctx.fillStyle='rgba('+cyC[cp.dir]+','+(cp.inProgress?0.07:0.11)+')';
+      ctx.fillStyle='rgba('+cyC[cp.stage]+',0.12)';
       ctx.fillRect(x0,mt,Math.max(1,x1-x0),ph);
-      ctx.fillStyle='rgba('+cyC[cp.dir]+',0.85)';
+      ctx.fillStyle='rgba('+cyC[cp.stage]+',0.85)';
       ctx.fillRect(x0,mt+ph-4,Math.max(1,x1-x0),4);
     });
     ctx.restore();
@@ -9830,14 +9737,14 @@ function cmDrawCanvas(canvas, rows){
       var rowsByDate={};
       (dataCache[CM_STATE.sector]||[]).forEach(function(r){ rowsByDate[r.date]=r; });
       cyR.phases.forEach(function(cp){
-        if(cp.inProgress) return;
+        if((cp.stage!==2&&cp.stage!==4)||cp.months<2) return;
         var t1=new Date(cp.to).getTime(); if(t1<xMin||t1>xMax) return;
         var rr=rowsByDate[cp.to]; if(!rr) return;
-        var x=xPx(t1), y=cyY(rr.price), isPeak=cp.dir==='up';
-        ctx.fillStyle='rgba('+cyC[cp.dir]+',1)';
+        var x=xPx(t1), y=cyY(rr.price), isPeak=cp.stage===2;
+        ctx.fillStyle='rgba('+cyC[cp.stage]+',1)';
         ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill();
         var lbl=sdDrvPct(cp.p,0)+' · '+cp.months+'m';
-        /* Peaks label above, troughs below; flip inside when too close to the edge. */
+        /* Advancing labels above, declining below; flip inside near the edge. */
         var ly=isPeak?(y-9<mt+16?y+18:y-9):(y+16>mt+ph-8?y-9:y+16);
         ctx.fillStyle=cyL?'#0f172a':'#e2e8f0';
         ctx.fillText(lbl,Math.min(ml+pw-24,Math.max(ml+24,x)),ly);
