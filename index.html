@@ -6720,7 +6720,7 @@ function sdDriversHTML(name){
       +'<td style="color:'+(q.p>=0?'var(--chp-c)':'var(--vexp-c)')+'">'+sdDrvPct(q.p)+'</td>'
       +'<td class="sd-drv-tag-f">'+sdDrvPct(q.f)+'</td>'
       +'<td class="sd-drv-tag-m">'+sdDrvPct(q.m)+'</td>'
-      +'<td>'+(lf>=lm?'<span class="sd-drv-tag-f">'+fN+'</span>':'<span class="sd-drv-tag-m">Re-rating</span>')+'</td></tr>';
+      +'<td>'+(lf>=lm?'<span class="sd-drv-tag-f">'+fN+'</span>':'<span class="sd-drv-tag-m">'+(q.m>=0?'Re-rating':'De-rating')+'</span>')+'</td></tr>';
   });
   return '<div class="sd-drv" id="sd-drv-section">'+pills+head
     +'<table class="sd-drv-tbl"><thead><tr><th>Period</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table>'
