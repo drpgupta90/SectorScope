@@ -958,6 +958,25 @@ html.light .sd-header{background:rgba(var(--lbg-rgb),.96)}
 /* stat grid inside detail */
 .sd-section-title{font-family:var(--mono);font-size:.52rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--ghost);padding:4px 0 8px;border-bottom:1px solid var(--bdr);margin-bottom:12px}
 .sd-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:22px}
+/* drv: What drove the move — price = fundamental x multiple */
+.sd-drv{background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:14px 16px;margin-bottom:16px}
+.sd-drv-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sd-drv-pill{font-family:var(--mono);font-size:.62rem;padding:6px 11px;min-height:32px;border-radius:7px;border:1px solid var(--bdr);background:transparent;color:var(--sub);cursor:pointer}
+.sd-drv-pill.on{background:var(--bg);color:var(--txt);border-color:var(--sub)}
+.sd-drv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sd-drv-big{font-family:var(--mono);font-size:1.35rem;font-weight:700}
+.sd-drv-eq{font-size:.82rem;color:var(--sub)}
+.sd-drv-eq b{font-family:var(--mono);font-weight:600}
+.sd-drv-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0 8px;font-size:.6rem;font-weight:600;color:#fff}
+.sd-drv-bar>div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
+.sd-drv-f{background:#2563eb}.sd-drv-m{background:#ea580c}
+.sd-drv-note{font-size:.78rem;color:var(--sub);line-height:1.5}
+.sd-drv-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-family:var(--mono);font-size:.66rem}
+.sd-drv-tbl th{font-weight:400;color:var(--ghost);text-align:right;padding:5px 6px;border-bottom:1px solid var(--bdr);font-size:.56rem;text-transform:uppercase;letter-spacing:.6px}
+.sd-drv-tbl td{text-align:right;padding:6px;border-bottom:1px solid var(--bdr)}
+.sd-drv-tbl th:first-child,.sd-drv-tbl td:first-child{text-align:left}
+.sd-drv-tbl tr.on td{background:var(--bg)}
+.sd-drv-tag-f{color:#3b82f6}.sd-drv-tag-m{color:#f97316}
 .sd-stat{background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:11px 14px;display:flex;flex-direction:column;gap:3px}
 .sd-stat-lbl{font-family:var(--mono);font-size:.48rem;text-transform:uppercase;letter-spacing:.9px;color:var(--ghost)}
 .sd-stat-val{font-family:var(--mono);font-size:1.22rem;font-weight:700;line-height:1;color:var(--txt)}
@@ -6630,7 +6649,92 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
   return out;
 }
 
+/* ── drv: What drove the move ──
+   price = fundamental × multiple, exactly, because the index P/E is
+   price ÷ EPS (and P/B is price ÷ book value). So over any window:
+     (1 + price change) = (1 + fundamental change) × (1 + multiple change)
+   Fundamental = implied EPS (price ÷ P/E) for P/E and dual sectors, implied
+   book value (price ÷ P/B) for P/B sectors — same cardType() split as the
+   rest of the page. Bar shares use log contributions so the two parts add
+   up to the whole move; mixed signs fall back to magnitude shares. */
+var SD_DRV_PERIODS=[['3M',3],['6M',6],['1Y',12],['3Y',36],['5Y',60]];
+var SD_DRV={sector:null,period:'1Y'};
+function sdDriverCalc(data, useB, months){
+  var key=useB?'pb':'pe';
+  var ok=function(r){ return r && r.price>0 && r[key]>0; };
+  var end=null, i;
+  for(i=data.length-1;i>=0;i--){ if(ok(data[i])){ end=data[i]; break; } }
+  if(!end) return null;
+  var target=new Date(end.date); target.setMonth(target.getMonth()-months);
+  var tIso=target.toISOString().slice(0,10), start=null;
+  for(var j=i;j>=0;j--){ if(data[j].date<=tIso && ok(data[j])){ start=data[j]; break; } }
+  if(!start) return null;
+  /* Need real history at the window start, not a row from far earlier. */
+  if((target-new Date(start.date))/864e5>20) return null;
+  var fS=start.price/start[key], fE=end.price/end[key];
+  return { from:start.date, to:end.date,
+           p:end.price/start.price-1, f:fE/fS-1, m:end[key]/start[key]-1 };
+}
+function sdDrvPct(v,dp){ return (v>=0?'+':'')+(v*100).toFixed(dp==null?1:dp)+'%'; }
+function sdDriversHTML(name){
+  var data=dataCache[name]||[], ct=cardType(name), useB=(ct==='pb');
+  var fN=useB?'Book value':'Earnings', mN=useB?'P/B':'P/E';
+  var per=SD_DRV.period, months=12;
+  SD_DRV_PERIODS.forEach(function(x){ if(x[0]===per) months=x[1]; });
+  var pills='<div class="sd-drv-pills" role="group" aria-label="Period">';
+  SD_DRV_PERIODS.forEach(function(x){
+    pills+='<button type="button" class="sd-drv-pill'+(x[0]===per?' on':'')+'" aria-pressed="'+(x[0]===per)+'" onclick="sdDriversSet(\''+x[0]+'\')">'+x[0]+'</button>';
+  });
+  pills+='</div>';
+  var r=sdDriverCalc(data,useB,months), head='';
+  if(!r){
+    head='<div class="sd-drv-note">Not enough history for this period.</div>';
+  } else {
+    var lf=Math.log(1+r.f), lm=Math.log(1+r.m), tot=Math.abs(lf)+Math.abs(lm)||1;
+    var shF=Math.abs(lf)/tot, leadF=shF>=0.5;
+    var share=function(x){ return x>=0.8?'most':x>=0.6?'about two-thirds':x>=0.4?'about half':x>=0.2?'about a third':'a small part'; };
+    var pc=r.p>=0?'var(--chp-c)':'var(--vexp-c)';
+    var fTxt=fN.toLowerCase(), mTxt='the '+mN;
+    var note;
+    if(r.f>=0&&r.m>=0) note='Both '+fTxt+' and '+mTxt+' rose. '+(leadF?'Profits did more of the work.':'Most of the gain came from the market paying a richer multiple, not from '+(useB?'book growth':'profits')+'.');
+    else if(r.f<0&&r.m<0) note='Both fell. '+(leadF?'Falling '+fTxt+' did more of the damage.':'Most of the fall came from a lower multiple, not from '+(useB?'book value':'profits')+'.');
+    else if(r.f>=0) note=fN+' grew '+sdDrvPct(r.f)+', but '+mTxt+' shrank '+sdDrvPct(r.m).replace('-','')+(r.p>=0?' — growth carried the price despite a cheaper multiple.':' — the de-rating outweighed the growth.');
+    else note=fN+' fell '+sdDrvPct(r.f).replace('-','')+', but '+mTxt+' rose '+sdDrvPct(r.m)+(r.p>=0?' — the price rose on a richer multiple, not on '+(useB?'book value':'profits')+'.':' — a richer multiple softened the fall.');
+    var wF=Math.round(shF*100), wM=100-wF;
+    head='<div class="sd-drv-head">'
+        +'<span class="sd-drv-big" style="color:'+pc+'">'+sdDrvPct(r.p)+'</span>'
+        +'<span class="sd-drv-eq">= '+fTxt+' <b class="sd-drv-tag-f">'+sdDrvPct(r.f)+'</b> × '+mN+' <b class="sd-drv-tag-m">'+sdDrvPct(r.m)+'</b></span>'
+      +'</div>'
+      +'<div class="sd-drv-bar" role="img" aria-label="'+fN+' '+wF+'% of the move, '+mN+' '+wM+'%">'
+        +(wF>0?'<div class="sd-drv-f" style="width:'+wF+'%">'+(wF>=18?fN+' · '+wF+'%':'')+'</div>':'')
+        +(wM>0?'<div class="sd-drv-m" style="width:'+wM+'%">'+(wM>=18?mN+' · '+wM+'%':'')+'</div>':'')
+      +'</div>'
+      +'<div class="sd-drv-note">'+(leadF?fN:'The '+mN+' change')+' explains '+share(leadF?shF:1-shF)+' of the move. '+note+'</div>';
+  }
+  var rows='';
+  SD_DRV_PERIODS.forEach(function(x){
+    var q=sdDriverCalc(data,useB,x[1]);
+    if(!q){ rows+='<tr'+(x[0]===per?' class="on"':'')+'><td>'+x[0]+'</td><td colspan="4" style="color:var(--ghost)">—</td></tr>'; return; }
+    var lf=Math.abs(Math.log(1+q.f)), lm=Math.abs(Math.log(1+q.m));
+    rows+='<tr'+(x[0]===per?' class="on"':'')+'><td>'+x[0]+'</td>'
+      +'<td style="color:'+(q.p>=0?'var(--chp-c)':'var(--vexp-c)')+'">'+sdDrvPct(q.p)+'</td>'
+      +'<td class="sd-drv-tag-f">'+sdDrvPct(q.f)+'</td>'
+      +'<td class="sd-drv-tag-m">'+sdDrvPct(q.m)+'</td>'
+      +'<td>'+(lf>=lm?'<span class="sd-drv-tag-f">'+fN+'</span>':'<span class="sd-drv-tag-m">Re-rating</span>')+'</td></tr>';
+  });
+  return '<div class="sd-drv" id="sd-drv-section">'+pills+head
+    +'<table class="sd-drv-tbl"><thead><tr><th>Period</th><th>Price</th><th>'+fN+'</th><th>'+mN+'</th><th>Driver</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +(ct==='dual'?'<div class="sd-drv-note" style="margin-top:8px">Uses P/E for this sector.</div>':'')
+    +'</div>';
+}
+function sdDriversSet(per){
+  SD_DRV.period=per;
+  var el=document.getElementById('sd-drv-section');
+  if(el && SD_DRV.sector) el.outerHTML=sdDriversHTML(SD_DRV.sector);
+}
+
 function buildSectorDetailHTML(sec, st, data){
+  SD_DRV.sector=sec.name;
   const ct=cardType(sec.name);
   const bndObj=(ct==='pb'?BAND[st.pbBand]:BAND[st.peBand])||BAND.na;
   const showPE=(ct==='pe'||ct==='dual');
@@ -6720,6 +6824,7 @@ function buildSectorDetailHTML(sec, st, data){
     +'<div class="sd-section-title">Current Snapshot</div>'
     +'<div class="sd-stats-grid">'+statCards+'</div>'
     +(peMedBlock||pbMedBlock?'<div class="sd-section-title">Historical Medians</div>'+peMedBlock+pbMedBlock:'')
+    +'<div class="sd-section-title">What Drove The Move</div>'+sdDriversHTML(sec.name)
     +(epsGrowthCharts?'<div class="sd-section-title">EPS Growth</div>'+epsGrowthCharts:'')
     +'<div class="sd-section-title">Index Constituents <span class="plus-tag">PLUS</span></div>'
     +'<div class="sd-cons-wrap" id="sd-cons-wrap">'
