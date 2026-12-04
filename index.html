@@ -24,6 +24,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Set theme class before any CSS is parsed to kill the dark→light flash on cold load. -->
 <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark') document.documentElement.classList.add('light');}catch(e){}})();</script>
+<!-- SS_ACCESS_LOCK_V1: the site needs a sign-in, and after a new account's 48-hour free access, Plus.
+     Set the lock before first paint from what this browser already knows; ssApplyLock() keeps it in step. -->
+<script>(function(){var d=document.documentElement,now=Date.now();try{
+  var u=JSON.parse(localStorage.getItem('ss_user')||'null');
+  if(!(u&&u.expiresAt&&new Date(u.expiresAt).getTime()>now)){ d.classList.add('ss-anon'); return; }
+  var sb=JSON.parse(localStorage.getItem('ss_sub')||'null');
+  if(sb&&sb.state){
+    var ok=sb.state==='active'||(sb.state==='trial'&&sb.meta&&new Date(sb.meta.trialEndsAt).getTime()>now);
+    if(!ok) d.classList.add('ss-locked');
+  }
+}catch(e){}})();</script>
 <!-- Visual style (Classic / Clean), independent of light/dark. Inter is only fetched for Clean. -->
 <script>
 function ssLoadInter(){
@@ -518,6 +529,19 @@ html.light .pp-header{background:rgba(var(--lbg-rgb),.96)}
 @keyframes ppFloat{0%{opacity:0;transform:translateY(0)}10%{opacity:.35}90%{opacity:.08}100%{opacity:0;transform:translateY(-100px)}}
 /* cta */
 .pp-cta-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+/* SS_ACCESS_LOCK_V1 */
+#ss-lock{display:none}
+html.ss-anon body>[id^="page-"],html.ss-locked body>[id^="page-"]{filter:blur(9px) saturate(.7);opacity:.4;pointer-events:none;user-select:none}
+html.ss-anon #ss-lock,html.ss-locked #ss-lock{display:flex;position:fixed;inset:0;z-index:150;justify-content:center;align-items:flex-start;padding:max(120px,16vh) 16px 0;overflow:auto}
+#ss-lock .sl-card{display:none}
+html.ss-anon #ss-lock .sl-anon,html.ss-locked:not(.ss-anon) #ss-lock .sl-plus{display:block}
+.sl-card{max-width:440px;width:100%;background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;padding:30px 26px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.sl-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(var(--brand-rgb),.14);color:var(--brand)}
+.sl-ttl{font-family:var(--cond);font-size:1.55rem;font-weight:800;color:var(--txt);letter-spacing:.2px;margin-bottom:8px}
+.sl-sub{font-family:var(--body);font-size:.88rem;line-height:1.55;color:var(--sub);margin-bottom:20px}
+.sl-price{font-family:var(--cond);font-size:1.25rem;font-weight:800;color:var(--txt);margin:-6px 0 16px}
+.sl-price span{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--ghost)}
+.sl-link{margin-top:14px;background:none;border:none;color:var(--brand-hi);font-family:var(--body);font-size:.8rem;cursor:pointer;text-decoration:underline}
 .pp-btn-primary{padding:12px 30px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-family:var(--body);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.2px}
 .pp-btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(var(--brand-rgb),.4)}
 .pp-btn-secondary{padding:10px 20px;border-radius:10px;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:var(--body);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .18s}
@@ -2019,6 +2043,23 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
     </div>
   </div>
   <div class="dash-grid" id="grid"></div>
+</div>
+
+<div id="ss-lock" role="dialog" aria-modal="true" aria-labelledby="sl-ttl">
+  <div class="sl-card sl-anon">
+    <div class="sl-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <div class="sl-ttl" id="sl-ttl">Sign in to view SectorScope</div>
+    <div class="sl-sub">New here? Every feature is free for 48 hours after your first sign-in with Google.</div>
+    <button class="pp-btn-primary" type="button" onclick="authSignIn()">Sign in with Google &#8594;</button>
+  </div>
+  <div class="sl-card sl-plus">
+    <div class="sl-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <div class="sl-ttl">SectorScope is subscription-only</div>
+    <div class="sl-sub" id="sl-plus-sub">Your free access has ended. Subscribe to SectorScope Plus to keep using the dashboard and every feature.</div>
+    <div class="sl-price">&#8377;500 <span>per year</span></div>
+    <div id="sl-plus-cta"></div>
+    <button class="sl-link" type="button" onclick="openPlusPane()">See everything Plus includes</button>
+  </div>
 </div>
 
 <div id="page-sm" style="display:none">
@@ -12461,6 +12502,7 @@ async function authHandleCredential(response){
 }
 
 function authRender(){
+  ssApplyLock();
   var signInBtn=document.getElementById('auth-signin-btn');
   var pill=document.getElementById('user-pill');
   var nameEl=document.getElementById('user-name');
@@ -12904,8 +12946,37 @@ var SS_PLUS_PERIOD = 'per year';
 var SS_WA_NUMBER = '918368170895';
 var SS_FREE_PAGES = { dashboard:1, help:1, admin:1 };  /* admin is server-gated */
 
+function ssTrialActive(){
+  return subscriptionState==='trial' && subscriptionMeta && subscriptionMeta.trialEndsAt
+    && new Date(subscriptionMeta.trialEndsAt).getTime() > Date.now();
+}
 function userIsSubscribed(){
-  return ssIsAdmin || subscriptionState === 'active';
+  return ssIsAdmin || subscriptionState === 'active' || ssTrialActive();
+}
+/* SS_ACCESS_LOCK_V1 — signed out: everything is locked behind a sign-in.
+   Signed in without Plus once the 48-hour free access is over: everything
+   is locked behind Plus. Unknown status (first load, no cache): stay open
+   until /subscription answers. */
+var ssTrialTimer=null;
+function ssApplyLock(){
+  var d=document.documentElement;
+  var anon=!currentUser;
+  var known=subscriptionState==='active'||subscriptionState==='none'||subscriptionState==='expired'||subscriptionState==='trial';
+  var locked=!anon && !userIsSubscribed() && (known||ssIsAdmin);
+  d.classList.toggle('ss-anon',anon);
+  d.classList.toggle('ss-locked',locked);
+  var cta=document.getElementById('sl-plus-cta');
+  if(cta&&locked) cta.innerHTML=ssPlusCtaHTML();
+  var sub=document.getElementById('sl-plus-sub');
+  if(sub&&locked) sub.textContent=subscriptionState==='expired'
+    ? 'Your Plus has expired. Renew SectorScope Plus to keep using the dashboard and every feature.'
+    : 'Your free access has ended. Subscribe to SectorScope Plus to keep using the dashboard and every feature.';
+  /* re-check when the free 48 hours run out while the page is open */
+  if(ssTrialTimer){ clearTimeout(ssTrialTimer); ssTrialTimer=null; }
+  if(ssTrialActive()&&subscriptionState!=='active'){
+    var ms=new Date(subscriptionMeta.trialEndsAt).getTime()-Date.now()+1000;
+    if(ms<2147483000) ssTrialTimer=setTimeout(function(){ renderSubscriptionUI(); ssEnforcePage(); },ms);
+  }
 }
 /* Gate helper: true if allowed; otherwise opens the Plus pane. */
 function ssRequirePlus(){
@@ -12998,7 +13069,7 @@ async function loadSubscriptionStatus(){
     if(!res.ok) return;
     var data=await res.json();
     subscriptionState = data.status || 'none';
-    subscriptionMeta  = { expiresAt: data.expiresAt||null };
+    subscriptionMeta  = { expiresAt: data.expiresAt||null, trialEndsAt: data.trialEndsAt||null };
     /* Cache so refresh doesn't lose Plus status before token arrives */
     try{ localStorage.setItem('ss_sub',JSON.stringify({state:subscriptionState,meta:subscriptionMeta})); }catch(e){}
     renderSubscriptionUI();
@@ -13008,6 +13079,7 @@ async function loadSubscriptionStatus(){
 }
 
 function renderSubscriptionUI(){
+  ssApplyLock();
   var upgradeBtn = document.getElementById('menu-upgrade-btn');
   var cancelBtn  = document.getElementById('menu-cancel-btn');
   var subStatus  = document.getElementById('user-sub-status');
@@ -13019,7 +13091,9 @@ function renderSubscriptionUI(){
     cancelBtn && (cancelBtn.style.display='flex');   /* opens the Plus pane */
     subStatus.textContent = (subscriptionState==='active' && subscriptionMeta.expiresAt)
       ? 'Plus until '+new Date(subscriptionMeta.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
-      : 'Plus member';
+      : (subscriptionState!=='active' && ssTrialActive())
+        ? 'Free access until '+new Date(subscriptionMeta.trialEndsAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})
+        : 'Plus member';
     subStatus.style.color = 'var(--brand-hi)';
 
     if(nameEl && !document.getElementById('plus-badge')){
