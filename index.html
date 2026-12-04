@@ -1678,6 +1678,7 @@ html.light .cm-checkbox-sw{color:#047857}
 .pa-lv em{font-style:normal;font-family:var(--mono);color:var(--sub);min-width:52px;text-align:right}
 .pa-r{color:#ff8a65}.pa-s{color:#8b93ff}.pa-h52{color:#f5c542}
 html.light .pa-r{color:#c2410c}html.light .pa-s{color:#5b5bd6}html.light .pa-h52{color:#b7791f}
+.ms-p{color:#b197fc}.ms-t{color:#b197fc;opacity:.8}html.light .ms-p,html.light .ms-t{color:#7c3aed}
 .pa-foot{margin:12px 0 0;font-size:.66rem;color:var(--ghost)}
 @media(max-width:860px){
   .cm-q-date{display:none}
@@ -9081,8 +9082,8 @@ function cmRenderControls(){
   oRow.insertAdjacentHTML('beforeend',
     '<label class="cm-checkbox'+(CM_STATE.showLevels&&paCls?' checked':'')+'" data-pa="levels" title="Prices the index turned at three or more times in the past year, plus the 52-week high and low">'
       +'<span class="cm-checkbox-lv"></span>Levels</label>'
-    +'<label class="cm-checkbox'+(CM_STATE.showSwings&&paCls?' checked':'')+'" data-pa="swings" title="Swing highs and lows on the candles: HH higher high · HL higher low · LH lower high · LL lower low">'
-      +'<span class="cm-checkbox-sw">HH</span>Swings</label>');
+    +'<label class="cm-checkbox'+(CM_STATE.showSwings&&paCls?' checked':'')+'" data-pa="swings" title="Market structure: HH/HL/LH/LL swings, breaks of structure (a close beyond a swing), and the weekly protected level and target">'
+      +'<span class="cm-checkbox-sw">HH</span>Structure</label>');
   function paEnsureCls(){
     if(CM_STATE.metrics.indexOf('cls')<0){ CM_STATE.metrics.push('cls'); if(CM_STATE.metrics.length>2) CM_STATE.metrics.shift(); }
   }
@@ -9686,13 +9687,10 @@ function wsRenderLegend(){
    close, so every reading degrades rather than breaks.
 
    paRead(sector) — the readings behind the strip and the card line:
-     structure  last two major swing highs and lows (daily pivots, 6 bars
-                each side, last ~300 sessions):
-                  HH+HL Uptrend · LH+LL Downtrend
-                  HH most recent after LL  → Turning up
-                  LL most recent after HH  → Turning down
-                  anything else            → Range-bound
-                A close beyond the latest swing counts as the next swing.
+     structure  mechanical swing structure (MARKET_STRUCTURE_V1, see
+                msTrack): weekly trend, protected level and target, with
+                the daily trend saying whether the weekly is running,
+                pulling back, or resuming.
      range52    52-week (250-session) high/low and where the close sits.
      levels     prices the index turned at ≥3 times in the last year
                 (4-bar pivots clustered within 1.2%); nearest above/below.
@@ -9780,29 +9778,15 @@ function paRead(sectorName){
   res.support=below.slice(0,2);
   if(!res.support.length&&lo<C*0.998) res.support=[{v:lo, n:0, is52:true}];
 
-  /* Structure from major swings */
-  var sw=paPivots(bars,6,Math.max(0,N-300));
-  var H=sw.filter(function(p){return p.t==='H';}), L=sw.filter(function(p){return p.t==='L';});
-  /* A close beyond the latest swing is treated as the next swing, now. */
-  if(H.length&&C>H[H.length-1].v) H.push({t:'H',i:N-1,v:C,live:true});
-  if(L.length&&C<L[L.length-1].v) L.push({t:'L',i:N-1,v:C,live:true});
-  var st={key:'na', label:'Not enough swings', tone:'na', text:'Not enough clear swing highs and lows in the last year to read a structure.'};
-  if(H.length>=2&&L.length>=2){
-    var h1=H[H.length-2], h2=H[H.length-1], l1=L[L.length-2], l2=L[L.length-1];
-    var hUp=h2.v>h1.v, lUp=l2.v>l1.v, hiLast=h2.i>l2.i;
-    var dH=function(p){return p.live?'at the latest close':'on '+paDay(bars[p.i].d);};
-    var nH=function(p){return p.live?'The latest close of '+paNum(p.v):'The '+paDay(bars[p.i].d)+' high of '+paNum(p.v);};
-    var nL=function(p){return p.live?'The latest close of '+paNum(p.v):'The '+paDay(bars[p.i].d)+' low of '+paNum(p.v);};
-    if(hUp&&lUp) st={key:'up', label:'Uptrend', tone:'up',
-      text:'Higher highs ('+paNum(h2.v)+' '+dH(h2)+') and higher lows ('+paNum(l2.v)+' '+dH(l2)+').'};
-    else if(!hUp&&!lUp) st={key:'down', label:'Downtrend', tone:'down',
-      text:'Lower highs ('+paNum(h2.v)+' '+dH(h2)+') and lower lows ('+paNum(l2.v)+' '+dH(l2)+').'};
-    else if(hUp&&!lUp&&hiLast) st={key:'turnUp', label:'Turning up', tone:'up',
-      text:nH(h2)+' broke the prior swing high ('+paNum(h1.v)+') after lower lows. A pullback that holds above '+paNum(h1.v)+' would confirm an uptrend.'};
-    else if(hUp&&!lUp) st={key:'turnDown', label:'Turning down', tone:'down',
-      text:nL(l2)+' broke the prior swing low ('+paNum(l1.v)+') after a higher high. A bounce that fails below '+paNum(l1.v)+' would confirm a downtrend.'};
-    else st={key:'range', label:'Range-bound', tone:'neu',
-      text:'Lower highs and higher lows: price is squeezing between '+paNum(h2.v)+' and '+paNum(l2.v)+'.'};
+  /* Structure: weekly story + daily confirmation (MARKET_STRUCTURE_V1) */
+  var ms=msReading(rows), st;
+  if(ms.W.trend===0||!ms.prot){
+    st={key:'na', label:'No clear trend', tone:'neu', short:'Range',
+      text:'The weekly chart has not broken out of its opening range yet.'};
+  } else {
+    var upT=ms.W.trend>0;
+    st={key:ms.key, label:ms.label, tone:ms.tone, short:ms.short, ms:ms,
+      text:ms.note};
   }
   res.structure=st;
 
@@ -9829,6 +9813,188 @@ function paRead(sectorName){
   PA_CACHE[key]=res;
   return res;
 }
+
+/* ════════════════════════════════════════
+   ms: MARKET STRUCTURE  (MARKET_STRUCTURE_V1)
+   Mechanical swing structure after Photon Trading's method
+   (Market Structure parts 1 & 2):
+
+   • Swing levels are drawn from wicks; a swing break (BOS) needs a candle
+     CLOSE beyond the level. A wick through without a close is a sweep.
+   • A pullback only counts once it retraces ≥ PULL×ATR(14) of that
+     timeframe from the leg's extreme. Smaller dips are internal noise.
+   • Uptrend: the leg high extends until a counted pullback starts; it is
+     then the HH (weak high = target). A close above it is a BOS and the
+     lowest point of that pullback becomes the HL (strong, protected low).
+     A close below the protected low is a trend change (LL). Mirror for
+     downtrends.
+   • Two fixed timeframes: weekly tells the story (trend, swing range,
+     protected level, target); daily says whether the weekly is running
+     or pulling back ("a run on a higher timeframe is a trend on a lower
+     one").
+   Description only — no forecast.
+════════════════════════════════════════ */
+var MS_PULL=1.0, MS_ATR=14;
+
+/* bars: [{t,h,l,c}] in time order. Returns the full swing history. */
+function msTrack(bars, pull){
+  pull=pull||MS_PULL;
+  var n=bars.length, out={trend:0, swings:[], breaks:[], sweeps:[], changes:[], n:n};
+  if(n<12) return out;
+  /* ATR (Wilder-free simple mean of true range) */
+  var atr=new Array(n), s=0, tr=[];
+  for(var i=0;i<n;i++){
+    var b=bars[i], pc=i?bars[i-1].c:b.c;
+    tr[i]=Math.max(b.h-b.l, Math.abs(b.h-pc), Math.abs(b.l-pc));
+    s+=tr[i]; if(i>=MS_ATR) s-=tr[i-MS_ATR];
+    atr[i]=s/Math.min(i+1,MS_ATR);
+  }
+  /* seed range: first 10 bars */
+  var W=10, hi={v:-Infinity,i:0}, lo={v:Infinity,i:0};
+  for(var i=0;i<W;i++){ if(bars[i].h>hi.v) hi={v:bars[i].h,i:i}; if(bars[i].l<lo.v) lo={v:bars[i].l,i:i}; }
+  var tr0=0, leg=null, prot=null, pb=null, pbOK=false, swept=-1;
+  function mark(type,p){ out.swings.push({type:type, i:p.i, v:p.v}); }
+  function start(dir,i){
+    /* trend begins: protected level = the extreme that caused the break */
+    tr0=dir;
+    var b=bars[i];
+    if(dir>0){
+      prot={v:lo.v,i:lo.i};
+      leg={v:b.h,i:i};
+    } else {
+      prot={v:hi.v,i:hi.i};
+      leg={v:b.l,i:i};
+    }
+    pb=null; pbOK=false; swept=-1;
+  }
+  for(var i=W;i<n;i++){
+    var b=bars[i];
+    if(tr0===0){
+      if(b.c>hi.v){ out.changes.push({i:i, dir:1, v:hi.v, from:hi.i}); start(1,i); }
+      else if(b.c<lo.v){ out.changes.push({i:i, dir:-1, v:lo.v, from:lo.i}); start(-1,i); }
+      else { if(b.h>hi.v) hi={v:b.h,i:i}; if(b.l<lo.v) lo={v:b.l,i:i}; }
+      continue;
+    }
+    var up=tr0>0;
+    var beyondProt = up ? b.c<prot.v : b.c>prot.v;
+    if(beyondProt){
+      /* trend change: the broken level is the old protected point;
+         the leg extreme that caused it becomes the new protected level */
+      out.changes.push({i:i, dir:-tr0, v:prot.v, from:prot.i});
+      if(pbOK) { /* leg extreme was already marked */ }
+      else mark(up?'HH':'LL', leg);
+      if(up){ hi={v:leg.v,i:leg.i}; lo={v:b.l,i:i}; }
+      else  { lo={v:leg.v,i:leg.i}; hi={v:b.h,i:i}; }
+      /* the new protected level is the highest point (lowest for a flip up)
+         since the last break: the current leg extreme */
+      var newProt={v:leg.v,i:leg.i};
+      tr0=-tr0; prot=newProt;
+      leg={v:up?b.l:b.h, i:i}; pb=null; pbOK=false; swept=-1;
+      continue;
+    }
+    var wickProt = up ? b.l<prot.v : b.h>prot.v;
+    if(wickProt && swept!==prot.i){ out.sweeps.push({i:i, v:prot.v, from:prot.i, kind:'prot'}); swept=prot.i; }
+    var extends_ = up ? b.h>leg.v : b.l<leg.v;
+    if(extends_){
+      var closesBeyond = up ? b.c>leg.v : b.c<leg.v;
+      if(pbOK && closesBeyond){
+        /* BOS: pullback extreme becomes the new protected HL / LH */
+        out.breaks.push({i:i, dir:tr0, v:leg.v, from:leg.i});
+        mark(up?'HL':'LH', pb);
+        prot={v:pb.v,i:pb.i};
+        leg={v:up?b.h:b.l, i:i}; pb=null; pbOK=false; swept=-1;
+      } else if(pbOK){
+        /* wick through the leg extreme without a close: liquidity sweep */
+        if(swept!==leg.i){ out.sweeps.push({i:i, v:leg.v, from:leg.i, kind:'leg'}); swept=leg.i; }
+        var pe=up?b.l:b.h;
+        if(up ? pe<pb.v : pe>pb.v) pb={v:pe,i:i};
+      } else {
+        leg={v:up?b.h:b.l, i:i}; pb=null;
+      }
+      continue;
+    }
+    /* pullback in progress */
+    var pe=up?b.l:b.h;
+    if(!pb || (up ? pe<pb.v : pe>pb.v)) pb={v:pe,i:i};
+    if(!pbOK && Math.abs(leg.v-pb.v) >= pull*atr[i]){
+      pbOK=true; mark(up?'HH':'LL', leg);
+    }
+  }
+  out.trend=tr0;
+  out.prot=prot; out.leg=leg; out.pb=pb; out.pbOK=pbOK; out.atr=atr[n-1];
+  out.phase = tr0===0 ? 'range' : (pbOK ? 'pullback' : 'run');
+  /* ranges before the first break */
+  if(tr0===0){ out.rangeHi=hi; out.rangeLo=lo; }
+  return out;
+}
+
+/* Build period bars from daily rows. per: 'day'|'week'|'month'. */
+function msBars(rows, per){
+  var out=[], cur=null, MSD=86400000;
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i]; if(!(r.price>0)) continue;
+    var t=new Date(r.date).getTime(); if(!isFinite(t)) continue;
+    var h=r.high>0?r.high:r.price, l=r.low>0?r.low:r.price;
+    if(h<r.price) h=r.price; if(l>r.price) l=r.price;
+    var dt=new Date(t);
+    var k=per==='day'?i:per==='week'?Math.floor((t/MSD+3)/7):(dt.getFullYear()*12+dt.getMonth());
+    if(!cur||cur.k!==k){ cur={k:k,t0:t,t1:t,h:h,l:l,c:r.price,d0:r.date,d1:r.date}; out.push(cur); }
+    else { cur.t1=t; cur.d1=r.date; if(h>cur.h) cur.h=h; if(l<cur.l) cur.l=l; cur.c=r.price; }
+  }
+  return out;
+}
+
+/* Combined weekly + daily reading. */
+function msReading(rows){
+  var wb=msBars(rows,'week'), db=msBars(rows,'day');
+  var W=msTrack(wb), D=msTrack(db);
+  var C=db.length?db[db.length-1].c:NaN;
+  var res={W:W, D:D, wb:wb, db:db, close:C};
+  var dSince=null;
+  if(D.changes.length){ var dc=D.changes[D.changes.length-1]; dSince=db[dc.i].d1; }
+  res.dSince=dSince;
+  var lastBos=W.breaks.length?W.breaks[W.breaks.length-1]:null;
+  res.lastBos=lastBos?{d:wb[lastBos.i].d0, dir:lastBos.dir, v:lastBos.v}:null;
+  var lastChg=W.changes.length?W.changes[W.changes.length-1]:null;
+  res.lastChange=lastChg?{d:wb[lastChg.i].d0, dir:lastChg.dir}:null;
+  /* the latest weekly break of either kind */
+  var ev=lastBos; if(lastChg&&(!ev||lastChg.i>ev.i)) ev=lastChg;
+  res.lastEvent=ev?{d:wb[ev.i].d0, dir:ev.dir, change:ev===lastChg}:null;
+  if(W.trend===0){
+    res.key='range'; res.label='No clear trend'; res.short='Range'; res.tone='neu';
+    return res;
+  }
+  var up=W.trend>0, dAgree=D.trend===W.trend;
+  res.prot={v:W.prot.v, d:wb[W.prot.i].d0, dist:(W.prot.v/C-1)*100};
+  res.target={v:W.leg.v, d:wb[W.leg.i].d0, dist:(W.leg.v/C-1)*100};
+  /* did the daily turn against the weekly since the weekly leg extreme? */
+  var legD=wb[W.leg.i].d0, turned=false;
+  D.changes.forEach(function(c){ if(c.dir===-W.trend && db[c.i].d1>=legD) turned=true; });
+  if(!dAgree){
+    res.key=up?'upDeep':'downDeep';
+    res.label=up?'Uptrend · pullback deepening':'Downtrend · relief rally';
+    res.short=up?'Up · pullback':'Down · rally';
+    res.note=up?'The daily trend has turned down inside the weekly uptrend.':'The daily trend has turned up inside the weekly downtrend.';
+  } else if(W.phase==='run'){
+    res.key=up?'upRun':'downRun'; res.label=up?'Uptrend · running':'Downtrend · falling';
+    res.short=up?'Uptrend':'Downtrend';
+    res.note=up?'Weekly and daily are both making higher highs.':'Weekly and daily are both making lower lows.';
+  } else if(turned){
+    res.key=up?'upResume':'downResume';
+    res.label=up?'Uptrend · pullback likely over':'Downtrend · rally likely over';
+    res.short=up?'Up · resuming':'Down · resuming';
+    res.note=up?'The daily turned down during the weekly pullback and has turned back up, with the protected low intact.'
+               :'The daily turned up during the weekly rally and has turned back down, with the protected high intact.';
+  } else {
+    res.key=up?'upDip':'downBounce';
+    res.label=up?'Uptrend · pulling back':'Downtrend · bouncing';
+    res.short=up?'Up · dip':'Down · bounce';
+    res.note=up?'The weekly is pulling back; the daily uptrend has not broken yet.':'The weekly is bouncing; the daily downtrend has not broken yet.';
+  }
+  res.tone=up?'up':'down';
+  return res;
+}
+
 
 function paToneColor(t){
   return t==='up'?'var(--chp-c)':t==='down'?'var(--exp-c)':t==='neu'?'var(--neu-c)':'var(--sub)';
@@ -9906,6 +10072,14 @@ function paAxisTagValues(rows){
   if(CM_STATE.showLevels&&userIsSubscribed()){
     try{ paLevelsToShow(paRead(CM_STATE.sector)).forEach(function(l){ vals.push(l.v); }); }catch(e){}
   }
+  if(CM_STATE.showSwings&&userIsSubscribed()){
+    /* MARKET_STRUCTURE_V1: keep the weekly protected level in view, and the
+       target when it is within 15% */
+    try{
+      var ms=paRead(CM_STATE.sector).structure.ms;
+      if(ms&&ms.prot){ vals.push(ms.prot.v); if(Math.abs(ms.target.dist)<15) vals.push(ms.target.v); }
+    }catch(e){}
+  }
   return vals;
 }
 function paAxisTag(ctx, g, y, txt, fill, stroke, textCol){
@@ -9947,22 +10121,8 @@ function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
       tags.push({y:y, txt:paNum(l.v), fill:bgCol, stroke:col, col:col});
     });
   }
-  if(CM_STATE.showSwings&&cd&&cd.list.length>12){
-    var bars=cd.list.map(function(c){return {h:c.h,l:c.l};});
-    var k=cd.per==='day'?6:3, piv=paPivots(bars,k,0);
-    while(piv.length>22&&k<14){ k+=2; piv=paPivots(bars,k,0); }
-    var lastH=null,lastL=null, up=g.isLight?'#047857':'#5fd4a2', dn=g.isLight?'#c2410c':'#ff8a7a';
-    ctx.font='600 9px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.globalAlpha=0.9;
-    piv.forEach(function(p){
-      var c=cd.list[p.i], lab=null;
-      if(p.t==='H'){ if(lastH!=null) lab=p.v>lastH?'HH':'LH'; lastH=p.v; }
-      else { if(lastL!=null) lab=p.v>lastL?'HL':'LL'; lastL=p.v; }
-      if(!lab) return;
-      ctx.fillStyle=(lab==='HH'||lab==='HL')?up:dn;
-      if(p.t==='H'){ ctx.textBaseline='bottom'; ctx.fillText(lab,xPx(c.t),mapY(p.v)-4); }
-      else { ctx.textBaseline='top'; ctx.fillText(lab,xPx(c.t),mapY(p.v)+4); }
-    });
-    ctx.globalAlpha=1;
+  if(CM_STATE.showSwings&&cd&&cd.list.length>4){
+    msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol);
   }
   /* last price: dashed line in the last candle's colour */
   var rowsL=(CM_DRAW&&CM_DRAW.rowsRef)||null, lastRow=null;
@@ -9980,6 +10140,91 @@ function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
   tags.sort(function(a,b){return (a.last?1:0)-(b.last?1:0);}).forEach(function(t){
     paAxisTag(ctx,g,t.y,t.txt,t.fill,t.stroke,t.col);
   });
+}
+/* MARKET_STRUCTURE_V1 — swings, breaks and the weekly levels on the chart.
+   The tracker runs over the sector's full history on the chart's own
+   candle period (so labels match the candles), then only the visible part
+   is drawn. On daily and weekly charts the weekly protected level and
+   target are drawn too. */
+var MS_CACHE={};
+function msTrackFor(sectorName, per){
+  var rows=dataCache[sectorName]||[];
+  var key=sectorName+'|'+per+'|'+rows.length+'|'+(rows.length?rows[rows.length-1].date:'');
+  if(!MS_CACHE[key]){ var b=msBars(rows,per); MS_CACHE[key]={bars:b, tr:msTrack(b)}; }
+  return MS_CACHE[key];
+}
+function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
+  var T=msTrackFor(CM_STATE.sector, cd.per), B=T.bars, tr=T.tr;
+  var L=cd.list; if(!B.length||!L.length) return;
+  var tMin=L[0].t0, tMax=L[L.length-1].t1;
+  var vis=function(i){ return B[i]&&B[i].t1>=tMin&&B[i].t0<=tMax; };
+  var xOf=function(i){ var t=(Math.max(B[i].t0,tMin)+Math.min(B[i].t1,tMax))/2; return xPx(t); };
+  var xL=function(i){ return B[i].t0<tMin?g.ml:xOf(i); };
+  var up=g.isLight?'#047857':'#5fd4a2', dn=g.isLight?'#c2410c':'#ff8a7a';
+  var muted=g.isLight?'rgba(71,85,105,.75)':'rgba(203,213,225,.7)';
+  ctx.save();
+  /* breaks: a short line at the broken level, from the swing to the break */
+  ctx.lineWidth=1;
+  var brk=tr.breaks.map(function(b){return {b:b,ch:false};}).concat(tr.changes.map(function(b){return {b:b,ch:true};}));
+  brk.forEach(function(o){
+    var b=o.b; if(!vis(b.i)) return;
+    var y=Math.round(mapY(b.v))+0.5, x0=xL(b.from), x1=xOf(b.i);
+    var col=b.dir>0?up:dn;
+    ctx.strokeStyle=col; ctx.globalAlpha=o.ch?0.9:0.6; ctx.setLineDash(o.ch?[4,3]:[]);
+    ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=col; ctx.font=(o.ch?'700 ':'600 ')+'8.5px ui-monospace,Menlo,monospace';
+    ctx.textAlign='center'; ctx.textBaseline=b.dir>0?'bottom':'top';
+    var txt=o.ch?'TREND CHANGE':'BOS';
+    if(x1-x0>ctx.measureText(txt).width+6) ctx.fillText(txt,(x0+x1)/2,b.dir>0?y-2:y+3);
+  });
+  /* sweeps: wick through a level without a close */
+  ctx.globalAlpha=0.7; ctx.strokeStyle=muted; ctx.lineWidth=1.2;
+  tr.sweeps.forEach(function(sw){
+    if(!vis(sw.i)) return;
+    var x=xOf(sw.i), y=mapY(sw.v);
+    ctx.beginPath(); ctx.moveTo(x-3,y-3); ctx.lineTo(x+3,y+3); ctx.moveTo(x+3,y-3); ctx.lineTo(x-3,y+3); ctx.stroke();
+  });
+  /* swing labels */
+  ctx.globalAlpha=0.95; ctx.font='700 9px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+  var lab=function(type,i,v,pending){
+    var high=type==='HH'||type==='LH';
+    ctx.fillStyle=(type==='HH'||type==='HL')?up:dn;
+    ctx.globalAlpha=pending?0.55:0.95;
+    ctx.textBaseline=high?'bottom':'top';
+    var x=xOf(i), w=ctx.measureText(type+'?').width/2;
+    x=Math.min(Math.max(x,g.ml+w+1),g.ml+g.pw-w-1);
+    ctx.fillText(type+(pending?'?':''), x, high?mapY(v)-4:mapY(v)+4);
+  };
+  tr.swings.forEach(function(sw){ if(vis(sw.i)) lab(sw.type,sw.i,sw.v,false); });
+  /* the pullback extreme that a break would confirm */
+  if(tr.trend!==0&&tr.pbOK&&tr.pb&&vis(tr.pb.i)) lab(tr.trend>0?'HL':'LH', tr.pb.i, tr.pb.v, true);
+  ctx.globalAlpha=1;
+  /* weekly protected level and target */
+  var s=r&&r.structure&&r.structure.ms;
+  if(s&&s.prot&&cd.per!=='month'){
+    var upW=s.W.trend>0, pc=g.isLight?'#7c3aed':'#b197fc';
+    [{v:s.prot.v, txt:(upW?'PROTECTED LOW':'PROTECTED HIGH')+' · WEEKLY', dash:[6,4], a:0.85},
+     {v:s.target.v, txt:'TARGET · WEEKLY '+(upW?'HIGH':'LOW'), dash:[1,3], a:0.7}].forEach(function(l){
+      if(!(l.v>axisRng[0]&&l.v<axisRng[1])){
+        /* off the visible range: a small marker at the edge it lies beyond */
+        var above=l.v>=axisRng[1], ye=above?g.mt+4:g.mt+g.ph-4;
+        ctx.fillStyle=pc; ctx.globalAlpha=0.85; ctx.font='600 9.5px ui-monospace,Menlo,monospace';
+        ctx.textAlign='right'; ctx.textBaseline=above?'top':'bottom';
+        ctx.fillText((above?'▲ ':'▼ ')+l.txt+' '+paNum(l.v), g.ml+g.pw-6, ye);
+        ctx.globalAlpha=1; return;
+      }
+      var y=Math.round(mapY(l.v))+0.5;
+      ctx.strokeStyle=pc; ctx.globalAlpha=l.a; ctx.lineWidth=1.2; ctx.setLineDash(l.dash);
+      ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=pc; ctx.font='600 9.5px ui-monospace,Menlo,monospace'; ctx.textAlign='right';
+      var below=(y-g.mt<16);
+      ctx.textBaseline=below?'top':'bottom';
+      ctx.fillText(l.txt, g.ml+g.pw-6, below?y+4:y-4);
+      ctx.globalAlpha=1;
+      tags.push({y:y, txt:paNum(l.v), fill:bgCol, stroke:pc, col:pc});
+    });
+  }
+  ctx.restore();
 }
 /* OHLC line above the plot (Price view). t=null → last candle. */
 function paLegend(t){
@@ -10076,7 +10321,7 @@ function paRenderStrip(){
       +'<span class="pa-title">Readings</span>'
       +'<span class="pa-asof">daily · '+fmtDate(r.asOf)+' close</span></div>'
     +'<div class="pa-tiles">'
-      +sec('Structure', s.label, s.tone, s.text)
+      +msTile(s, r.close)
       +sec('52-week range', Math.round(g.pos)+'<small>% of range</small>', 'na', '', bar52)
       +sec('Nearest levels', '', 'na', '<span class="pa-note">Levels are prices the index turned at three or more times in the past year.</span>', lv)
       +(v?sec('Volatility', v.label, v.tone, v.atr.toFixed(2)+'% average daily range, '+v.ratio.toFixed(1)+'× its 1-year norm'+(v.closeBased?' (close-to-close)':'')+'.')
@@ -10086,6 +10331,23 @@ function paRenderStrip(){
     +'<p class="pa-foot">Describes what price has done. Not a forecast or advice.</p>';
 }
 
+function msTile(s, C){
+  var ms=s.ms, body='';
+  if(ms){
+    var upW=ms.W.trend>0;
+    body='<div class="pa-lvs">'
+      +'<div class="pa-lv"><span class="ms-p">'+(upW?'Protected low':'Protected high')+'</span><b>'+paNum(ms.prot.v)+'</b><em>'+paPct(ms.prot.dist)+'</em></div>'
+      +'<div class="pa-lv"><span class="ms-t">Target · weekly '+(upW?'high':'low')+'</span><b>'+paNum(ms.target.v)+'</b><em>'+paPct(ms.target.dist)+'</em></div>'
+      +'<div class="pa-lv"><span>Daily trend</span><b style="color:'+paToneColor(ms.D.trend>0?'up':ms.D.trend<0?'down':'na')+'">'+(ms.D.trend>0?'Up':ms.D.trend<0?'Down':'—')+'</b><em>'+(ms.dSince?'since '+paDay(ms.dSince):'')+'</em></div>'
+      +'</div>';
+  }
+  var foot=ms?'<span class="pa-note">Weekly swings; a break needs a weekly close beyond the level. '
+      +(ms.lastEvent?(ms.lastEvent.change?'Weekly trend turned '+(ms.lastEvent.dir>0?'up':'down'):'Last weekly break: '+(ms.lastEvent.dir>0?'up':'down'))+', week of '+paDay(ms.lastEvent.d)+' '+new Date(ms.lastEvent.d).getFullYear()+'. ':'')
+      +'The protected level is where the weekly trend would change.</span>':'';
+  return '<section class="pa-tile"><div class="pa-lbl">Structure</div>'
+    +'<div class="pa-head" style="color:'+paToneColor(s.tone)+'">'+s.label+'</div>'
+    +'<div class="pa-sub">'+s.text+'</div>'+body+(foot?'<div class="pa-sub">'+foot+'</div>':'')+'</section>';
+}
 /* CHART_REDESIGN_V1 — view switch, header quote, per-view toolbar */
 function cmSetView(v){
   if(v===CM_STATE.view) return;
@@ -10147,11 +10409,12 @@ function cmApplyViewControls(mRow, oRow){
 /* ── Card line (home dashboard) ── */
 function paCardLine(sectorName){
   var r; try{ r=paRead(sectorName); }catch(e){ r=null; }
-  if(!r||r.structure.key==='na') return '';
+  if(!r) return '';
   var s=r.structure, ic=s.tone==='up'?'▲':s.tone==='down'?'▼':'◆';
+  var lbl=s.short||s.label;
   var pos=Math.round(r.range52.pos);
   return '<button class="pa-line" data-action="pa" data-sector="'+sectorName+'" aria-label="Price action for Nifty '+sectorName+': '+s.label+', '+pos+'% of 52-week range. Open candle chart.">'
-    +'<span style="color:'+paToneColor(s.tone)+'">'+ic+' '+s.label+'</span>'
+    +'<span style="color:'+paToneColor(s.tone)+'">'+ic+' '+lbl+'</span>'
     +'<span class="pa-line-pos">'+pos+'% 52W</span></button>';
 }
 
