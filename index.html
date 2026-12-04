@@ -2131,14 +2131,22 @@ html #sd-eps-charts-section .sd-eps-chart-wrap{margin-bottom:0}
 @media(max-width:760px){html #sd-eps-charts-section{grid-template-columns:1fr}}
 html .sd-eps-chart-body{padding:14px 14px 10px;overflow:visible}
 html .sd-eps-chart-svg{width:100%!important;height:auto!important;overflow:visible}
-html .sd-eps-chart-svg text{font-size:10px;fill:var(--sub)}
-html .sd-eps-chart-svg text[font-weight="600"]{fill:var(--txt);font-weight:600;font-size:10.5px}
 html .sd-eps-chart-head{flex-wrap:wrap;gap:2px 12px}
 html .sd-eps-chart-sub{margin-left:auto;font-size:.78rem}
-html .sd-eps-chart-svg rect[fill^="rgba(5,150,105"],html .sd-eps-chart-svg rect[fill^="rgba(0,200,83"]{fill:var(--chp-c)}
-html .sd-eps-chart-svg rect[fill^="rgba(194,65,12"],html .sd-eps-chart-svg rect[fill^="rgba(255,82,82"]{fill:var(--exp-c)}
-html .sd-eps-chart-svg rect{rx:1.5px}
-html .sd-eps-chart-svg line{stroke:var(--bdr)}
+/* EPS growth bars: tall, flat, light gridlines (drawn by buildChart) */
+html .ss-bars .ss-grid{stroke:var(--bdr);stroke-width:1}
+html .ss-bars .ss-zero{stroke:var(--sub);stroke-opacity:.55}
+html .ss-bars .ss-ylab,html .ss-bars .ss-xlab{font-size:11.5px;fill:var(--sub)}
+html .ss-bars .ss-val{font-size:11px;font-weight:600;fill:var(--txt)}
+html .ss-bars .ss-pos{fill:#44796c}
+html .ss-bars .ss-neg{fill:#b5483b}
+html:not(.light) .ss-bars .ss-pos{fill:#5fa596}
+html:not(.light) .ss-bars .ss-neg{fill:#e07b6e}
+html .ss-bars .ss-part{fill-opacity:.42}
+html .ss-bars rect{transition:opacity .2s ease}
+html .ss-bars rect:hover{opacity:.82}
+html #sector-detail.open .ss-bars rect{transform-box:fill-box;transform-origin:center bottom;animation:ssBar .6s cubic-bezier(.3,1.3,.5,1) .35s both}
+html #sector-detail.open .ss-bars rect.ss-neg{transform-origin:center top}
 /* AI summary header */
 html .ai-summary-title{font-family:var(--body);font-size:1rem;font-weight:600}
 html .ai-powered{font-family:var(--body);font-size:.78rem}
@@ -2208,8 +2216,6 @@ html #sector-detail.open .sd-body>*:nth-child(11){animation-delay:570ms}
 html #sector-detail.open .sd-body>*:nth-child(12){animation-delay:615ms}
 html #sector-detail.open .sd-body>*:nth-child(n+13){animation-delay:660ms}
 /* EPS bars grow from the zero line */
-html #sector-detail.open .sd-eps-chart-svg rect{transform-box:fill-box;transform-origin:center bottom;animation:ssBar .6s cubic-bezier(.3,1.3,.5,1) .35s both}
-html #sector-detail.open .sd-eps-chart-svg rect[fill^="rgba(194,65,12"],html #sector-detail.open .sd-eps-chart-svg rect[fill^="rgba(255,82,82"]{transform-origin:center top}
 html #sector-detail.open .sd-med-bar{animation:ssBarW .7s cubic-bezier(.2,.7,.2,1) .3s both}
 @keyframes ssBarW{from{max-width:0}to{max-width:100%}}
 /* full-screen chart, menus, small panes */
@@ -3265,54 +3271,13 @@ html .card-face,html .dual-split{transition:background .35s ease,border-color .3
             <!-- Annual YoY mock -->
             <div style="background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px 6px">
               <div style="font-family:var(--mono);font-size:.5rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">EPS YoY Growth <span style="text-transform:none;letter-spacing:0;color:var(--sub)">· fiscal year · * partial</span></div>
-              <svg viewBox="0 0 280 110" style="width:100%;height:auto;display:block">
-                <!-- y axis + zero line -->
-                <line x1="30" y1="10" x2="30" y2="85" stroke="rgba(255,255,255,.11)" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-                <line x1="30" y1="47.5" x2="275" y2="47.5" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-                <!-- y labels -->
-                <text x="26" y="14" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">+30%</text>
-                <text x="26" y="50.5" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">0</text>
-                <text x="26" y="88" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">-30%</text>
-                <!-- bars: fy → pct (last bar is current FY in progress — fill-opacity .45) -->
-                <g>
-                  <rect x="35"  y="33"   width="17" height="14.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="59"  y="19"   width="17" height="28.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="83"  y="47.5" width="17" height="14"   rx="2" fill="rgba(255,82,82,.72)"/>
-                  <rect x="107" y="38"   width="17" height="9.5"  rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="131" y="26"   width="17" height="21.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="155" y="47.5" width="17" height="7"    rx="2" fill="rgba(255,82,82,.72)"/>
-                  <rect x="179" y="31"   width="17" height="16.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="203" y="22"   width="17" height="25.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="227" y="15"   width="17" height="32.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="251" y="40"   width="17" height="7.5"  rx="2" fill="rgba(0,200,83,.72)" fill-opacity="0.45"/>
-                </g>
-                <!-- x labels: FY18-FY27, with FY27* indicating partial in-progress year -->
-                <g font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7" fill="rgba(255,255,255,.36)" text-anchor="middle">
-                  <text x="43.5"  y="98">FY18</text><text x="67.5" y="98">FY19</text><text x="91.5" y="98">FY20</text><text x="115.5" y="98">FY21</text><text x="139.5" y="98">FY22</text>
-                  <text x="163.5" y="98">FY23</text><text x="187.5" y="98">FY24</text><text x="211.5" y="98">FY25</text><text x="235.5" y="98">FY26</text><text x="259.5" y="98">FY27*</text>
-                </g>
-              </svg>
+              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS YoY Growth"><line class="ss-grid" x1="46" y1="256.0" x2="550" y2="256.0"/><text class="ss-ylab" x="38" y="260" text-anchor="end">-20%</text><line class="ss-grid" x1="46" y1="209.2" x2="550" y2="209.2"/><text class="ss-ylab" x="38" y="213.2" text-anchor="end">-10%</text><line class="ss-grid ss-zero" x1="46" y1="162.4" x2="550" y2="162.4"/><text class="ss-ylab" x="38" y="166.4" text-anchor="end">0%</text><line class="ss-grid" x1="46" y1="115.6" x2="550" y2="115.6"/><text class="ss-ylab" x="38" y="119.6" text-anchor="end">+10%</text><line class="ss-grid" x1="46" y1="68.8" x2="550" y2="68.8"/><text class="ss-ylab" x="38" y="72.8" text-anchor="end">+20%</text><line class="ss-grid" x1="46" y1="22.0" x2="550" y2="22.0"/><text class="ss-ylab" x="38" y="26" text-anchor="end">+30%</text><text class="ss-xlab" x="71.2" y="276" text-anchor="middle">FY18</text><rect class="ss-pos" x="57.2" y="108.1" width="28" height="54.3"><title>FY18: +11.6%</title></rect><text class="ss-val" x="71.2" y="102.1" text-anchor="middle">+11.6%</text><text class="ss-xlab" x="121.6" y="276" text-anchor="middle">FY19</text><rect class="ss-pos" x="107.6" y="55.7" width="28" height="106.7"><title>FY19: +22.8%</title></rect><text class="ss-val" x="121.6" y="49.7" text-anchor="middle">+22.8%</text><text class="ss-xlab" x="172.0" y="276" text-anchor="middle">FY20</text><rect class="ss-neg" x="158.0" y="162.4" width="28" height="52.4"><title>FY20: -11.2%</title></rect><text class="ss-val" x="172.0" y="228.8" text-anchor="middle">-11.2%</text><text class="ss-xlab" x="222.4" y="276" text-anchor="middle">FY21</text><rect class="ss-pos" x="208.4" y="126.8" width="28" height="35.6"><title>FY21: +7.6%</title></rect><text class="ss-val" x="222.4" y="120.8" text-anchor="middle">+7.6%</text><text class="ss-xlab" x="272.8" y="276" text-anchor="middle">FY22</text><rect class="ss-pos" x="258.8" y="81.9" width="28" height="80.5"><title>FY22: +17.2%</title></rect><text class="ss-val" x="272.8" y="75.9" text-anchor="middle">+17.2%</text><text class="ss-xlab" x="323.2" y="276" text-anchor="middle">FY23</text><rect class="ss-neg" x="309.2" y="162.4" width="28" height="26.2"><title>FY23: -5.6%</title></rect><text class="ss-val" x="323.2" y="202.6" text-anchor="middle">-5.6%</text><text class="ss-xlab" x="373.6" y="276" text-anchor="middle">FY24</text><rect class="ss-pos" x="359.6" y="100.6" width="28" height="61.8"><title>FY24: +13.2%</title></rect><text class="ss-val" x="373.6" y="94.6" text-anchor="middle">+13.2%</text><text class="ss-xlab" x="424.0" y="276" text-anchor="middle">FY25</text><rect class="ss-pos" x="410.0" y="66.9" width="28" height="95.5"><title>FY25: +20.4%</title></rect><text class="ss-val" x="424.0" y="60.9" text-anchor="middle">+20.4%</text><text class="ss-xlab" x="474.4" y="276" text-anchor="middle">FY26</text><rect class="ss-pos" x="460.4" y="40.7" width="28" height="121.7"><title>FY26: +26.0%</title></rect><text class="ss-val" x="474.4" y="34.7" text-anchor="middle">+26.0%</text><text class="ss-xlab" x="524.8" y="276" text-anchor="middle">FY27*</text><rect class="ss-pos ss-part" x="510.8" y="134.3" width="28" height="28.1"><title>FY27*: +6.0%</title></rect><text class="ss-val" x="524.8" y="128.3" text-anchor="middle">+6.0%</text></svg>
             </div>
 
             <!-- QoQ mock -->
             <div style="background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px 6px">
               <div style="font-family:var(--mono);font-size:.5rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">EPS QoQ Growth <span style="text-transform:none;letter-spacing:0;color:var(--sub)">· last 4 quarters</span></div>
-              <svg viewBox="0 0 280 110" style="width:100%;height:auto;display:block">
-                <line x1="30" y1="10" x2="30" y2="85" stroke="rgba(255,255,255,.11)" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-                <line x1="30" y1="47.5" x2="275" y2="47.5" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-                <text x="26" y="14" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">+10%</text>
-                <text x="26" y="50.5" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">0</text>
-                <text x="26" y="88" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7.5" fill="rgba(255,255,255,.4)">-10%</text>
-                <g>
-                  <rect x="60"  y="32"   width="38" height="15.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="110" y="47.5" width="38" height="9"    rx="2" fill="rgba(255,82,82,.72)"/>
-                  <rect x="160" y="38"   width="38" height="9.5"  rx="2" fill="rgba(0,200,83,.72)"/>
-                  <rect x="210" y="22"   width="38" height="25.5" rx="2" fill="rgba(0,200,83,.72)"/>
-                </g>
-                <g font-family="Inter,system-ui,-apple-system,sans-serif" font-size="7" fill="rgba(255,255,255,.36)" text-anchor="middle">
-                  <text x="79"  y="98">Q1 FY25</text><text x="129" y="98">Q2 FY25</text><text x="179" y="98">Q3 FY25</text><text x="229" y="98">Q4 FY25</text>
-                </g>
-              </svg>
+              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS QoQ Growth"><line class="ss-grid" x1="46" y1="256.0" x2="550" y2="256.0"/><text class="ss-ylab" x="38" y="260" text-anchor="end">-4%</text><line class="ss-grid" x1="46" y1="217.0" x2="550" y2="217.0"/><text class="ss-ylab" x="38" y="221" text-anchor="end">-2%</text><line class="ss-grid ss-zero" x1="46" y1="178.0" x2="550" y2="178.0"/><text class="ss-ylab" x="38" y="182" text-anchor="end">0%</text><line class="ss-grid" x1="46" y1="139.0" x2="550" y2="139.0"/><text class="ss-ylab" x="38" y="143" text-anchor="end">+2%</text><line class="ss-grid" x1="46" y1="100.0" x2="550" y2="100.0"/><text class="ss-ylab" x="38" y="104" text-anchor="end">+4%</text><line class="ss-grid" x1="46" y1="61.0" x2="550" y2="61.0"/><text class="ss-ylab" x="38" y="65" text-anchor="end">+6%</text><line class="ss-grid" x1="46" y1="22.0" x2="550" y2="22.0"/><text class="ss-ylab" x="38" y="26" text-anchor="end">+8%</text><text class="ss-xlab" x="109.0" y="276" text-anchor="middle">Q1 FY25</text><rect class="ss-pos" x="86.0" y="98.0" width="46" height="80.0"><title>Q1 FY25: +4.1%</title></rect><text class="ss-val" x="109.0" y="92.0" text-anchor="middle">+4.1%</text><text class="ss-xlab" x="235.0" y="276" text-anchor="middle">Q2 FY25</text><rect class="ss-neg" x="212.0" y="178.0" width="46" height="46.8"><title>Q2 FY25: -2.4%</title></rect><text class="ss-val" x="235.0" y="238.8" text-anchor="middle">-2.4%</text><text class="ss-xlab" x="361.0" y="276" text-anchor="middle">Q3 FY25</text><rect class="ss-pos" x="338.0" y="129.3" width="46" height="48.8"><title>Q3 FY25: +2.5%</title></rect><text class="ss-val" x="361.0" y="123.3" text-anchor="middle">+2.5%</text><text class="ss-xlab" x="487.0" y="276" text-anchor="middle">Q4 FY25</text><rect class="ss-pos" x="464.0" y="45.4" width="46" height="132.6"><title>Q4 FY25: +6.8%</title></rect><text class="ss-val" x="487.0" y="39.4" text-anchor="middle">+6.8%</text></svg>
             </div>
           </div>
 
@@ -3322,7 +3287,7 @@ html .card-face,html .dual-split{transition:background .35s ease,border-color .3
             <dt>Quarterly QoQ</dt><dd>Each bar = that quarter's average EPS vs the prior quarter. Answers "is earnings momentum <em>right now</em> accelerating, flat, or turning negative?" A run of green QoQ bars after a red YoY is a classic "earnings turning" setup.</dd>
           </dl>
 
-          <div class="hp-p" style="margin-top:8px;margin-bottom:0;font-size:.8rem;color:var(--sub)">Y-axis auto-scales to the biggest absolute value in the chart, so a quiet sector with ±8% moves shows the same visual weight as a volatile one swinging ±40%. Compare <em>shape and sign</em>, not bar heights across two sectors. Each bar also has its exact percentage printed above (or below, for negatives).</div>
+          <div class="hp-p" style="margin-top:8px;margin-bottom:0;font-size:.8rem;color:var(--sub)">Y-axis auto-scales to the range of the bars in the chart (from the biggest fall to the biggest gain), so a quiet sector with ±8% moves shows the same visual weight as a volatile one swinging ±40%. Compare <em>shape and sign</em>, not bar heights across two sectors. Each bar also has its exact percentage printed above (or below, for negatives).</div>
 
           <div class="hp-p" style="margin-top:14px;margin-bottom:0;font-size:.82rem"><strong>USD growth charts · IT and Pharma only.</strong> On the IT and Pharma sector detail pages, two additional charts appear beneath the INR ones · <em>USD EPS YoY Growth</em> and <em>USD EPS QoQ Growth</em>. Same shape and same green/red palette as the INR charts, but the underlying EPS series is converted to USD: each EPS data point uses the USD/INR rate that was in effect on <em>its own historical date</em>, not today's rate, and the % growth is calculated on that derived USD series. Reading the two YoY charts side-by-side tells you the cumulative currency effect: when INR growth substantially exceeds USD growth in a given year, the rupee depreciated; when they roughly match, the rupee was steady. For sectors like IT (~90% USD-billed revenue) and Pharma (~30–50% from US generics), the USD chart is arguably the cleaner read of underlying business performance, it strips out the rupee-tailwind that's flattered INR earnings growth across the last decade. Years where FX coverage isn't sufficient on both endpoints render as empty slots in the USD chart so x-axis years stay aligned with the INR chart above.</div>
         </div>
@@ -7092,63 +7057,58 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
       +'<div class="sd-eps-chart-head">'+title+'<span class="sd-eps-chart-sub">'+sub+'</span></div>'
       +'<div class="sd-eps-no-data">Insufficient data</div></div>';
 
-    var W=480,H=130,PL=42,PR=12,PT=14,PB=32;
+    /* Tall bar chart with a "nice" scale and light horizontal gridlines.
+       The axis spans only the range the data needs (0 to the largest
+       gain, down to the largest fall), so bar differences stay visible. */
+    var W=560,H=290,PL=46,PR=10,PT=22,PB=34;
     var CW=W-PL-PR,CH=H-PT-PB;
-    var maxAbs=0;
+    var lo=0,hi=0;
     for(var bi=0;bi<bars.length;bi++){
-      if(isNaN(bars[bi].val)) continue;
-      var av=Math.abs(bars[bi].val); if(av>maxAbs) maxAbs=av;
+      var v0=bars[bi].val; if(isNaN(v0)) continue;
+      if(v0<lo) lo=v0; if(v0>hi) hi=v0;
     }
-    if(maxAbs<0.001) maxAbs=0.1;
-    var scale=Math.ceil(maxAbs*10)/10; /* round up to nearest 10% */
-    var ppu=CH/2/scale;
-    var zY=PT+CH/2;
+    if(hi-lo<0.001){ hi=0.01; }
+    /* nice step: 1, 2, 2.5 or 5 × 10^k, aiming for about 5 gridlines */
+    var raw=(hi-lo)/5, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=mag;
+    [1,2,2.5,5,10].some(function(m){ step=m*mag; return raw<=step; });
+    var top=Math.ceil(hi/step-1e-9)*step, bot=Math.floor(lo/step+1e-9)*step;
+    if(top===bot) top=bot+step;
+    var y=function(v){ return PT+(top-v)/(top-bot)*CH; };
+    var zY=y(0);
     var gap=CW/bars.length;
-    var bw=Math.max(6,Math.floor(gap*0.58));
-
-    var posC=isLight?'rgba(5,150,105,.78)':'rgba(0,200,83,.74)';
-    var negC=isLight?'rgba(194,65,12,.78)':'rgba(255,82,82,.74)';
-    var axC =isLight?'rgba(0,0,0,.13)'    :'rgba(255,255,255,.11)';
-    var lblC=isLight?'rgba(0,0,0,.40)'    :'rgba(255,255,255,.36)';
-    var valC=isLight?'rgba(0,0,0,.68)'    :'rgba(255,255,255,.72)';
-    var zC  =isLight?'rgba(0,0,0,.22)'    :'rgba(255,255,255,.22)';
+    var bw=Math.max(8,Math.min(46,Math.floor(gap*0.56)));
+    var dec=step<0.01?1:0;
 
     var svg='';
-    /* axis */
-    svg+='<line x1="'+PL+'" y1="'+PT+'" x2="'+PL+'" y2="'+(PT+CH)+'" stroke="'+axC+'" stroke-width="0.8" vector-effect="non-scaling-stroke"/>';
-    svg+='<line x1="'+PL+'" y1="'+zY+'" x2="'+(W-PR)+'" y2="'+zY+'" stroke="'+zC+'" stroke-width="1" vector-effect="non-scaling-stroke"/>';
-    /* y labels */
-    var yl=[{pct:scale,y:PT},{pct:0,y:zY},{pct:-scale,y:PT+CH}];
-    for(var yi=0;yi<yl.length;yi++){
-      var sign2=yl[yi].pct>0?'+':yl[yi].pct<0?'-':'';
-      var abs2=Math.abs(yl[yi].pct*100).toFixed(0);
-      svg+='<text x="'+(PL-5)+'" y="'+(yl[yi].y+3.5)+'" text-anchor="end" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="8.5" fill="'+lblC+'">'+sign2+abs2+'%</text>';
+    /* gridlines + y labels */
+    for(var t=bot;t<=top+1e-9;t+=step){
+      var gy=y(t).toFixed(1);
+      svg+='<line class="ss-grid'+(Math.abs(t)<1e-9?' ss-zero':'')+'" x1="'+PL+'" y1="'+gy+'" x2="'+(W-PR)+'" y2="'+gy+'"/>';
+      var lab=(t>1e-9?'+':'')+(Math.abs(t)<1e-9?'0':(t*100).toFixed(dec))+'%';
+      svg+='<text class="ss-ylab" x="'+(PL-8)+'" y="'+(+gy+4)+'" text-anchor="end">'+lab+'</text>';
     }
-    /* bars + labels + values */
+    /* bars + x labels + value labels */
     for(var bi2=0;bi2<bars.length;bi2++){
       var b=bars[bi2];
       var cx=PL+gap*bi2+gap/2;
       /* x-axis label always rendered (preserves alignment across paired charts) */
-      svg+='<text x="'+Math.round(cx)+'" y="'+(H-PB+13)+'" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="8.5" fill="'+lblC+'">'+b.label+'</text>';
+      svg+='<text class="ss-xlab" x="'+cx.toFixed(1)+'" y="'+(H-PB+20)+'" text-anchor="middle">'+b.label+'</text>';
       /* Skip rect + value label for NaN slots (no FX coverage etc.) */
       if(isNaN(b.val)) continue;
-      var px=Math.max(Math.round(Math.abs(b.val)*ppu),2);
       var pos=b.val>=0;
-      var rx=Math.round(cx-bw/2);
-      var ry=pos?Math.round(zY-px):Math.round(zY);
-      /* Partial-FY bar (current fiscal year, still in progress) renders at
-         reduced opacity so it reads as "not a complete annual comparison"
-         at a glance. The asterisk on the x-axis label reinforces this. */
-      var fillOp=b.partial?' fill-opacity="0.45"':'';
-      svg+='<rect x="'+rx+'" y="'+ry+'" width="'+bw+'" height="'+px+'" rx="2" fill="'+(pos?posC:negC)+'"'+fillOp+'/>';
-      var vy=pos?(ry-4):(ry+px+10);
-      var vsign=b.val>=0?'+':'';
-      svg+='<text x="'+Math.round(cx)+'" y="'+vy+'" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="8" font-weight="600" fill="'+valC+'">'+vsign+(b.val*100).toFixed(1)+'%</text>';
+      var y1=y(Math.max(b.val,0)), y2=y(Math.min(b.val,0));
+      var hgt=Math.max(y2-y1,1.5);
+      /* Partial-FY bar (current fiscal year, still in progress) is drawn
+         lighter so it reads as "not a complete annual comparison"; the
+         asterisk on the x-axis label reinforces this. */
+      svg+='<rect class="'+(pos?'ss-pos':'ss-neg')+(b.partial?' ss-part':'')+'" x="'+(cx-bw/2).toFixed(1)+'" y="'+(pos?y1:zY).toFixed(1)+'" width="'+bw+'" height="'+hgt.toFixed(1)+'"><title>'+b.label+': '+(pos?'+':'')+(b.val*100).toFixed(1)+'%</title></rect>';
+      var vy=pos?(y1-6):(y2+14);
+      svg+='<text class="ss-val" x="'+cx.toFixed(1)+'" y="'+vy.toFixed(1)+'" text-anchor="middle">'+(pos?'+':'')+(b.val*100).toFixed(1)+'%</text>';
     }
     return '<div class="sd-eps-chart-wrap">'
       +'<div class="sd-eps-chart-head">'+title+'<span class="sd-eps-chart-sub">'+sub+'</span></div>'
       +'<div class="sd-eps-chart-body">'
-      +'<svg class="sd-eps-chart-svg" viewBox="0 0 '+W+' '+H+'" style="width:'+W+'px;height:'+H+'px">'
+      +'<svg class="sd-eps-chart-svg ss-bars" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'">'
       +svg+'</svg></div></div>';
   }
 
