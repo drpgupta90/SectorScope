@@ -2142,9 +2142,8 @@ html .sd-eps-chart-svg{width:100%!important;height:auto!important;overflow:visib
 html .sd-eps-chart-head{flex-wrap:wrap;gap:2px 12px}
 html .sd-eps-chart-sub{margin-left:auto;font-size:.78rem}
 /* EPS growth bars: tall, flat, light gridlines (drawn by buildChart) */
-html .ss-bars .ss-grid{stroke:var(--bdr);stroke-width:1}
-html .ss-bars .ss-zero{stroke:var(--sub);stroke-opacity:.55}
-html .ss-bars .ss-ylab,html .ss-bars .ss-xlab{font-size:11.5px;fill:var(--sub)}
+html .ss-bars .ss-zero{stroke:var(--sub);stroke-opacity:.5;stroke-width:1}
+html .ss-bars .ss-xlab{font-size:11.5px;fill:var(--sub)}
 html .ss-bars .ss-val{font-size:11px;font-weight:600;fill:var(--txt)}
 html .ss-bars .ss-pos{fill:#44796c}
 html .ss-bars .ss-neg{fill:#b5483b}
@@ -3325,13 +3324,13 @@ html .plus-badge,html .plus-tag,html .pp-plus-badge{font-weight:600;letter-spaci
             <!-- Annual YoY mock -->
             <div style="background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px 6px">
               <div style="font-family:var(--mono);font-size:.5rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">EPS YoY Growth <span style="text-transform:none;letter-spacing:0;color:var(--sub)">· fiscal year · * partial</span></div>
-              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS YoY Growth"><line class="ss-grid" x1="46" y1="256.0" x2="550" y2="256.0"/><text class="ss-ylab" x="38" y="260" text-anchor="end">-20%</text><line class="ss-grid" x1="46" y1="209.2" x2="550" y2="209.2"/><text class="ss-ylab" x="38" y="213.2" text-anchor="end">-10%</text><line class="ss-grid ss-zero" x1="46" y1="162.4" x2="550" y2="162.4"/><text class="ss-ylab" x="38" y="166.4" text-anchor="end">0%</text><line class="ss-grid" x1="46" y1="115.6" x2="550" y2="115.6"/><text class="ss-ylab" x="38" y="119.6" text-anchor="end">+10%</text><line class="ss-grid" x1="46" y1="68.8" x2="550" y2="68.8"/><text class="ss-ylab" x="38" y="72.8" text-anchor="end">+20%</text><line class="ss-grid" x1="46" y1="22.0" x2="550" y2="22.0"/><text class="ss-ylab" x="38" y="26" text-anchor="end">+30%</text><text class="ss-xlab" x="71.2" y="276" text-anchor="middle">FY18</text><rect class="ss-pos" x="57.2" y="108.1" width="28" height="54.3"><title>FY18: +11.6%</title></rect><text class="ss-val" x="71.2" y="102.1" text-anchor="middle">+11.6%</text><text class="ss-xlab" x="121.6" y="276" text-anchor="middle">FY19</text><rect class="ss-pos" x="107.6" y="55.7" width="28" height="106.7"><title>FY19: +22.8%</title></rect><text class="ss-val" x="121.6" y="49.7" text-anchor="middle">+22.8%</text><text class="ss-xlab" x="172.0" y="276" text-anchor="middle">FY20</text><rect class="ss-neg" x="158.0" y="162.4" width="28" height="52.4"><title>FY20: -11.2%</title></rect><text class="ss-val" x="172.0" y="228.8" text-anchor="middle">-11.2%</text><text class="ss-xlab" x="222.4" y="276" text-anchor="middle">FY21</text><rect class="ss-pos" x="208.4" y="126.8" width="28" height="35.6"><title>FY21: +7.6%</title></rect><text class="ss-val" x="222.4" y="120.8" text-anchor="middle">+7.6%</text><text class="ss-xlab" x="272.8" y="276" text-anchor="middle">FY22</text><rect class="ss-pos" x="258.8" y="81.9" width="28" height="80.5"><title>FY22: +17.2%</title></rect><text class="ss-val" x="272.8" y="75.9" text-anchor="middle">+17.2%</text><text class="ss-xlab" x="323.2" y="276" text-anchor="middle">FY23</text><rect class="ss-neg" x="309.2" y="162.4" width="28" height="26.2"><title>FY23: -5.6%</title></rect><text class="ss-val" x="323.2" y="202.6" text-anchor="middle">-5.6%</text><text class="ss-xlab" x="373.6" y="276" text-anchor="middle">FY24</text><rect class="ss-pos" x="359.6" y="100.6" width="28" height="61.8"><title>FY24: +13.2%</title></rect><text class="ss-val" x="373.6" y="94.6" text-anchor="middle">+13.2%</text><text class="ss-xlab" x="424.0" y="276" text-anchor="middle">FY25</text><rect class="ss-pos" x="410.0" y="66.9" width="28" height="95.5"><title>FY25: +20.4%</title></rect><text class="ss-val" x="424.0" y="60.9" text-anchor="middle">+20.4%</text><text class="ss-xlab" x="474.4" y="276" text-anchor="middle">FY26</text><rect class="ss-pos" x="460.4" y="40.7" width="28" height="121.7"><title>FY26: +26.0%</title></rect><text class="ss-val" x="474.4" y="34.7" text-anchor="middle">+26.0%</text><text class="ss-xlab" x="524.8" y="276" text-anchor="middle">FY27*</text><rect class="ss-pos ss-part" x="510.8" y="134.3" width="28" height="28.1"><title>FY27*: +6.0%</title></rect><text class="ss-val" x="524.8" y="128.3" text-anchor="middle">+6.0%</text></svg>
+              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS YoY Growth"><line class="ss-zero" x1="10" y1="162.4" x2="550" y2="162.4"/><text class="ss-xlab" x="37.0" y="276" text-anchor="middle">FY18</text><rect class="ss-pos" x="22.0" y="108.1" width="30" height="54.3"><title>FY18: +11.6%</title></rect><text class="ss-val" x="37.0" y="102.1" text-anchor="middle">+11.6%</text><text class="ss-xlab" x="91.0" y="276" text-anchor="middle">FY19</text><rect class="ss-pos" x="76.0" y="55.7" width="30" height="106.7"><title>FY19: +22.8%</title></rect><text class="ss-val" x="91.0" y="49.7" text-anchor="middle">+22.8%</text><text class="ss-xlab" x="145.0" y="276" text-anchor="middle">FY20</text><rect class="ss-neg" x="130.0" y="162.4" width="30" height="52.4"><title>FY20: -11.2%</title></rect><text class="ss-val" x="145.0" y="228.8" text-anchor="middle">-11.2%</text><text class="ss-xlab" x="199.0" y="276" text-anchor="middle">FY21</text><rect class="ss-pos" x="184.0" y="126.8" width="30" height="35.6"><title>FY21: +7.6%</title></rect><text class="ss-val" x="199.0" y="120.8" text-anchor="middle">+7.6%</text><text class="ss-xlab" x="253.0" y="276" text-anchor="middle">FY22</text><rect class="ss-pos" x="238.0" y="81.9" width="30" height="80.5"><title>FY22: +17.2%</title></rect><text class="ss-val" x="253.0" y="75.9" text-anchor="middle">+17.2%</text><text class="ss-xlab" x="307.0" y="276" text-anchor="middle">FY23</text><rect class="ss-neg" x="292.0" y="162.4" width="30" height="26.2"><title>FY23: -5.6%</title></rect><text class="ss-val" x="307.0" y="202.6" text-anchor="middle">-5.6%</text><text class="ss-xlab" x="361.0" y="276" text-anchor="middle">FY24</text><rect class="ss-pos" x="346.0" y="100.6" width="30" height="61.8"><title>FY24: +13.2%</title></rect><text class="ss-val" x="361.0" y="94.6" text-anchor="middle">+13.2%</text><text class="ss-xlab" x="415.0" y="276" text-anchor="middle">FY25</text><rect class="ss-pos" x="400.0" y="66.9" width="30" height="95.5"><title>FY25: +20.4%</title></rect><text class="ss-val" x="415.0" y="60.9" text-anchor="middle">+20.4%</text><text class="ss-xlab" x="469.0" y="276" text-anchor="middle">FY26</text><rect class="ss-pos" x="454.0" y="40.7" width="30" height="121.7"><title>FY26: +26.0%</title></rect><text class="ss-val" x="469.0" y="34.7" text-anchor="middle">+26.0%</text><text class="ss-xlab" x="523.0" y="276" text-anchor="middle">FY27*</text><rect class="ss-pos ss-part" x="508.0" y="134.3" width="30" height="28.1"><title>FY27*: +6.0%</title></rect><text class="ss-val" x="523.0" y="128.3" text-anchor="middle">+6.0%</text></svg>
             </div>
 
             <!-- QoQ mock -->
             <div style="background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px 6px">
               <div style="font-family:var(--mono);font-size:.5rem;color:var(--ghost);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">EPS QoQ Growth <span style="text-transform:none;letter-spacing:0;color:var(--sub)">· last 4 quarters</span></div>
-              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS QoQ Growth"><line class="ss-grid" x1="46" y1="256.0" x2="550" y2="256.0"/><text class="ss-ylab" x="38" y="260" text-anchor="end">-4%</text><line class="ss-grid" x1="46" y1="217.0" x2="550" y2="217.0"/><text class="ss-ylab" x="38" y="221" text-anchor="end">-2%</text><line class="ss-grid ss-zero" x1="46" y1="178.0" x2="550" y2="178.0"/><text class="ss-ylab" x="38" y="182" text-anchor="end">0%</text><line class="ss-grid" x1="46" y1="139.0" x2="550" y2="139.0"/><text class="ss-ylab" x="38" y="143" text-anchor="end">+2%</text><line class="ss-grid" x1="46" y1="100.0" x2="550" y2="100.0"/><text class="ss-ylab" x="38" y="104" text-anchor="end">+4%</text><line class="ss-grid" x1="46" y1="61.0" x2="550" y2="61.0"/><text class="ss-ylab" x="38" y="65" text-anchor="end">+6%</text><line class="ss-grid" x1="46" y1="22.0" x2="550" y2="22.0"/><text class="ss-ylab" x="38" y="26" text-anchor="end">+8%</text><text class="ss-xlab" x="109.0" y="276" text-anchor="middle">Q1 FY25</text><rect class="ss-pos" x="86.0" y="98.0" width="46" height="80.0"><title>Q1 FY25: +4.1%</title></rect><text class="ss-val" x="109.0" y="92.0" text-anchor="middle">+4.1%</text><text class="ss-xlab" x="235.0" y="276" text-anchor="middle">Q2 FY25</text><rect class="ss-neg" x="212.0" y="178.0" width="46" height="46.8"><title>Q2 FY25: -2.4%</title></rect><text class="ss-val" x="235.0" y="238.8" text-anchor="middle">-2.4%</text><text class="ss-xlab" x="361.0" y="276" text-anchor="middle">Q3 FY25</text><rect class="ss-pos" x="338.0" y="129.3" width="46" height="48.8"><title>Q3 FY25: +2.5%</title></rect><text class="ss-val" x="361.0" y="123.3" text-anchor="middle">+2.5%</text><text class="ss-xlab" x="487.0" y="276" text-anchor="middle">Q4 FY25</text><rect class="ss-pos" x="464.0" y="45.4" width="46" height="132.6"><title>Q4 FY25: +6.8%</title></rect><text class="ss-val" x="487.0" y="39.4" text-anchor="middle">+6.8%</text></svg>
+              <svg class="ss-bars" style="width:100%;height:auto;display:block" viewBox="0 0 560 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="EPS QoQ Growth"><line class="ss-zero" x1="10" y1="178.0" x2="550" y2="178.0"/><text class="ss-xlab" x="77.5" y="276" text-anchor="middle">Q1 FY25</text><rect class="ss-pos" x="54.5" y="98.0" width="46" height="80.0"><title>Q1 FY25: +4.1%</title></rect><text class="ss-val" x="77.5" y="92.0" text-anchor="middle">+4.1%</text><text class="ss-xlab" x="212.5" y="276" text-anchor="middle">Q2 FY25</text><rect class="ss-neg" x="189.5" y="178.0" width="46" height="46.8"><title>Q2 FY25: -2.4%</title></rect><text class="ss-val" x="212.5" y="238.8" text-anchor="middle">-2.4%</text><text class="ss-xlab" x="347.5" y="276" text-anchor="middle">Q3 FY25</text><rect class="ss-pos" x="324.5" y="129.3" width="46" height="48.8"><title>Q3 FY25: +2.5%</title></rect><text class="ss-val" x="347.5" y="123.3" text-anchor="middle">+2.5%</text><text class="ss-xlab" x="482.5" y="276" text-anchor="middle">Q4 FY25</text><rect class="ss-pos" x="459.5" y="45.4" width="46" height="132.6"><title>Q4 FY25: +6.8%</title></rect><text class="ss-val" x="482.5" y="39.4" text-anchor="middle">+6.8%</text></svg>
             </div>
           </div>
 
@@ -7111,10 +7110,10 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
       +'<div class="sd-eps-chart-head">'+title+'<span class="sd-eps-chart-sub">'+sub+'</span></div>'
       +'<div class="sd-eps-no-data">Insufficient data</div></div>';
 
-    /* Tall bar chart with a "nice" scale and light horizontal gridlines.
-       The axis spans only the range the data needs (0 to the largest
-       gain, down to the largest fall), so bar differences stay visible. */
-    var W=560,H=290,PL=46,PR=10,PT=22,PB=34;
+    /* Tall bar chart, values printed on the bars, a single 0% baseline
+       (no gridlines or y-axis scale). The vertical range spans only what
+       the data needs (largest fall to largest gain), so differences show. */
+    var W=560,H=290,PL=10,PR=10,PT=22,PB=34;
     var CW=W-PL-PR,CH=H-PT-PB;
     var lo=0,hi=0;
     for(var bi=0;bi<bars.length;bi++){
@@ -7122,7 +7121,7 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
       if(v0<lo) lo=v0; if(v0>hi) hi=v0;
     }
     if(hi-lo<0.001){ hi=0.01; }
-    /* nice step: 1, 2, 2.5 or 5 × 10^k, aiming for about 5 gridlines */
+    /* round the range out to a 1/2/2.5/5 step so the value labels have room */
     var raw=(hi-lo)/5, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=mag;
     [1,2,2.5,5,10].some(function(m){ step=m*mag; return raw<=step; });
     var top=Math.ceil(hi/step-1e-9)*step, bot=Math.floor(lo/step+1e-9)*step;
@@ -7131,16 +7130,9 @@ function buildEpsGrowthCharts(data, secColor, sectorName){
     var zY=y(0);
     var gap=CW/bars.length;
     var bw=Math.max(8,Math.min(46,Math.floor(gap*0.56)));
-    var dec=step<0.01?1:0;
 
-    var svg='';
-    /* gridlines + y labels */
-    for(var t=bot;t<=top+1e-9;t+=step){
-      var gy=y(t).toFixed(1);
-      svg+='<line class="ss-grid'+(Math.abs(t)<1e-9?' ss-zero':'')+'" x1="'+PL+'" y1="'+gy+'" x2="'+(W-PR)+'" y2="'+gy+'"/>';
-      var lab=(t>1e-9?'+':'')+(Math.abs(t)<1e-9?'0':(t*100).toFixed(dec))+'%';
-      svg+='<text class="ss-ylab" x="'+(PL-8)+'" y="'+(+gy+4)+'" text-anchor="end">'+lab+'</text>';
-    }
+    /* 0% baseline only */
+    var svg='<line class="ss-zero" x1="'+PL+'" y1="'+zY.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+zY.toFixed(1)+'"/>';
     /* bars + x labels + value labels */
     for(var bi2=0;bi2<bars.length;bi2++){
       var b=bars[bi2];
