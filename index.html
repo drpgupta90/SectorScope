@@ -48,14 +48,14 @@ function ssLoadInter(){
 }
 function ssChromeColor(){
   var c=document.documentElement.classList;
-  if(c.contains('clean')) return c.contains('light')?'#f4f3ee':'#1f1e1d';
-  return c.contains('light')?'#eef1f8':'#080b12';
+  if(c.contains('clean')) return c.contains('light')?'#f5f4f0':'#0e1514';
+  return c.contains('light')?'#f5f4f0':'#0e1514';
 }
 (function(){try{if(localStorage.getItem('ss_style')==='clean'){document.documentElement.classList.add('clean');ssLoadInter();}}catch(e){}})();
 </script>
 <!-- ── SS-PWA: installable app metadata ── -->
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" id="ss-theme-color" content="#eef1f8">
+<meta name="theme-color" id="ss-theme-color" content="#f5f4f0">
 <script>(function(){try{var m=document.getElementById('ss-theme-color');
 if(m) m.setAttribute('content',ssChromeColor());}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -14044,9 +14044,9 @@ async function shareAISummary(sectorName){
      the screenshot ends up on. */
   /* Site faces, not the OS — see note in shareSummaryPdf. Barlow ships
      400-600, so bold headings use Barlow Condensed; numbers use JetBrains Mono. */
-  var SANS='"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  var COND='"Barlow Condensed","Bebas Neue",sans-serif';
-  var MONO='"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
+  var SANS='"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  var COND='"Libre Caslon Text",Georgia,serif';
+  var MONO='"Inter",-apple-system,"Segoe UI",sans-serif';
   var brandFont   = '700 64px '+COND;
   var titleFont   = '700 60px '+COND;
   var chipFont    = '600 22px '+MONO;
@@ -14113,7 +14113,7 @@ async function shareAISummary(sectorName){
   var ctx = canvas.getContext('2d');
 
   /* Background — theme-driven so dark-mode users get dark cards. */
-  ctx.fillStyle = isLight ? '#ffffff' : '#0b1220';
+  ctx.fillStyle = isLight ? '#f5f4f0' : '#0e1514';
   ctx.fillRect(0, 0, W, H);
 
   var cy = PAD;
@@ -14124,7 +14124,7 @@ async function shareAISummary(sectorName){
      Mirrors the h-brandmark SVG in the page header (x=0..90 covers the
      first 90/175 ≈ 51% of the text width). */
   ctx.font = brandFont;
-  ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
+  ctx.fillStyle = isLight ? '#1b1f1e' : '#e6ecea';
   ctx.fillText('SectorScope', PAD, cy);
   var brandTextW = ctx.measureText('SectorScope').width;
   cy += 64;
@@ -14142,15 +14142,15 @@ async function shareAISummary(sectorName){
   ctx.fillStyle = sec.color;
   ctx.fillRect(PAD, cy + 4, 6, 52);
   ctx.font = titleFont;
-  ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
+  ctx.fillStyle = isLight ? '#1b1f1e' : '#e6ecea';
   ctx.fillText('Nifty ' + sec.name, PAD + 18, cy);
   cy += 60;
   cy += 24;
 
   /* ── Section chip + divider */
   ctx.font = chipFont;
-  ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-  ctx.fillText('✨  AI SUMMARY', PAD, cy);
+  ctx.fillStyle = isLight ? '#5d6664' : '#9aa7a4';
+  ctx.fillText('AI Summary', PAD, cy);
   cy += 30;
   cy += 14;
   ctx.fillStyle = isLight ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.10)';
@@ -14184,7 +14184,7 @@ async function shareAISummary(sectorName){
     ctx.fillStyle = '#6366f1';
     ctx.fillRect(PAD, cy, 4, vBoxH);
     ctx.font = verdictFont;
-    ctx.fillStyle = isLight ? '#1e293b' : '#f1f5f9';
+    ctx.fillStyle = isLight ? '#1e293b' : '#e6ecea';
     var vy = cy + verdictPad;
     wrappedVerdict.forEach(function(line){
       ctx.fillText(line, PAD + verdictPad, vy);
@@ -14201,7 +14201,7 @@ async function shareAISummary(sectorName){
   cy += 20;
 
   ctx.font = footerFont;
-  ctx.fillStyle = isLight ? '#94a3b8' : '#64748b';
+  ctx.fillStyle = isLight ? '#9aa7a4' : '#64748b';
   ctx.textAlign = 'left';
   ctx.fillText('✦  Powered by Claude', PAD, cy);
   ctx.textAlign = 'right';
