@@ -1617,33 +1617,82 @@ html.light .cm-tooltip{background:rgba(255,255,255,.96);box-shadow:0 8px 24px rg
 .cm-checkbox-sw{font-family:var(--mono);font-size:.56rem;font-weight:700;color:#69f0ae;opacity:.6}
 .cm-checkbox.checked .cm-checkbox-sw{opacity:1}
 html.light .cm-checkbox-sw{color:#047857}
-/* PA_VIEW_V1: readings replace the chart; opened from the corner button */
-.cm-pa-btn{position:absolute;z-index:6;touch-action:manipulation;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.74rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.cm-pa-btn[hidden]{display:none}
-.cm-pa-btn:hover{border-color:var(--sub)}
-.cm-pa-btn:focus-visible,.pa-back:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+/* CHART_REDESIGN_V1 ── header quote + view tabs */
+#chart-modal .cm-title{flex:0 0 auto}
+.cm-quote{flex:1;display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap;overflow:hidden}
+.cm-q-px{font-family:var(--mono);font-size:1.12rem;font-weight:600;color:var(--txt)}
+.cm-q-chg{font-family:var(--mono);font-size:.76rem;font-weight:600;padding:2px 7px;border-radius:6px}
+.cm-q-chg.up{color:var(--chp-c);background:rgba(46,189,133,.12)}
+.cm-q-chg.dn{color:var(--exp-c);background:rgba(246,70,93,.12)}
+.cm-q-date{font-size:.74rem;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.cm-viewtabs{display:flex;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--bdr);flex-shrink:0}
+.cm-viewtabs button{padding:6px 14px;border:0;border-radius:7px;background:transparent;color:var(--sub);font-family:var(--body);font-size:.8rem;font-weight:600;cursor:pointer;line-height:1.1}
+.cm-viewtabs button.on{background:var(--bg3);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.cm-viewtabs button:focus-visible,.cm-readings-btn:focus-visible,.pa-back:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+/* toolbar */
+#chart-modal .cm-bar{gap:12px;padding:9px 20px}
+#chart-modal .cm-checkbox{border-radius:999px;padding:5px 11px;border:1px solid var(--bdr);color:var(--sub);font-size:.74rem}
+#chart-modal .cm-checkbox:hover{background:var(--bg2);color:var(--txt);opacity:1}
+#chart-modal .cm-checkbox.checked{background:var(--bg3);border-color:var(--sub);color:var(--txt)}
+#chart-modal .cm-checkbox.disabled{display:none}
+#chart-modal .cm-pill{padding:6px 9px;border-radius:7px;font-size:.68rem}
+#chart-modal .cm-pill.active{background:var(--txt);color:var(--bg)}
+#chart-modal .cm-seg{border-radius:8px;margin-left:0}
+#chart-modal .cm-seg button{padding:5px 10px;font-size:.74rem}
+.cm-range-sel{display:none;padding:6px 8px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg2);color:var(--txt);font-family:var(--mono);font-size:.72rem;font-weight:600}
+.cm-group-end{margin-left:auto}
+.cm-readings-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:var(--body);font-size:.76rem;font-weight:600;cursor:pointer;min-height:32px}
+.cm-readings-btn.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+#chart-modal.cm-pv .cm-date-input,#chart-modal.cm-pv .cm-arrow{display:none}
+#chart-modal.cm-pv #cm-metrics + .cm-divider{display:none}
+/* OHLC line above the plot (Price view) */
+.cm-ohlc{position:absolute;z-index:2;display:none;align-items:baseline;gap:12px;font-family:var(--mono);font-size:.7rem;color:var(--sub);white-space:nowrap;overflow:hidden;pointer-events:none}
+.cm-ohlc b{color:var(--txt);font-weight:600}
+.cm-ohlc i{font-style:normal;color:var(--txt)}
+.cm-ohlc em{font-style:normal;margin-left:auto;font-family:var(--body);font-size:.66rem;letter-spacing:.5px;text-transform:uppercase;color:var(--ghost)}
+/* readings: phone swap (pa-on) and wide side panel (pa-side) */
 .cm-pa{position:absolute;left:0;right:0;bottom:0;top:0;display:none;padding:14px 18px 18px;background:var(--bg2);box-sizing:border-box;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cm-body.pa-on .cm-pa{display:block}
-.pa-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.pa-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.76rem;font-weight:600;cursor:pointer}
-.pa-back:hover{border-color:var(--sub)}
-.pa-title{font-family:var(--cond);font-size:1.15rem;font-weight:700;color:var(--txt)}
+.cm-body.pa-side .cm-pa{display:block;left:auto;width:320px;border-left:1px solid var(--bdr);padding:16px 18px}
+.cm-body.pa-side .cm-canvas-wrap{right:320px}
+.pa-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pa-back{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.76rem;font-weight:600;cursor:pointer}
+.pa-title{font-family:var(--cond);font-size:1.12rem;font-weight:700;color:var(--txt)}
 .pa-asof{font-size:.7rem;color:var(--sub)}
 .pa-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.pa-tile{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:5px}
-.pa-lbl{font-size:.62rem;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
-.pa-head{font-family:var(--cond);font-size:1.3rem;font-weight:700;color:var(--txt);line-height:1.2}
-.pa-head small{font-size:.74rem;color:var(--sub);font-weight:600}
-.pa-sub{font-size:.76rem;color:var(--sub);line-height:1.45}
-.pa-note{font-size:.66rem;color:var(--ghost);line-height:1.4;margin-top:2px}
-.pa-bar{position:relative;height:6px;border-radius:3px;margin:6px 0 2px;background:linear-gradient(90deg,var(--exp-c),var(--neu-c),var(--chp-c));opacity:.85}
+.cm-body.pa-side .pa-tiles{display:flex;flex-direction:column;gap:0}
+.pa-tile{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cm-body.pa-side .pa-tile{background:transparent;border:0;border-bottom:1px solid var(--bdr);border-radius:0;padding:12px 0}
+.pa-lbl{font-size:.62rem;color:var(--sub);text-transform:uppercase;letter-spacing:.7px}
+.pa-head{font-family:var(--cond);font-size:1.32rem;font-weight:700;color:var(--txt);line-height:1.15}
+.pa-head small{font-family:var(--body);font-size:.72rem;color:var(--sub);font-weight:600;margin-left:3px}
+.pa-sub{font-size:.76rem;color:var(--sub);line-height:1.5}
+.pa-note{font-size:.66rem;color:var(--ghost)}
+.pa-bar{position:relative;height:6px;border-radius:3px;margin:8px 0 4px;background:var(--bg3)}
+.pa-bar span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,rgba(246,70,93,.55),rgba(245,197,66,.6),rgba(46,189,133,.85))}
 .pa-bar i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--txt)}
-.pa-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:var(--sub)}
-.pa-lv{display:grid;grid-template-columns:78px 1fr auto;gap:8px;font-size:.76rem;line-height:1.7;align-items:baseline}
+.pa-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.64rem;color:var(--sub)}
+.pa-lvs{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
+.pa-lv{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:.78rem;line-height:1.6;align-items:baseline}
 .pa-lv b{font-family:var(--mono);font-weight:600;color:var(--txt)}
-.pa-lv em{font-style:normal;font-family:var(--mono);color:var(--sub)}
-.pa-r{color:var(--exp-c);font-weight:600}.pa-s{color:var(--chp-c);font-weight:600}
+.pa-lv em{font-style:normal;font-family:var(--mono);color:var(--sub);min-width:52px;text-align:right}
+.pa-r{color:#ff8a65}.pa-s{color:#8b93ff}.pa-h52{color:#f5c542}
+html.light .pa-r{color:#c2410c}html.light .pa-s{color:#5b5bd6}html.light .pa-h52{color:#b7791f}
 .pa-foot{margin:12px 0 0;font-size:.66rem;color:var(--ghost)}
+@media(max-width:860px){
+  .cm-q-date{display:none}
+  .cm-viewtabs button{padding:6px 11px;font-size:.76rem}
+}
+@media(max-width:680px),(max-height:500px){
+  #chart-modal .cm-pill{display:none}
+  .cm-range-sel{display:inline-block}
+  /* the bar scrolls sideways here: keep Readings first so it's never off-screen */
+  .cm-group-end{order:-1;margin-left:0}
+  .cm-quote{gap:7px}.cm-q-px{font-size:.92rem}.cm-q-chg{font-size:.68rem;padding:2px 5px}
+  .cm-ohlc{font-size:.62rem;gap:8px}.cm-ohlc em{display:none}
+}
+@media(max-width:480px){.cm-q-chg{display:none}}
+@media(max-width:430px){.cm-quote{visibility:hidden}}
 @media(max-width:560px){.cm-pa{padding:10px 12px 14px}.pa-tiles{grid-template-columns:1fr}}
 @media(max-height:500px){
   /* phones in landscape are wider than 680px but short: use the same
@@ -1653,6 +1702,7 @@ html.light .cm-checkbox-sw{color:#047857}
   .cm-bar::-webkit-scrollbar{display:none}
   .cm-group{flex-wrap:nowrap;flex-shrink:0}
   .cm-divider{display:none}
+  .cm-header{padding:6px 12px}
   .cm-pa{padding:10px 14px 14px}
   .pa-top{margin-bottom:8px}
   .pa-tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
@@ -3423,6 +3473,12 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
   <div class="cm-header">
     <div class="cm-color-bar" id="cm-color-bar"></div>
     <div class="cm-title" id="cm-title">—</div>
+    <!-- CHART_REDESIGN_V1: quote + view switch -->
+    <div class="cm-quote" id="cm-quote"></div>
+    <div class="cm-viewtabs" role="tablist" aria-label="Chart view" id="cm-viewtabs">
+      <button type="button" role="tab" data-view="valuation" onclick="cmSetView('valuation')">Valuation</button>
+      <button type="button" role="tab" data-view="price" onclick="cmSetView('price')">Price</button>
+    </div>
     <button class="cm-icon-btn" onclick="cmExportPNG()" aria-label="Save chart as PNG" title="Save as PNG">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 1.5v8.5m0 0L4.5 6.5M8 10l3.5-3.5M2.5 12.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
@@ -3444,10 +3500,11 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
         <span class="cm-arrow">→</span>
         <input type="date" id="cm-date-to" class="cm-date-input" aria-label="To date">
       </div>
+      <div class="cm-group cm-group-end" id="cm-extra"></div>
     </div>
     <div class="cm-canvas-wrap" id="cm-canvas-wrap">
       <canvas id="cm-canvas" class="cm-canvas"></canvas>
-      <button type="button" class="cm-pa-btn" id="cm-pa-btn" hidden onpointerdown="event.stopPropagation()" onclick="paToggleView(true)" aria-label="Show price action readings instead of the chart"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h8"></path></svg>Price action</button>
+      <div class="cm-ohlc" id="cm-ohlc" aria-live="off"></div>
       <div class="cm-drag-rect" id="cm-drag-rect"></div>
       <div class="cm-crosshair" id="cm-crosshair"></div>
       <div class="cm-dot cm-dot-left"  id="cm-dot-left"></div>
@@ -8687,7 +8744,10 @@ var CM_STATE={sector:null,metrics:[],range:'3Y',from:null,to:null,showMedian:tru
   /* pa: price style + price-action overlays (session-sticky) */
   priceStyle:'line',showLevels:false,showSwings:false,
   /* PA_VIEW_V1: true while the price-action readings replace the chart */
-  paView:false};
+  paView:false,
+  /* CHART_REDESIGN_V1: 'valuation' | 'price'; metrics to restore when
+     leaving Price; readings side panel open on wide screens */
+  view:'valuation', valMetrics:null, readings:true};
 var CM_DRAW=null;  /* set by cmDrawCanvas, consumed by hover handler */
 var CM_DRAG=null;  /* { active, startX, currentX } during a zoom drag */
 
@@ -8782,7 +8842,10 @@ function openChartModal(sectorName, opts){
   CM_STATE.showMedian=false;
   CM_STATE.showBands=false;
   CM_STATE.paView=false;
+  CM_STATE.view='valuation';
+  CM_STATE.valMetrics=CM_STATE.metrics.slice();
   if(opts&&opts.pa){
+    CM_STATE.view='price';
     CM_STATE.metrics=['cls']; CM_STATE.priceStyle='candles';
     CM_STATE.showLevels=true; CM_STATE.showSwings=true; CM_STATE.range='6M';
   }
@@ -8992,7 +9055,7 @@ function cmRenderControls(){
      switching it on adds Price to the plotted metrics if it isn't there. */
   oRow.insertAdjacentHTML('beforeend',
     '<label class="cm-checkbox'+(CM_STATE.showStages?' checked':'')+'" data-stage="1" title="Weinstein stages on weekly closes: 30-week average, its direction, and Mansfield relative strength vs Nifty 50. Band = this sector\'s typical weekly move.">'
-      +'<span class="cm-checkbox-stage"></span>Weinstein stages'
+      +'<span class="cm-checkbox-stage"></span>Stages'
     +'</label>');
   oRow.querySelector('[data-stage]').addEventListener('click',function(){
     CM_STATE.showStages=!CM_STATE.showStages;
@@ -9017,7 +9080,7 @@ function cmRenderControls(){
     +'</span>');
   oRow.insertAdjacentHTML('beforeend',
     '<label class="cm-checkbox'+(CM_STATE.showLevels&&paCls?' checked':'')+'" data-pa="levels" title="Prices the index turned at three or more times in the past year, plus the 52-week high and low">'
-      +'<span class="cm-checkbox-lv"></span>Key levels</label>'
+      +'<span class="cm-checkbox-lv"></span>Levels</label>'
     +'<label class="cm-checkbox'+(CM_STATE.showSwings&&paCls?' checked':'')+'" data-pa="swings" title="Swing highs and lows on the candles: HH higher high · HL higher low · LH lower high · LL lower low">'
       +'<span class="cm-checkbox-sw">HH</span>Swings</label>');
   function paEnsureCls(){
@@ -9047,7 +9110,17 @@ function cmRenderControls(){
     var active=(CM_STATE.range===r&&!CM_STATE.from);
     rHtml+='<button class="cm-pill'+(active?' active':'')+'" data-range="'+r+'">'+r+'</button>';
   });
+  /* CHART_REDESIGN_V1: phones get one select instead of eight pills */
+  rHtml+='<select class="cm-range-sel" aria-label="Range">'
+    +CM_RANGES.map(function(r){ return '<option value="'+r+'"'+((CM_STATE.range===r&&!CM_STATE.from)?' selected':'')+'>'+r+'</option>'; }).join('')
+    +(CM_STATE.from?'<option selected>Custom</option>':'')+'</select>';
   rRow.innerHTML=rHtml;
+  rRow.querySelector('.cm-range-sel').addEventListener('change',function(){
+    if(CM_RANGES.indexOf(this.value)<0) return;
+    CM_STATE.range=this.value; CM_STATE.from=null; CM_STATE.to=null;
+    cmRenderControls(); cmRenderChart();
+  });
+  cmApplyViewControls(mRow, oRow);
   rRow.querySelectorAll('.cm-pill').forEach(function(el){
     el.addEventListener('click',function(){
       CM_STATE.range=this.dataset.range;
@@ -9763,7 +9836,7 @@ function paToneColor(t){
 
 /* ── Chart: candle building + drawing ── */
 function paCandleAxis(leftKey,rightKey){
-  if(CM_STATE.priceStyle!=='candles') return null;
+  if(CM_STATE.priceStyle!=='candles'||CM_STATE.view!=='price') return null;
   return leftKey==='cls'?'L':(rightKey==='cls'?'R':null);
 }
 /* Daily candles up to ~300 bars, else weekly, else monthly. A period's
@@ -9790,8 +9863,8 @@ function paBuildCandles(rows){
 function paDrawCandles(ctx, rows, xPx, mapY, g){
   var cd=paBuildCandles(rows), list=cd.list;
   if(!list.length) return null;
-  var upC=g.isLight?'#0d9488':'#26a69a', dnC=g.isLight?'#dc2626':'#ef5350', bg=g.isLight?'#ffffff':'#0d1120';
-  var slot=g.pw/Math.max(1,list.length), w=Math.max(1,Math.min(14,slot*0.64));
+  var upC=g.isLight?'#0f9d6e':'#2ebd85', dnC=g.isLight?'#e0364d':'#f6465d';
+  var slot=g.pw/Math.max(1,list.length), w=Math.max(1,Math.min(12,slot*0.7));
   ctx.save(); ctx.beginPath(); ctx.rect(g.ml,g.mt,g.pw,g.ph); ctx.clip();
   /* close-only periods as a thin line, so long ranges stay continuous */
   ctx.strokeStyle=g.isLight?'rgba(71,85,105,.7)':'rgba(203,213,225,.55)'; ctx.lineWidth=1.2;
@@ -9808,59 +9881,139 @@ function paDrawCandles(ctx, rows, xPx, mapY, g){
     var yo=mapY(c.o), yc=mapY(c.c), top=Math.min(yo,yc), h=Math.max(1,Math.abs(yo-yc));
     ctx.strokeStyle=col; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x,mapY(c.h)); ctx.lineTo(x,top); ctx.moveTo(x,top+h); ctx.lineTo(x,mapY(c.l)); ctx.stroke();
-    if(w<3){ ctx.fillStyle=col; ctx.fillRect(x-w/2,top,w,h); continue; }
-    if(up){ ctx.fillStyle=bg; ctx.fillRect(x-w/2,top,w,h); ctx.strokeRect(x-w/2+0.5,top+0.5,w-1,Math.max(0,h-1)); }
-    else { ctx.fillStyle=col; ctx.fillRect(x-w/2,top,w,h); }
+    /* CHART_REDESIGN_V1: solid bodies both ways */
+    ctx.fillStyle=col; ctx.fillRect(Math.round(x-w/2),top,Math.max(1,Math.round(w)),h);
   }
   ctx.restore();
   return cd;
 }
-/* Key levels (current, from paRead) + swing labels on the visible candles. */
+/* Key levels, last price and swing labels (CHART_REDESIGN_V1).
+   Levels: nearest resistance above, the two nearest supports below, and
+   the 52-week high — each a thin line, a faint band, a small label and a
+   tag on the price axis. Swing labels are kept sparse. */
+function paLevelsToShow(r){
+  if(!r) return [];
+  var out=[], C=r.close;
+  if(r.resist&&!r.resist.is52) out.push({v:r.resist.v, kind:'res', txt:'RESISTANCE · '+r.resist.n+'×'});
+  r.support.forEach(function(s){ if(!s.is52) out.push({v:s.v, kind:'sup', txt:'SUPPORT · '+s.n+'×'}); });
+  out.push({v:r.range52.hi, kind:'hi', txt:'52-WEEK HIGH'});
+  return out;
+}
+function paAxisTagValues(rows){
+  var vals=[];
+  var last=rows&&rows.length?rows[rows.length-1].price:null;
+  if(last>0) vals.push(last);
+  if(CM_STATE.showLevels&&userIsSubscribed()){
+    try{ paLevelsToShow(paRead(CM_STATE.sector)).forEach(function(l){ vals.push(l.v); }); }catch(e){}
+  }
+  return vals;
+}
+function paAxisTag(ctx, g, y, txt, fill, stroke, textCol){
+  if(!g.pv) return;
+  var x=g.W-g.mr+3, w=g.mr-8, h=18;
+  ctx.save();
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x,y-h/2,w,h,4); else ctx.rect(x,y-h/2,w,h);
+  ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
+  ctx.fillStyle=textCol; ctx.font='600 10.5px ui-monospace,Menlo,monospace';
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(txt,x+6,y+0.5);
+  ctx.restore();
+}
 function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
   var r=paRead(CM_STATE.sector);
+  var bgCol=g.isLight?'#ffffff':'#0d1120';
   ctx.save(); ctx.beginPath(); ctx.rect(g.ml,g.mt,g.pw,g.ph); ctx.clip();
-  ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textBaseline='bottom'; ctx.textAlign='left';
+  var tags=[];
   if(CM_STATE.showLevels&&r){
-    var lvCol=g.isLight?'rgba(79,70,229,.75)':'rgba(165,180,252,.7)';
-    var hiCol=g.isLight?'rgba(180,83,9,.8)':'rgba(255,215,64,.7)';
-    var lines=r.levels.map(function(l){return {v:l.v, col:lvCol, dash:[5,4], txt:paNum(l.v)+' · '+l.n+'×'};});
-    lines.push({v:r.range52.hi, col:hiCol, dash:[2,3], txt:'52W HIGH '+paNum(r.range52.hi)});
-    lines.push({v:r.range52.lo, col:hiCol, dash:[2,3], txt:'52W LOW '+paNum(r.range52.lo)});
-    /* draw high-to-low so a label is skipped (line kept) when it would
-       overlap the one above it — long ranges squeeze levels together */
-    var lastLblY=-99;
-    lines.sort(function(a,b){return b.v-a.v;}).forEach(function(l){
+    var lvCol=g.isLight?'#5b5bd6':'#8b93ff', hiCol=g.isLight?'#b7791f':'#f5c542', resCol=g.isLight?'#c2410c':'#ff8a65';
+    paLevelsToShow(r).forEach(function(l){
       if(!(l.v>axisRng[0]&&l.v<axisRng[1])) return;
+      var col=l.kind==='hi'?hiCol:(l.kind==='res'?resCol:lvCol);
       var y=Math.round(mapY(l.v))+0.5;
-      ctx.strokeStyle=l.col; ctx.setLineDash(l.dash); ctx.lineWidth=1;
+      if(l.kind!=='hi'){
+        var band=Math.abs(mapY(l.v*0.996)-mapY(l.v*1.004))/2;
+        ctx.globalAlpha=g.isLight?0.08:0.09; ctx.fillStyle=col; ctx.fillRect(g.ml,y-band,g.pw,band*2); ctx.globalAlpha=1;
+      }
+      ctx.strokeStyle=col; ctx.globalAlpha=0.6; ctx.lineWidth=1;
+      ctx.setLineDash(l.kind==='hi'?[1,3]:[]);
       ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke();
-      ctx.setLineDash([]);
-      if(y-lastLblY<12) return;
-      ctx.fillStyle=l.col; ctx.fillText(l.txt,g.ml+5,y-2); lastLblY=y;
+      ctx.setLineDash([]); ctx.globalAlpha=0.9;
+      ctx.fillStyle=col; ctx.font='9.5px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+      /* near the top edge the label goes under its line so it isn't clipped */
+      if(y-g.mt<16){ ctx.textBaseline='top'; ctx.fillText(l.txt, g.ml+6, y+4); }
+      else ctx.fillText(l.txt, g.ml+6, y-4);
+      ctx.globalAlpha=1;
+      tags.push({y:y, txt:paNum(l.v), fill:bgCol, stroke:col, col:col});
     });
   }
   if(CM_STATE.showSwings&&cd&&cd.list.length>12){
     var bars=cd.list.map(function(c){return {h:c.h,l:c.l};});
-    var k=cd.per==='day'?5:3, piv=paPivots(bars,k,0);
-    /* thin out on long daily windows so labels don't collide */
-    while(piv.length>28&&k<12){ k+=2; piv=paPivots(bars,k,0); }
-    var lastH=null,lastL=null, up=g.isLight?'#047857':'#69f0ae', dn=g.isLight?'#c2410c':'#ff7043';
-    ctx.font='bold 9px ui-monospace,Menlo,monospace'; ctx.textAlign='center';
+    var k=cd.per==='day'?6:3, piv=paPivots(bars,k,0);
+    while(piv.length>22&&k<14){ k+=2; piv=paPivots(bars,k,0); }
+    var lastH=null,lastL=null, up=g.isLight?'#047857':'#5fd4a2', dn=g.isLight?'#c2410c':'#ff8a7a';
+    ctx.font='600 9px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.globalAlpha=0.9;
     piv.forEach(function(p){
       var c=cd.list[p.i], lab=null;
       if(p.t==='H'){ if(lastH!=null) lab=p.v>lastH?'HH':'LH'; lastH=p.v; }
       else { if(lastL!=null) lab=p.v>lastL?'HL':'LL'; lastL=p.v; }
       if(!lab) return;
       ctx.fillStyle=(lab==='HH'||lab==='HL')?up:dn;
-      if(p.t==='H'){ ctx.textBaseline='bottom'; ctx.fillText(lab,xPx(c.t),mapY(p.v)-3); }
-      else { ctx.textBaseline='top'; ctx.fillText(lab,xPx(c.t),mapY(p.v)+3); }
+      if(p.t==='H'){ ctx.textBaseline='bottom'; ctx.fillText(lab,xPx(c.t),mapY(p.v)-4); }
+      else { ctx.textBaseline='top'; ctx.fillText(lab,xPx(c.t),mapY(p.v)+4); }
     });
+    ctx.globalAlpha=1;
   }
-  /* period caption, top-left of the plot */
-  ctx.font='9px ui-monospace,Menlo,monospace'; ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillStyle=g.isLight?'rgba(71,85,105,.8)':'rgba(148,163,184,.75)';
-  if(cd&&!cd.lineMode) ctx.fillText({day:'DAILY',week:'WEEKLY',month:'MONTHLY'}[cd.per]+' CANDLES',g.ml+6+(paViewAvailable()?132:0),g.mt+(paViewAvailable()?16:6));
+  /* last price: dashed line in the last candle's colour */
+  var rowsL=(CM_DRAW&&CM_DRAW.rowsRef)||null, lastRow=null;
+  if(cd&&cd.list.length){ var lc=cd.list[cd.list.length-1]; lastRow={c:lc.c, up:lc.c>=lc.o}; }
+  if(g.pv&&lastRow){
+    var upC=g.isLight?'#0f9d6e':'#2ebd85', dnC=g.isLight?'#e0364d':'#f6465d', lcCol=lastRow.up?upC:dnC;
+    var yl=Math.round(mapY(lastRow.c))+0.5;
+    ctx.strokeStyle=lcCol; ctx.globalAlpha=0.55; ctx.setLineDash([2,3]);
+    ctx.beginPath(); ctx.moveTo(g.ml,yl); ctx.lineTo(g.ml+g.pw,yl); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    tags.push({y:yl, txt:paNum(lastRow.c), fill:lcCol, stroke:null, col:'#ffffff', last:true});
+  }
   ctx.restore();
+  /* axis tags sit outside the clip, in the right margin; last price on top */
+  tags.sort(function(a,b){return (a.last?1:0)-(b.last?1:0);}).forEach(function(t){
+    paAxisTag(ctx,g,t.y,t.txt,t.fill,t.stroke,t.col);
+  });
+}
+/* OHLC line above the plot (Price view). t=null → last candle. */
+function paLegend(t){
+  var el=document.getElementById('cm-ohlc'); if(!el) return;
+  var d=CM_DRAW;
+  if(!d||d.view!=='price'){ el.style.display='none'; return; }
+  el.style.display='flex';
+  el.style.left=(d.ml+2)+'px'; el.style.top=(d.mt-26)+'px'; el.style.right=(d.mr+2)+'px';
+  var rows=d.rowsRef||[]; if(!rows.length){ el.innerHTML=''; return; }
+  var i=rows.length-1;
+  if(t!=null){
+    var lo=0,hi=rows.length-1;
+    while(lo<hi){ var m=(lo+hi)>>1; if(new Date(rows[m].date).getTime()<t) lo=m+1; else hi=m; }
+    i=lo;
+  }
+  var cd=d.candles, c=null, per='';
+  if(cd&&cd.per!=='day'){
+    var tt=t!=null?t:new Date(rows[i].date).getTime();
+    for(var j=0;j<cd.list.length;j++){ if(cd.list[j].t1>=tt){ c=cd.list[j]; break; } }
+    if(!c) c=cd.list[cd.list.length-1];
+    per=cd.per==='week'?'Week of ':'';
+  }
+  var r=rows[i], prev=i>0?rows[i-1]:null;
+  var o=c?c.o:r.open, h=c?c.h:r.high, l=c?c.l:r.low, cl=c?c.c:r.price, pc=c?c.pc:(prev?prev.price:NaN);
+  var dt=new Date(c?c.t0:r.date), mons=PA_MON;
+  var dateTxt=c&&cd.per==='month'?(mons[dt.getMonth()]+' '+dt.getFullYear()):(per+dt.getDate()+' '+mons[dt.getMonth()]+' '+dt.getFullYear());
+  var chg=(pc>0&&cl>0)?(cl/pc-1)*100:NaN;
+  var f=function(v){ return (v>0)?v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'; };
+  var has=o>0&&h>0&&l>0;
+  el.innerHTML='<b>'+dateTxt+'</b>'
+    +(has?'<span>O <i>'+f(o)+'</i></span><span>H <i>'+f(h)+'</i></span><span>L <i>'+f(l)+'</i></span>':'')
+    +'<span>C <i>'+f(cl)+'</i></span>'
+    +(isFinite(chg)?'<span style="color:'+(chg>=0?'var(--chp-c)':'var(--exp-c)')+'">'+paPct(chg,2)+'</span>':'')
+    +'<em>'+(cd?{day:'Daily',week:'Weekly',month:'Monthly'}[cd.per]+' candles':'Close')+'</em>';
 }
 /* Hover: OHLC of the candle under the cursor */
 function paTooltipRows(t){
@@ -9878,63 +10031,117 @@ function paTooltipRows(t){
 }
 
 /* ── Strip under the chart ── */
-/* PA_VIEW_V1 — readings are a view that replaces the chart, opened from
-   a corner button. The button shows only while Price is plotted and Key
-   levels or Swings is on, i.e. when the user is reading price action. */
+/* PA_VIEW_V1 + CHART_REDESIGN_V1 — readings. Wide screens: a side panel
+   beside the chart (toggled by the toolbar's Readings button). Phones:
+   the same button swaps the chart for the readings. */
 function paViewAvailable(){
-  return CM_STATE.metrics.indexOf('cls')>=0 && (CM_STATE.showLevels||CM_STATE.showSwings) && userIsSubscribed();
+  return CM_STATE.view==='price' && userIsSubscribed();
 }
+function paWide(){ return window.innerWidth>=1000 && window.innerHeight>520; }
 function paToggleView(on){
   CM_STATE.paView=!!on;
-  cmRenderChart();
-  var t=document.getElementById(on?'cm-pa-back':'cm-pa-btn');
+  cmRenderControls(); cmRenderChart();
+  var t=document.getElementById(on?'cm-pa-back':'cm-readings-btn');
   if(t){ try{ t.focus({preventScroll:true}); }catch(e){} }
 }
-function paPlaceBtn(){
-  var btn=document.getElementById('cm-pa-btn');
-  if(!btn||btn.hidden||!CM_DRAW) return;
-  btn.style.left=(CM_DRAW.ml+8)+'px';
-  btn.style.top =(CM_DRAW.mt+8)+'px';
-}
+function paPlaceBtn(){ /* the in-plot button was removed in CHART_REDESIGN_V1 */ }
 function paRenderStrip(){
-  var body=document.querySelector('#chart-modal .cm-body'), el=document.getElementById('cm-pa'), btn=document.getElementById('cm-pa-btn');
+  var body=document.querySelector('#chart-modal .cm-body'), el=document.getElementById('cm-pa');
   if(!body||!el) return;
   var r=paViewAvailable()?paRead(CM_STATE.sector):null;
-  if(!r) CM_STATE.paView=false;
-  if(btn) btn.hidden=!r||CM_STATE.paView;
-  body.classList.toggle('pa-on',!!r&&CM_STATE.paView);
-  if(!r||!CM_STATE.paView){ el.innerHTML=''; return; }
+  var wide=paWide();
+  if(!r||wide) CM_STATE.paView=false;
+  var side=!!r&&wide&&CM_STATE.readings, over=!!r&&!wide&&CM_STATE.paView;
+  body.classList.toggle('pa-side',side);
+  body.classList.toggle('pa-on',over);
+  if(!side&&!over){ el.innerHTML=''; return; }
   var bar=document.querySelector('#chart-modal .cm-bar');
   el.style.top=((bar&&bar.offsetHeight)||0)+'px';
-  var tile=function(lbl,head,tone,sub){
-    return '<div class="pa-tile"><div class="pa-lbl">'+lbl+'</div>'
-      +'<div class="pa-head" style="color:'+paToneColor(tone)+'">'+head+'</div>'
-      +'<div class="pa-sub">'+sub+'</div></div>';
-  };
   var g=r.range52, s=r.structure, v=r.vol, ses=r.session;
-  var bar52='<div class="pa-bar"><i style="left:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></i></div>'
-    +'<div class="pa-ends"><span>'+paNum(g.lo)+'</span><span>'+paNum(g.hi)+'</span></div>';
-  var lv='';
-  if(!r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>none</b><em>at 52W high</em></div>';
-  if(r.resist) lv+='<div class="pa-lv"><span class="pa-r">Resistance</span><b>'+paNum(r.resist.v)+'</b><em>'+paPct((r.resist.v/r.close-1)*100)+'</em></div>';
-  r.support.forEach(function(sp){ lv+='<div class="pa-lv"><span class="pa-s">Support</span><b>'+paNum(sp.v)+'</b><em>'+paPct((sp.v/r.close-1)*100)+'</em></div>'; });
-  if(!r.support.length) lv+='<div class="pa-sub">No repeated turning points below the price in the last year.</div>';
+  var sec=function(lbl,head,tone,sub,extra){
+    return '<section class="pa-tile"><div class="pa-lbl">'+lbl+'</div>'
+      +(head?'<div class="pa-head" style="color:'+paToneColor(tone)+'">'+head+'</div>':'')
+      +(extra||'')+(sub?'<div class="pa-sub">'+sub+'</div>':'')+'</section>';
+  };
+  var bar52='<div class="pa-bar"><span style="width:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></span><i style="left:'+Math.max(0,Math.min(100,g.pos)).toFixed(1)+'%"></i></div>'
+    +'<div class="pa-ends"><span>'+paNum(g.lo)+'</span><span>'+(g.offHigh>-0.05?'at high':paPct(g.offHigh)+' from high')+'</span><span>'+paNum(g.hi)+'</span></div>';
+  var lv='<div class="pa-lvs">';
+  lv+='<div class="pa-lv"><span class="pa-h52">52-week high</span><b>'+paNum(g.hi)+'</b><em>'+(g.offHigh>-0.05?'at high':paPct((g.hi/r.close-1)*100))+'</em></div>';
+  if(r.resist&&!r.resist.is52) lv+='<div class="pa-lv"><span class="pa-r">Resistance · '+r.resist.n+'×</span><b>'+paNum(r.resist.v)+'</b><em>'+paPct((r.resist.v/r.close-1)*100)+'</em></div>';
+  r.support.forEach(function(sp){ lv+='<div class="pa-lv"><span class="pa-s">'+(sp.is52?'52-week low':'Support · '+sp.n+'×')+'</span><b>'+paNum(sp.v)+'</b><em>'+paPct((sp.v/r.close-1)*100)+'</em></div>'; });
+  lv+='</div>';
   el.innerHTML='<div class="pa-top">'
-      +'<button type="button" class="pa-back" id="cm-pa-back" onclick="paToggleView(false)">'
-        +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Back to chart</button>'
-      +'<span class="pa-title">Price action</span>'
-      +'<span class="pa-asof">as of '+fmtDate(r.asOf)+' close</span></div>'
+      +(over?'<button type="button" class="pa-back" id="cm-pa-back" onclick="paToggleView(false)">'
+        +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Chart</button>':'')
+      +'<span class="pa-title">Readings</span>'
+      +'<span class="pa-asof">daily · '+fmtDate(r.asOf)+' close</span></div>'
     +'<div class="pa-tiles">'
-      +tile('Structure', s.label, s.tone, s.text)
-      +'<div class="pa-tile"><div class="pa-lbl">52-week range</div><div class="pa-head">'+Math.round(g.pos)+'% <small>of range</small></div>'+bar52
-        +'<div class="pa-sub">'+(g.offHigh>-0.05?'At the 52-week high':Math.abs(g.offHigh).toFixed(1)+'% below the 52-week high')+'</div></div>'
-      +'<div class="pa-tile"><div class="pa-lbl">Nearest levels</div>'+lv
-        +'<div class="pa-note">Prices the index turned at three or more times in the past year.</div></div>'
-      +(v?tile('Volatility', v.label, v.tone, '14-day average daily range '+v.atr.toFixed(2)+'%, '+v.ratio.toFixed(1)+'× its 1-year norm of '+v.med.toFixed(2)+'%'+(v.closeBased?' (close-to-close)':'')+'.')
-         :tile('Volatility','—','na','Not enough history.'))
-      +tile('Last session', ses.label, ses.tone, ses.text)
+      +sec('Structure', s.label, s.tone, s.text)
+      +sec('52-week range', Math.round(g.pos)+'<small>% of range</small>', 'na', '', bar52)
+      +sec('Nearest levels', '', 'na', '<span class="pa-note">Levels are prices the index turned at three or more times in the past year.</span>', lv)
+      +(v?sec('Volatility', v.label, v.tone, v.atr.toFixed(2)+'% average daily range, '+v.ratio.toFixed(1)+'× its 1-year norm'+(v.closeBased?' (close-to-close)':'')+'.')
+         :sec('Volatility','—','na','Not enough history.'))
+      +sec('Last session', ses.label, ses.tone, ses.text)
     +'</div>'
     +'<p class="pa-foot">Describes what price has done. Not a forecast or advice.</p>';
+}
+
+/* CHART_REDESIGN_V1 — view switch, header quote, per-view toolbar */
+function cmSetView(v){
+  if(v===CM_STATE.view) return;
+  if(v==='price'){
+    CM_STATE.valMetrics=CM_STATE.metrics.slice();
+    CM_STATE.metrics=['cls'];
+    if(CM_STATE.priceStyle!=='line') CM_STATE.priceStyle='candles';
+  } else {
+    var back=(CM_STATE.valMetrics||[]).filter(function(k){return CM_METRICS[k];});
+    CM_STATE.metrics=back.length?back:cmDefaultMetrics(CM_STATE.sector);
+    CM_STATE.showStages=false;
+  }
+  CM_STATE.view=v; CM_STATE.paView=false;
+  cmRenderControls(); cmRenderChart();
+}
+function cmRenderQuote(){
+  var el=document.getElementById('cm-quote'); if(!el) return;
+  var rows=dataCache[CM_STATE.sector]||[];
+  var i=rows.length-1; while(i>0&&!(rows[i].price>0)) i--;
+  var j=i-1; while(j>0&&!(rows[j].price>0)) j--;
+  if(i<1){ el.innerHTML=''; return; }
+  var p=rows[i].price, pc=rows[j].price, ch=p-pc, pct=(p/pc-1)*100, up=ch>=0;
+  var d=new Date(rows[i].date);
+  el.innerHTML='<span class="cm-q-px">'+p.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>'
+    +'<span class="cm-q-chg '+(up?'up':'dn')+'">'+(up?'+':'−')+Math.abs(ch).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})
+    +' · '+(up?'+':'−')+Math.abs(pct).toFixed(2)+'%</span>'
+    +'<span class="cm-q-date">'+d.getDate()+' '+PA_MON[d.getMonth()]+' close</span>';
+}
+function cmApplyViewControls(mRow, oRow){
+  var pv=CM_STATE.view==='price';
+  document.querySelectorAll('#cm-viewtabs [data-view]').forEach(function(b){
+    var on=b.dataset.view===CM_STATE.view;
+    b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+  });
+  var chart=document.getElementById('chart-modal'); if(chart) chart.classList.toggle('cm-pv',pv);
+  mRow.style.display=pv?'none':'';
+  oRow.querySelectorAll('[data-overlay]').forEach(function(el){ el.style.display=pv?'none':''; });
+  oRow.querySelectorAll('[data-stage],[data-pa]').forEach(function(el){ el.style.display=pv?'':'none'; });
+  var seg=mRow.querySelector('.cm-seg');
+  if(seg){ if(pv) oRow.insertBefore(seg, oRow.firstChild); else seg.style.display='none'; }
+  /* valuation view: Price stays available as a line next to a metric */
+  var ex=document.getElementById('cm-extra');
+  if(ex){
+    if(pv&&userIsSubscribed()){
+      var wide=paWide(), pressed=wide?CM_STATE.readings:CM_STATE.paView;
+      ex.innerHTML='<button type="button" class="cm-readings-btn'+(pressed?' on':'')+'" id="cm-readings-btn" aria-pressed="'+pressed+'">'
+        +'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'
+        +(wide?'<rect x="1.5" y="1.5" width="11" height="11" rx="2"></rect><path d="M9 1.5v11"></path>':'<path d="M2 3.5h10M2 7h10M2 10.5h6"></path>')
+        +'</svg>Readings</button>';
+      ex.querySelector('button').addEventListener('click',function(){
+        if(paWide()){ CM_STATE.readings=!CM_STATE.readings; cmRenderControls(); cmRenderChart(); }
+        else paToggleView(!CM_STATE.paView);
+      });
+    } else ex.innerHTML='';
+  }
+  cmRenderQuote();
 }
 
 /* ── Card line (home dashboard) ── */
@@ -9946,6 +10153,43 @@ function paCardLine(sectorName){
   return '<button class="pa-line" data-action="pa" data-sector="'+sectorName+'" aria-label="Price action for Nifty '+sectorName+': '+s.label+', '+pos+'% of 52-week range. Open candle chart.">'
     +'<span style="color:'+paToneColor(s.tone)+'">'+ic+' '+s.label+'</span>'
     +'<span class="pa-line-pos">'+pos+'% 52W</span></button>';
+}
+
+/* CHART_REDESIGN_V1 — round axis values and calendar x ticks */
+function cmNiceTicks(lo,hi,n){
+  var span=hi-lo; if(!(span>0)) return {vals:[lo],step:1};
+  var raw=span/Math.max(1,n), mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  var step=[1,2,2.5,5,10].map(function(m){return m*mag;}).reduce(function(a,b){return Math.abs(b-raw)<Math.abs(a-raw)?b:a;});
+  var vals=[]; for(var v=Math.ceil(lo/step)*step; v<=hi+step*1e-9; v+=step) vals.push(+v.toFixed(10));
+  return {vals:vals, step:step};
+}
+function cmAxisFmt(key,v,step){
+  var dp=0; while(dp<3 && Math.abs(Math.round(step*Math.pow(10,dp))-step*Math.pow(10,dp))>1e-6) dp++;
+  if(key==='gsec'||key==='repo'||key==='roe') return v.toFixed(Math.max(1,dp))+'%';
+  if(key==='epsUsd') return '$'+v.toFixed(dp);
+  if(key==='pe'||key==='pb') return v.toFixed(dp)+'×';
+  return v.toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+}
+function cmTimeTicks(xMin,xMax){
+  var span=(xMax-xMin)/MS_DAY, out=[], d=new Date(xMin), mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(span<=45){
+    d.setHours(0,0,0,0); var dow=d.getDay(); d.setDate(d.getDate()+((8-dow)%7||7));
+    for(;d.getTime()<=xMax;d.setDate(d.getDate()+7)) out.push({t:d.getTime(), label:d.getDate()+' '+mons[d.getMonth()]});
+  } else if(span<=800){
+    var every=span<=240?1:(span<=500?2:3);
+    d=new Date(d.getFullYear(), d.getMonth()+1, 1);
+    for(;d.getTime()<=xMax;d=new Date(d.getFullYear(), d.getMonth()+1, 1)){
+      var m=d.getMonth(), show=(m%every===0);
+      out.push({t:d.getTime(), label:(m===0?mons[m]+' ’'+String(d.getFullYear()).slice(2):mons[m]), skip:!show});
+    }
+  } else {
+    var yrs=span/365, ev=yrs<=8?1:(yrs<=16?2:5);
+    d=new Date(d.getFullYear()+1,0,1);
+    for(;d.getTime()<=xMax;d=new Date(d.getFullYear()+1,0,1)){
+      out.push({t:d.getTime(), label:String(d.getFullYear()), skip:(d.getFullYear()%ev!==0)});
+    }
+  }
+  return out;
 }
 
 function cmRenderChart(){
@@ -10009,7 +10253,7 @@ function cmDrawCanvas(canvas, rows){
   if(!rows.length) return;
 
   var isLight=document.documentElement.classList.contains('light');
-  var gridCol=isLight?'rgba(0,0,0,.08)':'rgba(255,255,255,.08)';
+  var gridCol=isLight?'rgba(15,23,42,.06)':'rgba(255,255,255,.05)';
   var axisCol=isLight?'#94a3b8':'#64748b';
   var txtCol =isLight?'#475569':'#94a3b8';
 
@@ -10018,10 +10262,15 @@ function cmDrawCanvas(canvas, rows){
      margin only needs to clear that one row — was 92px when the bar wrapped to 3+ rows. */
   var ml=54, mr=54, mt=64, mb=34;
   if(W<560) { mt=58; ml=44; mr=44; mb=30; }
+  /* CHART_REDESIGN_V1: Price view has one axis, on the right, and a
+     line of OHLC text above the plot */
+  var cmPV=CM_STATE.view==='price';
+  if(cmPV){ ml=12; mr=W<560?62:76; }
   /* pa: the control bar can wrap to two rows on desktop (more toggles);
      clear its real height so nothing hides under it. Phones use the
      single scrolling row and keep the fixed margin. */
   else { var cmBarEl=document.querySelector('#chart-modal .cm-bar'); if(cmBarEl&&cmBarEl.offsetHeight) mt=Math.max(mt, cmBarEl.offsetHeight+18); }
+  if(cmPV){ var cmBarEl2=document.querySelector('#chart-modal .cm-bar'); mt=((cmBarEl2&&cmBarEl2.offsetHeight)||44)+34; }
   var pw=W-ml-mr, ph=H-mt-mb;
 
   /* Decide which metric goes on which axis */
@@ -10098,7 +10347,7 @@ function cmDrawCanvas(canvas, rows){
   function rangeOf(pts){
     if(!pts.length) return [0,1];
     var mn=pts[0].v,mx=pts[0].v;
-    var cdlR=CM_STATE.priceStyle==='candles';
+    var cdlR=CM_STATE.priceStyle==='candles'&&CM_STATE.view==='price';
     for(var i=0;i<pts.length;i++){
       var lo=(cdlR&&pts[i].l>0)?pts[i].l:pts[i].v, hi=(cdlR&&pts[i].h>0)?pts[i].h:pts[i].v;
       if(lo<mn)mn=lo; if(hi>mx)mx=hi;
@@ -10155,48 +10404,51 @@ function cmDrawCanvas(canvas, rows){
   function yLeftPx(v){return mt+ph-((v-leftRng[0])/(leftRng[1]-leftRng[0]))*ph;}
   function yRightPx(v){return mt+ph-((v-rightRng[0])/(rightRng[1]-rightRng[0]))*ph;}
 
-  /* Horizontal grid + Y-axis labels (use leftRng for tick stops) */
-  ctx.strokeStyle=gridCol; ctx.lineWidth=1;
-  var nTicks=5;
+  /* CHART_REDESIGN_V1 — axes on round values. The left (first) metric
+     owns the gridlines; a right-hand metric gets its own round labels.
+     In the Price view the price axis sits on the right, and labels that
+     would sit under a price/level tag are skipped. */
   var pctCol=isLight?'rgba(0,0,0,.42)':'rgba(255,255,255,.42)';
-  for(var i=0;i<=nTicks;i++){
-    var y=mt+(i/nTicks)*ph;
+  var tkL=cmNiceTicks(leftRng[0],leftRng[1],W<560?4:5);
+  var tagYs=cmPV?paAxisTagValues(rows).map(function(v){return yLeftPx(v);}):[];
+  ctx.font='10.5px ui-monospace,Menlo,monospace'; ctx.textBaseline='middle';
+  tkL.vals.forEach(function(v){
+    var y=Math.round(yLeftPx(v))+0.5;
+    if(y<mt-1||y>mt+ph+1) return;
+    ctx.strokeStyle=gridCol; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(W-mr,y); ctx.stroke();
-    /* Left axis — absolute value, plus a dimmer % line below for EPS */
-    var leftVal=leftRng[1] - (i/nTicks)*(leftRng[1]-leftRng[0]);
-    ctx.textAlign='right'; ctx.textBaseline='middle';
-    ctx.font='10px ui-monospace,Menlo,monospace';
+    if(tagYs.some(function(ty){return Math.abs(ty-y)<15;})) return;
     ctx.fillStyle=txtCol;
-    ctx.fillText(leftVal.toFixed(leftKey==='cls'||leftKey==='eps'||leftKey==='bv'?0:1), ml-6, y);
-    if(leftMaxEps){
-      ctx.font='9px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=pctCol;
-      ctx.fillText(Math.round(leftVal/leftMaxEps*100)+'%', ml-6, y+11);
+    if(cmPV){ ctx.textAlign='left'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), W-mr+10, y); }
+    else {
+      ctx.textAlign='right'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), ml-6, y);
+      if(leftMaxEps){ ctx.font='9px ui-monospace,Menlo,monospace'; ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/leftMaxEps*100)+'%', ml-6, y+11); ctx.font='10.5px ui-monospace,Menlo,monospace'; }
     }
-    /* Right axis — mirror logic */
-    if(rightRng){
-      var rightVal=rightRng[1] - (i/nTicks)*(rightRng[1]-rightRng[0]);
-      ctx.textAlign='left';
-      ctx.font='10px ui-monospace,Menlo,monospace';
-      ctx.fillStyle=txtCol;
-      ctx.fillText(rightVal.toFixed(rightKey==='cls'||rightKey==='eps'||rightKey==='bv'?0:1), W-mr+6, y);
-      if(rightMaxEps){
-        ctx.font='9px ui-monospace,Menlo,monospace';
-        ctx.fillStyle=pctCol;
-        ctx.fillText(Math.round(rightVal/rightMaxEps*100)+'%', W-mr+6, y+11);
-      }
-    }
+  });
+  if(rightRng){
+    var tkR=cmNiceTicks(rightRng[0],rightRng[1],W<560?4:5);
+    tkR.vals.forEach(function(v){
+      var y=yRightPx(v); if(y<mt-1||y>mt+ph+1) return;
+      ctx.textAlign='left'; ctx.fillStyle=txtCol;
+      ctx.fillText(cmAxisFmt(rightKey,v,tkR.step), W-mr+6, y);
+      if(rightMaxEps){ ctx.font='9px ui-monospace,Menlo,monospace'; ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/rightMaxEps*100)+'%', W-mr+6, y+11); ctx.font='10.5px ui-monospace,Menlo,monospace'; }
+    });
   }
 
-  /* X-axis date labels — pick ~5 evenly spaced */
-  ctx.textAlign='center'; ctx.textBaseline='top';
-  var nx=5;
-  for(var j=0;j<=nx;j++){
-    var t=xMin+(j/nx)*(xMax-xMin);
-    var d=new Date(t);
-    var lbl=d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+(((xMax-xMin)>365*MS_DAY)?(' '+String(d.getFullYear()).slice(2)):'');
-    ctx.fillText(lbl, xPx(t), mt+ph+7);
-  }
+  /* X axis: month boundaries (short ranges) or year boundaries, with a
+     faint vertical line at each; labels thinned so they never collide. */
+  cmTimeTicks(xMin,xMax).forEach(function(tk,i,arr){
+    var x=Math.round(xPx(tk.t))+0.5;
+    if(x<ml+2||x>W-mr-2) return;
+    ctx.strokeStyle=gridCol; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,mt+ph); ctx.stroke();
+    if(tk.skip) return;
+    ctx.fillStyle=txtCol; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText(tk.label, x+4, mt+ph+8);
+  });
+  ctx.textBaseline='middle';
 
   /* ── ws: Weinstein stage shading + 30-week average ──
      Drawn before the data lines. Each confirmed week is a faint column in
@@ -10370,13 +10622,13 @@ function cmDrawCanvas(canvas, rows){
     ctx.stroke();
   }
   /* pa: Price as candles on whichever axis carries it (PRICE_ACTION_V1) */
-  var paAxis=paCandleAxis(leftKey,rightKey), paCd=null, paG={ml:ml,mt:mt,pw:pw,ph:ph,isLight:isLight};
+  var paAxis=paCandleAxis(leftKey,rightKey), paCd=null, paG={ml:ml,mt:mt,pw:pw,ph:ph,isLight:isLight,W:W,mr:mr,pv:cmPV};
   if(paAxis) paCd=paDrawCandles(ctx, rows, xPx, paAxis==='L'?yLeftPx:yRightPx, paG);
   if(paAxis!=='L') drawLine(leftPts,  isLight?CM_METRICS[leftKey].cLight :CM_METRICS[leftKey].cDark,  yLeftPx, 1.8);
   if(rightKey && paAxis!=='R') drawLine(rightPts, isLight?CM_METRICS[rightKey].cLight:CM_METRICS[rightKey].cDark, yRightPx, 1.6);
   var paClsAxis=leftKey==='cls'?'L':(rightKey==='cls'?'R':null);
-  if(paClsAxis && (CM_STATE.showLevels||CM_STATE.showSwings||paCd) && userIsSubscribed()){
-    if(!paCd && CM_STATE.showSwings){ paCd=paBuildCandles(rows); paCd.lineMode=true; }
+  if(paClsAxis && cmPV && userIsSubscribed()){
+    if(!paCd){ paCd=paBuildCandles(rows); paCd.lineMode=true; }
     paDrawOverlays(ctx, paCd, xPx, paClsAxis==='L'?yLeftPx:yRightPx, paClsAxis==='L'?leftRng:rightRng, paG);
   }
 
@@ -10455,12 +10707,16 @@ function cmDrawCanvas(canvas, rows){
        axis isn't EPS-flavoured. */
     leftMaxEps:leftMaxEps, rightMaxEps:rightMaxEps,
     candles:(paCd&&!paCd.lineMode)?paCd:null,
+    rowsRef:rows,
     isLight:isLight
   };
 
-  /* Border line on plot area */
-  ctx.strokeStyle=axisCol; ctx.lineWidth=1;
-  ctx.strokeRect(ml,mt,pw,ph);
+  /* CHART_REDESIGN_V1: a baseline under the plot instead of a box */
+  ctx.strokeStyle=axisCol; ctx.globalAlpha=0.5; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ml,Math.round(mt+ph)+0.5); ctx.lineTo(W-mr,Math.round(mt+ph)+0.5); ctx.stroke();
+  ctx.globalAlpha=1;
+  CM_DRAW.view=CM_STATE.view;
+  paLegend(null);
 }
 
 /* ── Hover crosshair + tooltip ──
@@ -10592,6 +10848,9 @@ function cmAttachHover(){
       var rPctSfx = epsPctSuffix(d.rightKey, d.rightMaxEps, pR.v) + refPctSuffix(d.rightKey, pR);
       rows+='<div class="cm-tt-row"><span class="cm-tt-label"><span class="cm-tt-dot" style="background:'+rCol2+'"></span>'+CM_METRICS[d.rightKey].label+'</span><span class="cm-tt-val">'+fmt(d.rightKey,pR.v)+rPctSfx+'</span></div>';
     }
+    /* CHART_REDESIGN_V1: in the Price view the OHLC line above the plot
+       follows the cursor; no floating box over the candles */
+    if(d.view==='price'){ paLegend(anchorD); tooltip.style.display='none'; return; }
     rows+=paTooltipRows(anchorD);
     tooltip.innerHTML='<div class="cm-tt-date">'+fmtDate(anchorD)+'</div>'+rows;
 
@@ -10611,6 +10870,7 @@ function cmAttachHover(){
     dotL.style.display='none';
     dotR.style.display='none';
     tooltip.style.display='none';
+    if(CM_DRAW&&CM_DRAW.view==='price') paLegend(null);
   }
 
   wrap.addEventListener('mousemove', onMove);
@@ -10836,7 +11096,7 @@ function cmAttachDragMeasure(){
 /* Re-draw on resize so canvas stays sharp */
 window.addEventListener('resize',function(){
   var m=document.getElementById('chart-modal');
-  if(m&&m.classList.contains('open')) cmRenderChart();
+  if(m&&m.classList.contains('open')){ cmRenderControls(); cmRenderChart(); }
 });
 
 
