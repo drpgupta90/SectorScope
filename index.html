@@ -67,6 +67,7 @@ if(m) m.setAttribute('content',ssChromeColor());}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://accounts.google.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54b7012add694a9f98e8e37d89605df2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
@@ -1914,6 +1915,140 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 #bfOv .bfBar{width:180px;height:2px;background:#e2e2de;border-radius:1px;overflow:hidden;margin-top:-6px}
 #bfOv .bfBar i{display:block;height:100%;width:0;background:#5f5f5a}
 @media (prefers-reduced-motion:reduce){#bfOv{transition:none}#bfOv .bfBar{display:none}}
+</style>
+<style id="ss-minimal-theme">
+/* ════════════════════════════════════════════════════════════════
+   MINIMAL THEME — visual layer only.
+   Warm paper background, ink text, deep-teal accent, Libre Caslon
+   titles, Inter for everything else. Pure CSS overrides: no markup
+   ids/classes changed, no script touched. Applies on top of both the
+   Classic and Clean styles, in light and dark.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Palette: light (default) ── */
+html.light,html.clean.light{
+  --bg:#f5f4f0;--bg2:#ffffff;--bg3:#faf9f6;--sur:#e8f0ee;
+  --bg-rgb:245,244,240;--lbg-rgb:245,244,240;
+  --bdr:#e3e0d8;--bdr2:#ece9e2;
+  --txt:#1b1f1e;--sub:#5d6664;--ghost:#8a9290;
+  --brand:#2b5f59;--brand-rgb:43,95,89;--brand-hi:#2b5f59;--brand-hi-rgb:43,95,89;
+  --brand-2:#3a7069;--brand-2-rgb:58,112,105;--brand-3:#2b5f59;--brand-3-rgb:43,95,89;--brand-4:#2b5f59;
+  --ss-hd:#2b5f59;--ss-hd-ink:#f3f7f6;--ss-soft:#e8f0ee;
+  /* valuation bands — same meaning, calmer ink */
+  --vchp-c:#1d7a45;--chp-c:#3f9467;--neu-c:#a86a12;--exp-c:#c25a24;--vexp-c:#c0392b;--na-c:#8a9290;
+  --vchp-bg:#f6faf6;--vchp-bd:#d3e6d8;--vchp-tl:rgba(29,122,69,.07);
+  --chp-bg: #f8faf7;--chp-bd: #dbe8de;--chp-tl: rgba(63,148,103,.06);
+  --neu-bg: #fbf9f3;--neu-bd: #ece3cc;--neu-tl: rgba(168,106,18,.06);
+  --exp-bg: #fcf8f5;--exp-bd: #efdccf;--exp-tl: rgba(194,90,36,.06);
+  --vexp-bg:#fcf7f6;--vexp-bd:#efd5d1;--vexp-tl:rgba(192,57,43,.06);
+  --na-bg:  #ffffff;--na-bd: #e3e0d8;--na-tl: rgba(93,102,100,.04);
+}
+/* ── Palette: dark ── */
+html:not(.light),html.clean:not(.light){
+  --bg:#0e1514;--bg2:#151f1d;--bg3:#111a19;--sur:#17302c;
+  --bg-rgb:14,21,20;
+  --bdr:#26322f;--bdr2:#1e2927;
+  --txt:#e6ecea;--sub:#9aa7a4;--ghost:#66736f;
+  --brand:#7cc4bb;--brand-rgb:124,196,187;--brand-hi:#7cc4bb;--brand-hi-rgb:124,196,187;
+  --brand-2:#5fa99f;--brand-2-rgb:95,169,159;--brand-3:#7cc4bb;--brand-3-rgb:124,196,187;--brand-4:#bfe3d9;
+  --ss-hd:#14302c;--ss-hd-ink:#e6ecea;--ss-soft:#17302c;
+  --vchp-c:#5cc98c;--chp-c:#8fd4ad;--neu-c:#e0b45c;--exp-c:#f0946a;--vexp-c:#ff8073;--na-c:#66736f;
+  --vchp-bg:#132320;--vchp-bd:#22403a;--vchp-tl:rgba(92,201,140,.08);
+  --chp-bg: #142220;--chp-bd: #233b36;--chp-tl: rgba(143,212,173,.07);
+  --neu-bg: #1b1f19;--neu-bd: #3a3624;--neu-tl: rgba(224,180,92,.07);
+  --exp-bg: #1d1c19;--exp-bd: #3e3026;--exp-tl: rgba(240,148,106,.07);
+  --vexp-bg:#1e1a19;--vexp-bd:#432d2a;--vexp-tl:rgba(255,128,115,.08);
+  --na-bg:  #151f1d;--na-bd: #26322f;--na-tl: rgba(154,167,164,.04);
+}
+
+/* ── Type: Inter everywhere, Libre Caslon for titles ── */
+:root,html.clean{
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --cond:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ttl:'Libre Caslon Text',Georgia,'Times New Roman',serif;
+  --ss-serif:'Libre Caslon Text',Georgia,'Times New Roman',serif;
+}
+html body{font-variant-numeric:tabular-nums;font-size:16px;line-height:1.5}
+html body::before{display:none}          /* no background glow */
+
+/* Inter is wider than the old condensed faces: same scale-down the
+   Clean style already used, now applied in every style. */
+html .pp-hero-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(2rem,5.5vw,3.4rem)}
+html .pp-price-amt{font-weight:700;letter-spacing:-.02em;font-size:2.8rem}
+html .pp-member-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(1.5rem,3.6vw,2.3rem)}
+html .page-hero-ttl{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:clamp(1.5rem,3vw,2.1rem)}
+html .page-hero{background:transparent}
+html .hp-sec-h{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:1.3rem}
+html #ss-tx-ttl{font-weight:700;letter-spacing:-.01em;font-size:1.2rem}
+html #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(34px,8vw,64px)}
+
+/* Small labels: calm sentence-weight caps, not wide-tracked mono */
+html .tlbl,html .sort-label,html .h-sub,html .bpill,html .eps-pct,html .tpct,
+html .div-cap,html .hist-cap,html .plus-badge,html .user-name,html #live-chip{letter-spacing:.03em}
+
+/* ── Header ── */
+html header{background:rgba(var(--bg-rgb),.94);border-bottom:1px solid var(--bdr);padding:10px 28px;backdrop-filter:blur(12px)}
+html.light header{background:rgba(var(--bg-rgb),.94)}
+html .h-sub{color:var(--sub);letter-spacing:.06em}
+html .page-tabs,html .sort-control{background:transparent;border:1px solid var(--bdr);border-radius:10px;padding:3px;gap:2px}
+html .ptab,html .sort-btn{border-radius:7px;font-weight:500;color:var(--sub);font-size:.85rem;padding:6px 14px}
+html .ptab.active,html .sort-btn.active,html.light .ptab.active,html.light .sort-btn.active{background:var(--ss-hd);color:var(--ss-hd-ink);box-shadow:none;font-weight:600}
+html .ptab:not(.active):hover,html .sort-btn:not(.active):hover{background:var(--ss-soft);color:var(--txt)}
+html .icon-btn,html .auth-btn,html .user-pill,html .theme-pill{background:var(--bg2);border-color:var(--bdr);border-radius:8px}
+html .user-pill,html .theme-pill{border-radius:99px}
+html .icon-btn:hover,html .auth-btn:hover,html .user-pill:hover{background:var(--ss-soft);border-color:var(--bdr)}
+html .plus-badge,html .user-avatar-placeholder{background:var(--ss-hd);color:var(--ss-hd-ink)}
+html.light .theme-pip{background:var(--brand)}
+html #live-chip{border-color:var(--vchp-bd);color:var(--vchp-c);background:var(--vchp-tl)}
+html .user-menu,html .nav-menu{background:var(--bg2);border-color:var(--bdr);border-radius:12px;box-shadow:0 12px 32px -16px rgba(0,0,0,.25)}
+html .user-menu-item:hover,html .nav-menu-item:hover,html .nav-menu-item.active{background:var(--ss-soft)}
+html .nav-menu-item.active::before{background:var(--brand)}
+
+/* ── Dashboard grid & cards ── */
+html .dash-grid{gap:16px;padding-left:28px;padding-right:28px}
+html .dash-toolbar{padding-left:28px;padding-right:28px}
+@media(max-width:680px){html header{padding:10px 14px}html .dash-grid,html .dash-toolbar{padding-left:12px;padding-right:12px}html .dash-grid{gap:12px}}
+html .card-face{border-radius:12px;border:1px solid var(--bdr)}
+html .s-card:hover .card-face,html.light .s-card:hover .card-face{box-shadow:0 14px 34px -22px rgba(0,0,0,.35)}
+html .card-face::after{height:2px;opacity:.7}
+html .cf-name{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:1.22rem}
+html .cf-price{font-weight:500;color:var(--sub)}
+html .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px}
+html .tval{font-weight:600;letter-spacing:-.01em}
+html .tlbl{color:var(--sub);font-weight:500}
+html .bpill{font-weight:600;border-radius:99px}
+
+/* ── Generic surfaces used across pages (modals, panels, inputs) ── */
+html input,html select,html textarea{border-radius:8px}
+html input:focus-visible,html select:focus-visible,html textarea:focus-visible,html button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+html ::selection{background:rgba(var(--brand-rgb),.18)}
+
+/* ── Minimum readable size for tiny labels (auto-generated list) ── */
+.hp-mock-pill-sub{font-size:max(0.42rem,11px)}
+.ppm-ai-pwrd,.ppm-ticks{font-size:max(0.43rem,11px)}
+.ai-summary-title .plus-tag,.plus-badge,.ppm-tbl th,.sd-cons-gate-title .plus-tag,.sd-section-title .plus-tag{font-size:max(0.44rem,11px)}
+.hp-spec-seg small{font-size:max(0.45rem,11px)}
+.cf-chart-hint,.eps-pill,.h-updated,.hp-mock-flip,.hp-mock-tsub,.sd-cons-logo{font-size:max(0.46rem,11px)}
+.hp-mock-cap{font-size:max(0.47rem,11px)}
+.ai-powered,.ai-summary-cached,.ai-summary-remaining,.bt-stat-sub,.cb-hint,.cl-item,.div-cap,.hist-cap,.hp-mock-tlbl,.hp-snap-lbl,.pp-plus-badge,.ppm-tbl th.grp,.sd-stat-lbl,.sd-stat-sub,.user-sub-status{font-size:max(0.48rem,11px)}
+.cb-ref-note,.cb-sec,.open-badge{font-size:max(0.49rem,11px)}
+.ab-existing-del,.ab-existing-lbl,.adm-tbl th,.adm-tile-lbl,.adv-sl-zname,.cm-paywall-title .plus-tag,.eps-pct,.h-sub,.hp-snap-sub,.hp-spec-ptr::after,.ma-item-trig,.pj-mtx .pj-corner,.pp-feat-num,.ppm-band,.ppm-notif-body,.sd-cons-table thead th,.sd-q-mcaret,.shp-pledge-badge,.tpct{font-size:max(0.5rem,11px)}
+.bt-stat-lbl{font-size:max(0.51rem,11px)}
+#live-chip,.ab-cur-snap,.ab-field-lbl,.ab-trig,.adv-sl-segname,.bt-nodata-hint,.hp-bt-tl-head,.hp-calc-head,.hp-mock-pill,.hp-ov-head,.hp-qtbl-mock th,.hp-spark-head,.hp-spec-ptr,.sd-cons-meta,.sd-eps-chart-sub,.sd-med-ref,.sd-qtbl thead th,.sd-section-title,.tlbl,.tx-sec-x .tx-full,.user-menu-email,.user-name{font-size:max(0.52rem,11px)}
+.cb-eps-lbl,.sd-cons-table .sd-q-tbl thead th{font-size:max(0.53rem,11px)}
+.adv-field .adv-hint,.bpill,.bt-slider-note,.bt-tbl thead th,.hp-mock-price .chg,.pj-mtx thead th,.sd-q-unit{font-size:max(0.54rem,11px)}
+.adm-card-head,.bt-lbl,.hp-matrix th,.hp-spec-seg,.pa-line,.pj-result-lbl,.ppm-verdict,.sd-ar-btn::after,.sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,.sd-eps-chart-head,.sd-med-head,.sd-shp-title,.sd-tx-soon,.set-alert-btn,.sort-label,.tx-flag .tx-tag{font-size:max(0.55rem,11px)}
+.adv-sub,.arsum-sec-n,.cm-checkbox-sw,.ma-item-del,.pj-chart-legend,.pj-formula,.pp-hero-eyebrow,.pp-manage-info,.ppm-tbl,.sd-drv-cust label,.sd-drv-live,.sd-drv-tbl th,.ss-tx-b .tag,.tl-hint,.tl-legend-ctl,.tl-readout .ro-date,.tx-verdict,.tx-xtbl th{font-size:max(0.56rem,11px)}
+.cb-cur-l,.cb-m{font-size:max(0.57rem,11px)}
+#ss-tx-sub,.ab-feedback,.ab-metric-cb,.adv-field label,.cm-bands-legend,.cm-tt-per,.hp-expand-btn-demo,.hp-toc-ttl,.ma-item-detail,.pj-disc,.pj-mtx tbody th,.pj-mtx td .pj-cell-up,.pp-price-feats li::before,.retry-btn,.sd-ar-btn,.sd-med-mult,.sd-shp-seg button,.sd-tx-link,.sm-legend,.sm-mv-head span,.trig-both,.trig-pb,.trig-pe,.tx-cbody .xs,.tx-meta,.vd-meta{font-size:max(0.58rem,11px)}
+.adm-append-msg,.adv-sumline,.ar-caret,.ar-cbody .xs,.arsum-slot,.bt-load-chip,.cm-arrow,.dg-desc,.eps-yoy,.hmc,.hp-card-ttl,.hp-med-mock-lbl,.hp-med-mock-ref,.hp-scen-lbl,.pp-member-badge,.pp-price-per,.sd-ar-anim,.sd-ar-note,.sd-ar-status,.sd-cons-caret,.sd-drv-bar,.sd-med-lbl,.ss-tx-ai-note,.tl-dates,.tl-readout,.tx-note,.tx-sec-x .tx-caret,.vd-dur{font-size:max(0.6rem,11px)}
+.cb-l{font-size:max(0.61rem,11px)}
+.adm-state,.adm-vid-ta,.adv-saved,.adv-sl-bubble,.ai-error,.arsum-empty,.arsum-item-h,.arsum-sec,.bt-ref-info,.cm-date-input,.cm-delta-dates,.cm-ohlc,.cm-tt-date,.hp-band-cell .bd,.hp-med-mult,.pa-lbl,.sd-cons-state,.sd-cons-summary,.sd-cons-table .sd-q-tbl tr.sd-q-sub td,.sd-drv-pill,.sd-eps-no-data,.sd-q-caret,.sd-q-state,.sd-shp-note,.sm-mv-ttl,.ss-tx-b,.ss-tx-msg,.theme-pip,.tl-dates input,.tl-loading,.user-avatar-placeholder{font-size:max(0.62rem,11px)}
+.adv-seg button,.card-err,.cm-pill,.cm-tt-ohlc2,.hp-qt-key,.hp-scen-verdict,.pa-ends,.ss-tx-ai{font-size:max(0.64rem,11px)}
+.ai-disclaimer,.ai-loading,.hp-2sig-out{font-size:max(0.65rem,11px)}
+.adm-tbl,.ar-cbody .xpg,.arsum-grp-sym,.cb-eps-val,.cm-ohlc em,.cm-stage-legend .ws-now,.cm-tt-ohlc,.hp-scen-val,.pa-foot,.pa-note,.sd-cons-table .sd-q-tbl tbody td,.sd-drv-tbl,.sort-btn,.tx-cbody .xpg{font-size:max(0.66rem,11px)}
+#chart-modal .cm-pill,.ab-existing-val,.adm-btn,.bt-date-sep,.bt-spinner,.bt-tbl,.cm-q-chg,.cm-tt-pct,.hp-calc-row,.hp-inline-pill,.hp-matrix,.hp-note,.hp-qtbl-mock,.ma-loading,.pp-price-pill,.sd-med-row,.sd-shp-tbl tbody td:first-child,.sd-shp-tbl thead th:first-child{font-size:max(0.68rem,11px)}
 </style>
 </head>
 <body>
