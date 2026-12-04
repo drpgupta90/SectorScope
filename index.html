@@ -2375,7 +2375,11 @@ html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
 /* ── Trial: Newsreader for every number across the site ──
    Tables use Newsreader for every cell so each row reads as one face;
    headers, labels, buttons and tags stay in the sans. */
-html body table td,html body table td *:not(svg):not(svg *){font-family:var(--ss-serif)!important;font-size:15px!important;font-variant-numeric:lining-nums tabular-nums}
+html body table td,html body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;font-variant-numeric:lining-nums tabular-nums}
+/* rule: words in Instrument Sans, numbers in Newsreader */
+html body table td.ss-num:not(#ss-x),html body table td .ss-num:not(#ss-x){font-family:var(--ss-serif)!important;font-size:15px!important}
+/* name columns (symbol / sector / quarter) medium; secondary word columns regular grey */
+html body table td[style*="font-family:var(--cond)"]{font-weight:500!important;color:var(--txt)}
 html body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x),html body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x) *{font-family:var(--body)!important;font-size:12px!important}
 html body table td :is(a,button):not(#ss-x),html body table td :is(a,button):not(#ss-x) *{font-size:13px!important;font-weight:500}
 html body .cf-price,html body .price-chg,html body .sd-med-num,html body .sd-med-mult,html body .eps-yoy,html body .ss-num,html body .bt-stat-val,html body .pj-result-val,html body .pp-price-amt,
