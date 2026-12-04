@@ -2372,6 +2372,20 @@ html body table td,html body table td *:not(svg):not(svg *){font-family:var(--bo
 html body table th,html body table th *{font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
 html body table td .bpill,html body table td [class*="tag"],html body table td [class*="badge"]{font-size:12px!important}
 html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
+/* ── Trial: Newsreader for every number across the site ──
+   Tables use Newsreader for every cell so each row reads as one face;
+   headers, labels, buttons and tags stay in the sans. */
+html body table td,html body table td *:not(svg):not(svg *){font-family:var(--ss-serif)!important;font-size:15px!important;font-variant-numeric:lining-nums tabular-nums}
+html body table td a,html body table td button,html body table td .bpill,html body table td [class*="tag"],html body table td [class*="badge"]{font-family:var(--body)!important;font-size:12px!important}
+html body table td a,html body table td button{font-size:13px!important}
+html body .cf-price,html body .price-chg,html body .sd-med-num,html body .sd-med-mult,html body .eps-yoy,html body .ss-num,html body .bt-stat-val,html body .pj-result-val,html body .pp-price-amt,
+html body #live-chip,html body .cm-ohlc,html body .cm-tt-ohlc,html body .cm-q-chg{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums}
+html body .cf-price{font-size:16px}
+html body .price-chg{font-size:14px;font-weight:500}
+html body .sd-med-num{font-size:16px;font-weight:500}
+html body .ss-bars text,html body svg:not(.h-brandmark) text{font-family:var(--ss-serif)}
+html body .ss-bars .ss-val{font-size:12.5px}
+html body .ss-bars .ss-xlab{font-size:12.5px}
 </style>
 </head>
 <body>
