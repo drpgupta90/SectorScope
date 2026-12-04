@@ -1993,8 +1993,8 @@ html .div-cap,html .hist-cap,html .plus-badge,html .user-name,html #live-chip{le
 html header{background:rgba(var(--bg-rgb),.94);border-bottom:1px solid var(--bdr);padding:10px 28px;backdrop-filter:blur(12px);gap:8px 14px}
 html.light header{background:rgba(var(--bg-rgb),.94)}
 html .h-sub{color:var(--sub);letter-spacing:.06em}
-html .page-tabs,html .sort-control{background:transparent;border:1px solid var(--bdr);border-radius:10px;padding:3px;gap:2px}
-html .ptab,html .sort-btn{border-radius:7px;font-weight:500;color:var(--sub);font-size:.85rem;padding:6px 14px}
+html .page-tabs,html .sort-control{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:3px;gap:2px}
+html .ptab,html .sort-btn{border-radius:5px;font-weight:500;color:var(--sub);font-size:.85rem;padding:6px 14px}
 html .ptab{padding:6px 11px;font-size:.82rem}
 html .h-right{gap:5px}
 html .ptab.active,html .sort-btn.active,html.light .ptab.active,html.light .sort-btn.active{background:var(--ss-hd);color:var(--ss-hd-ink);box-shadow:none;font-weight:600}
@@ -2005,7 +2005,7 @@ html .icon-btn:hover,html .auth-btn:hover,html .user-pill:hover{background:var(-
 html .plus-badge,html .user-avatar-placeholder{background:var(--ss-hd);color:var(--ss-hd-ink)}
 html.light .theme-pip{background:var(--brand)}
 html #live-chip{border-color:var(--vchp-bd);color:var(--vchp-c);background:var(--vchp-tl)}
-html .user-menu,html .nav-menu{background:var(--bg2);border-color:var(--bdr);border-radius:12px;box-shadow:0 12px 32px -16px rgba(0,0,0,.25)}
+html .user-menu,html .nav-menu{background:var(--bg2);border-color:var(--bdr);border-radius:6px;box-shadow:0 12px 32px -16px rgba(0,0,0,.25)}
 html .user-menu-item:hover,html .nav-menu-item:hover,html .nav-menu-item.active{background:var(--ss-soft)}
 html .nav-menu-item.active::before{background:var(--brand)}
 
@@ -2013,7 +2013,7 @@ html .nav-menu-item.active::before{background:var(--brand)}
 html .dash-grid{gap:16px;padding-left:28px;padding-right:28px}
 html .dash-toolbar{padding-left:28px;padding-right:28px}
 @media(max-width:680px){html header{padding:10px 14px}html .dash-grid,html .dash-toolbar{padding-left:12px;padding-right:12px}html .dash-grid{gap:12px}}
-html .card-face{border-radius:12px;border:1px solid var(--bdr)}
+html .card-face{border-radius:6px;border:1px solid var(--bdr)}
 html .s-card:hover .card-face,html.light .s-card:hover .card-face{box-shadow:0 14px 34px -22px rgba(0,0,0,.35)}
 html .card-face::after{height:2px;opacity:.7}
 html .cf-name{font-family:var(--body);font-weight:600;letter-spacing:-.01em;font-size:1.12rem}
@@ -2032,15 +2032,15 @@ html .dual-split[style*="(180deg,#1f0000 "],html .dual-split[style*="(180deg,#ff
 html .dual-split[style*=" 50%,#1f0000 50%"],html .dual-split[style*=" 50%,#fff0f2 50%"],html .dual-split[style*=" 50%,var(--vexp-bg) 50%"]{--ss-bot:var(--vexp-bg)}
 html .dual-split[style*="(180deg,#0d1120 "],html .dual-split[style*="(180deg,#ffffff "],html .dual-split[style*="(180deg,var(--na-bg) "]{--ss-top:var(--na-bg);--ss-tbd:var(--na-bd)}
 html .dual-split[style*=" 50%,#0d1120 50%"],html .dual-split[style*=" 50%,#ffffff 50%"],html .dual-split[style*=" 50%,var(--na-bg) 50%"]{--ss-bot:var(--na-bg)}
-html .dual-split{background:linear-gradient(180deg,var(--ss-top,var(--bg2)) 50%,var(--ss-bot,var(--bg2)) 50%)!important;border:1px solid var(--ss-tbd,var(--bdr))!important;border-radius:12px}
+html .dual-split{background:linear-gradient(180deg,var(--ss-top,var(--bg2)) 50%,var(--ss-bot,var(--bg2)) 50%)!important;border:1px solid var(--ss-tbd,var(--bdr))!important;border-radius:6px}
 html .cf-price{font-weight:500;color:var(--sub)}
-html .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px}
+html .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:6px}
 html .tval{font-weight:600;letter-spacing:-.01em}
 html .tlbl{color:var(--sub);font-weight:500}
-html .bpill{font-weight:600;border-radius:99px}
+html .bpill{font-weight:600;border-radius:5px}
 
 /* ── Generic surfaces used across pages (modals, panels, inputs) ── */
-html input,html select,html textarea{border-radius:8px}
+html input,html select,html textarea{border-radius:5px}
 html input:focus-visible,html select:focus-visible,html textarea:focus-visible,html button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 html ::selection{background:rgba(var(--brand-rgb),.18)}
 
@@ -2090,7 +2090,7 @@ html.ss-list .cf-chart-hint{display:none}
 
 /* ── Bell: line icon in ink, not an emoji ── */
 html .ss-bell{flex:none;display:inline-block;vertical-align:-2px}
-html .set-alert-btn{font-family:var(--body);font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--txt);background:var(--bg2);border-color:var(--bdr);border-radius:8px;gap:6px}
+html .set-alert-btn{font-family:var(--body);font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--txt);background:var(--bg2);border-color:var(--bdr);border-radius:5px;gap:6px}
 html .set-alert-btn:hover{background:var(--ss-soft);border-color:var(--bdr)}
 html .ab-bell{display:inline-flex;color:var(--sub)}
 html .ma-title .ss-bell,html .hp-card-ttl .ss-bell{margin-right:4px}
@@ -2101,22 +2101,22 @@ html #dwOv .dwSub,html .ab-existing-lbl,html .adm-card-head,html .adm-tbl th,htm
 html svg:not(.h-brandmark) text,html svg:not(.h-brandmark) tspan{font-family:var(--body);font-variant-numeric:tabular-nums}
 
 /* ── Smart Money ── */
-html .sd-shp-seg button{font-family:var(--body);font-size:.82rem;font-weight:500;border-radius:7px;padding:6px 14px;border-color:var(--bdr);color:var(--sub);background:var(--bg2)}
+html .sd-shp-seg button{font-family:var(--body);font-size:.82rem;font-weight:500;border-radius:5px;padding:6px 14px;border-color:var(--bdr);color:var(--sub);background:var(--bg2)}
 html .sd-shp-seg button.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:600}
 html .sm-legend{font-family:var(--body);font-size:.8rem}
 html .sm-mv-head{font-family:var(--ss-serif);font-size:1.3rem;font-weight:700}
 html .sm-mv-head span{font-family:var(--body);font-size:.8rem}
-html .sm-mv-card{border-color:var(--bdr);border-radius:12px}
+html .sm-mv-card{border-color:var(--bdr);border-radius:6px}
 html .sm-mv-ttl{font-family:var(--body);font-size:.85rem;font-weight:600}
 
 /* ── Sector detail page ── */
 html .sd-section-title{font-family:var(--ss-serif);font-size:1.2rem;font-weight:700;color:var(--txt);padding:6px 0 10px;margin-bottom:14px}
-html .sd-stat{border-radius:12px;padding:14px 16px;gap:4px}
+html .sd-stat{border-radius:6px;padding:14px 16px;gap:4px}
 html .sd-stat-lbl{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--sub)}
 html .sd-stat-val{font-family:var(--body);font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
 html .sd-stat-sub{font-family:var(--body);font-size:.8rem}
 /* medians: clear, solid bars */
-html .sd-med-block,html .sd-eps-chart-wrap,html .ai-summary-wrap{border-radius:12px;border-color:var(--bdr)}
+html .sd-med-block,html .sd-eps-chart-wrap,html .ai-summary-wrap{border-radius:6px;border-color:var(--bdr)}
 html .sd-med-head,html .sd-eps-chart-head{font-family:var(--body);font-size:.95rem;font-weight:600;padding:12px 16px}
 html .sd-med-ref,html .sd-eps-chart-sub{font-family:var(--body);font-size:.8rem}
 html .sd-med-row{font-family:var(--body);font-size:.9rem;padding:10px 16px;grid-template-columns:90px 1fr 70px 60px}
@@ -2233,6 +2233,21 @@ html .ss-spec-btn svg rect:nth-child(2){transition-delay:30ms}html .ss-spec-btn 
 /* card colours fade in/out instead of snapping */
 html .card-face,html .dual-split{transition:background .35s ease,border-color .35s ease,box-shadow .25s ease}
 @media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* ── Boxier corners everywhere (auto-generated from the original styles) ── */
+html #chart-modal .cm-pill,html #chart-modal .cm-seg,html .ab-existing,html .ab-gate-btn,html .ab-metric-cb,html .ab-set-btn,html .ab-trig,html .adm-btn,html .adv-input,html .adv-seg,html .adv-sl-track,html .ai-gate-btn,html .ai-generate-btn,html .ai-regenerate-btn,html .ai-share-btn,html .ai-verdict,html .ar-card,html .auth-btn,html .bt-date-inp,html .bt-nodata-hint,html .bt-run,html .bt-select,html .bt-stat,html .cb-eps-panel,html .cf-chart,html .cm-bands-legend,html .cm-icon-btn,html .cm-paywall-btn,html .cm-range-sel,html .cm-readings-btn,html .cm-seg,html .cm-tooltip,html .cm-viewtabs button,html .ct-dismiss-btn,html .ct-input,html .ct-send-btn,html .ct-textarea,html .da-cancel-btn,html .da-delete-btn,html .da-input,html .eps-pill,html .hmc,html .hp-2sig-out,html .hp-band-cell,html .hp-calc-res-val,html .hp-mock-cap,html .hp-mock-chart,html .hp-mock-tile,html .hp-shade-row,html .hp-snap-cell,html .hp-try,html .icon-btn,html .ma-item-del,html .pa-back,html .pa-line,html .page-tabs,html .pj-mode-btn,html .pj-mode-tabs,html .pp-btn-danger,html .pp-price-pill,html .ppm-notif,html .ppm-verdict,html .pwa-ios-card button,html .sd-close,html .sd-cons-gate-btn,html .sd-drv-cust input,html .sd-drv-pill,html .set-alert-btn,html .sort-control,html .tile,html .tl-gate-btn,html .tl-readout,html .tl-seg{border-radius:5px}
+html #contact-pane,html #delete-account-pane,html #ss-tx-card,html .adm-card,html .adm-tile,html .adv-btn-apply,html .adv-btn-reset,html .adv-warn,html .ai-summary-wrap,html .bpill,html .bt-card,html .card-face,html .cm-delta-panel,html .cm-paywall-card,html .cm-viewtabs,html .ct-badge,html .da-badge,html .dg-row,html .dg-slider,html .div-cap,html .dual-split,html .hist-cap,html .hp-2sig-panel,html .hp-bt-timeline,html .hp-calc,html .hp-card,html .hp-inline-pill,html .hp-mock,html .hp-mock-pill,html .hp-ov-section,html .hp-scen,html .hp-spark-wrap,html .hp-spectrum,html .hp-toc,html .ma-item,html .ma-item-trig,html .nav-menu,html .pa-tile,html .page-hero,html .pj-result,html .pp-btn-primary,html .pp-btn-secondary,html .pp-manage,html .pp-member-badge,html .pp-mock,html .pp-pricing-card,html .pp-pricing-card::before,html .ppm-band,html .pwa-ios-card,html .retry-btn,html .sd-cons-wrap,html .sd-drv,html .sd-eps-chart-wrap,html .sd-med-block,html .sd-qtbl-wrap,html .sd-stat,html .sm-mv-card,html .tl-canvas-wrap,html .tl-gate-card,html .user-menu,html .vd-card{border-radius:6px}
+html .hp-mock::before{border-radius:6px 6px 0 0}
+html [style*="border-radius:7px"]{border-radius:5px!important}
+html [style*="border-radius:8px"]{border-radius:5px!important}
+html [style*="border-radius:9px"]{border-radius:5px!important}
+html [style*="border-radius:10px"]{border-radius:6px!important}
+html [style*="border-radius:11px"]{border-radius:6px!important}
+html [style*="border-radius:12px"]{border-radius:6px!important}
+html [style*="border-radius:14px"]{border-radius:6px!important}
+html [style*="border-radius:16px"]{border-radius:6px!important}
+html [style*="border-radius:18px"]{border-radius:6px!important}
+html [style*="border-radius:20px"]{border-radius:6px!important}
 
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
