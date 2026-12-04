@@ -2376,6 +2376,7 @@ html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
    Tables use Newsreader for every cell so each row reads as one face;
    headers, labels, buttons and tags stay in the sans. */
 html body table td,html body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;font-variant-numeric:lining-nums tabular-nums}
+html body table td[style*="font-size"]:not(.ss-num),html body table td[style*="font-size"]:not(.ss-num) *:not(svg):not(svg *){font-size:14px!important}
 /* rule: words in Inter, numbers in Newsreader */
 html body table td.ss-num:not(#ss-x),html body table td .ss-num:not(#ss-x){font-family:var(--ss-serif)!important;font-size:15px!important}
 /* name columns (symbol / sector / quarter) medium; secondary word columns regular grey */
