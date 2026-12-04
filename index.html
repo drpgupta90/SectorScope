@@ -2367,6 +2367,10 @@ html body .sd-cons-meta,html body .ai-powered,html body #live-chip,html body .cl
 html body .bpill,html body .div-cap,html body .hist-cap,html body .eps-pill{font-weight:500}
 html body .plus-badge,html body .plus-tag,html body .pp-plus-badge{font-weight:600;letter-spacing:.03em}
 html body .user-name{max-width:140px}
+/* tables: one size for every cell, one for every header (beats table-specific rules) */
+html body table td,html body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;letter-spacing:0!important;font-variant-numeric:tabular-nums lining-nums}
+html body table th,html body table th *{font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+html body table td .bpill,html body table td [class*="tag"],html body table td [class*="badge"]{font-size:12px!important}
 html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
 </style>
 </head>
