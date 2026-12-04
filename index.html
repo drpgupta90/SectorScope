@@ -2165,8 +2165,11 @@ html #page-help{max-width:1240px;padding-left:28px;padding-right:28px}
 /* ── Logo wordmark: Libre Caslon, same face as the page titles; the
    green-to-red stripe under it is unchanged ── */
 html .h-brandmark text{font-family:var(--ss-logo);font-size:23px;font-weight:700;letter-spacing:0}
-html .h-brandmark{height:1.85rem}
-@media(max-width:680px){html .h-brandmark{height:1.6rem}}
+html .h-brandmark{height:2.15rem}
+@media(max-width:680px){html .h-brandmark{height:1.8rem}}
+/* two-tone wordmark, same treatment as the journal's logo */
+html .h-brandmark .ss-logo-accent{fill:var(--ss-hd)}
+html:not(.light) .h-brandmark .ss-logo-accent{fill:var(--brand)}
 
 /* ── Motion: calm, quick, same feel as the journal ──
    Everything is CSS: an animation replays whenever an element goes from
@@ -2364,13 +2367,14 @@ html body .sd-cons-meta,html body .ai-powered,html body #live-chip,html body .cl
 html body .bpill,html body .div-cap,html body .hist-cap,html body .eps-pill{font-weight:500}
 html body .plus-badge,html body .plus-tag,html body .pp-plus-badge{font-weight:600;letter-spacing:.03em}
 html body .user-name{max-width:140px}
+html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
 </style>
 </head>
 <body>
 <header>
   <div class="h-brand">
     <svg class="h-brandmark" viewBox="0 0 175 36" role="img" aria-label="SectorScope">
-      <text x="0" y="26" font-family="Bebas Neue, Barlow Condensed, sans-serif" font-size="28" letter-spacing="2.5" fill="currentColor">SectorScope</text>
+      <text x="0" y="26" font-family="Bebas Neue, Barlow Condensed, sans-serif" font-size="28" letter-spacing="2.5" fill="currentColor">Sector<tspan class="ss-logo-accent">Scope</tspan></text>
       <rect x="0"  y="31" width="18" height="3" fill="#00c853"/>
       <rect x="18" y="31" width="18" height="3" fill="#69f0ae"/>
       <rect x="36" y="31" width="18" height="3" fill="#ffd740"/>
