@@ -12344,9 +12344,9 @@ function smCellBg(delta){
   if(delta==null||isNaN(delta)) return '';
   var mag=Math.min(1, Math.abs(delta)/3);
   var a=(0.12+0.5*mag).toFixed(2);
-  if(delta>0.05)  return 'background:rgba(105,240,174,'+a+')';   /* --chp-c rgb */
-  if(delta<-0.05) return 'background:rgba(255,112,67,'+a+')';    /* --exp-c rgb */
-  return 'background:rgba(122,143,176,.10)';
+  if(delta>0.05)  return 'background:rgba(68,121,108,'+a+')';   /* --chp-c rgb */
+  if(delta<-0.05) return 'background:rgba(181,72,59,'+a+')';    /* --exp-c rgb */
+  return 'background:rgba(120,118,108,.07)';
 }
 /* Stock-level movers: two tables (increased / decreased allocation)
    with their OWN FII|DII tab — independent of the heatmap toggle — and
@@ -12538,7 +12538,7 @@ function smRender(){
   +'</div></div>'
   +smMoversHTML();
 
-  if(legend) legend.innerHTML='<span style="color:var(--chp-c)">\u25a0</span> accumulating &nbsp; <span style="color:var(--exp-c)">\u25a0</span> reducing &nbsp;\u00b7&nbsp; ranked by '+(smTab==='fii'?'FII':'DII')+' change this quarter';
+  if(legend) legend.innerHTML='<span style="color:#44796c">\u25a0</span> accumulating &nbsp; <span style="color:#b5483b">\u25a0</span> reducing &nbsp;\u00b7&nbsp; ranked by '+(smTab==='fii'?'FII':'DII')+' change this quarter';
   if(note) note.textContent='Ranked by the latest quarter-on-quarter change in weighted '+(smTab==='fii'?'FII':'DII')+' holding, biggest inflow first; the # column shows that rank and how it moved since the previous quarter. Cells are the holding level each quarter (weighted by NSE-rulebook-capped free-float), coloured by change; shown only when constituents covering \u226580% of sector weight have filed. Nifty 50 is the market benchmark. Same methodology as each sector\u2019s Shareholding Pattern view. The stock tables below have their own FII/DII toggle and list every constituent whose holding moved \u2265 0.25 percentage points in the latest filed quarter versus its previous filing (unweighted, straight from exchange filings); stocks that haven\u2019t filed for the latest quarter yet are excluded rather than shown with stale data. \u201cLatest filed\u201d sorts by the date each filing was picked up.';
 }
 /* Gold baseline only applies to the Price metric; grey it out otherwise.
