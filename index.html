@@ -2155,6 +2155,79 @@ html .h-brandmark text{font-family:var(--ss-serif);font-size:23px;font-weight:70
 html .h-brandmark{height:1.85rem}
 @media(max-width:680px){html .h-brandmark{height:1.6rem}}
 
+/* ── Motion: calm, quick, same feel as the journal ──
+   Everything is CSS: an animation replays whenever an element goes from
+   hidden to shown, or when its animation-name changes. */
+@keyframes ssRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ssFade{from{opacity:0}to{opacity:1}}
+@keyframes ssPop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ssCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes ssRowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes ssSpin{from{transform:rotate(-90deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes ssBar{0%{transform:scaleY(.3)}60%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
+/* tabs: each page rises in when you switch to it */
+html #page-dashboard,html #page-tl,html #page-sm,html #page-bt,html #page-pj,html #page-help,html #page-vd,html #page-admin{animation:ssRise .42s cubic-bezier(.2,.7,.2,1) both}
+/* dashboard cards: staggered entrance; switching cards/list replays it */
+html .s-card{animation:ssCardIn .5s cubic-bezier(.2,.7,.2,1) both}
+html.ss-list .s-card{animation-name:ssRowIn;animation-duration:.4s}
+html .dash-grid .s-card:nth-child(1){animation-delay:0ms}
+html .dash-grid .s-card:nth-child(2){animation-delay:35ms}
+html .dash-grid .s-card:nth-child(3){animation-delay:70ms}
+html .dash-grid .s-card:nth-child(4){animation-delay:105ms}
+html .dash-grid .s-card:nth-child(5){animation-delay:140ms}
+html .dash-grid .s-card:nth-child(6){animation-delay:175ms}
+html .dash-grid .s-card:nth-child(7){animation-delay:210ms}
+html .dash-grid .s-card:nth-child(8){animation-delay:245ms}
+html .dash-grid .s-card:nth-child(9){animation-delay:280ms}
+html .dash-grid .s-card:nth-child(10){animation-delay:315ms}
+html .dash-grid .s-card:nth-child(11){animation-delay:350ms}
+html .dash-grid .s-card:nth-child(12){animation-delay:385ms}
+html .dash-grid .s-card:nth-child(13){animation-delay:420ms}
+html .dash-grid .s-card:nth-child(14){animation-delay:455ms}
+html .dash-grid .s-card:nth-child(15){animation-delay:490ms}
+html .dash-grid .s-card:nth-child(16){animation-delay:525ms}
+html .dash-grid .s-card:nth-child(17){animation-delay:560ms}
+html .dash-grid .s-card:nth-child(18){animation-delay:595ms}
+html .dash-grid .s-card:nth-child(n+19){animation-delay:630ms}
+/* cards: gentle hover */
+html .card-face{transition:box-shadow .25s ease,border-color .25s ease}
+html .s-card:hover .card-face:not(.card-back){border-color:rgba(var(--brand-rgb),.35)}
+/* sector detail page: sections rise in one after another as it opens */
+html #sector-detail.open .sd-body>*{animation:ssRise .5s cubic-bezier(.2,.7,.2,1) both}
+html #sector-detail.open .sd-body>*:nth-child(1){animation-delay:120ms}
+html #sector-detail.open .sd-body>*:nth-child(2){animation-delay:165ms}
+html #sector-detail.open .sd-body>*:nth-child(3){animation-delay:210ms}
+html #sector-detail.open .sd-body>*:nth-child(4){animation-delay:255ms}
+html #sector-detail.open .sd-body>*:nth-child(5){animation-delay:300ms}
+html #sector-detail.open .sd-body>*:nth-child(6){animation-delay:345ms}
+html #sector-detail.open .sd-body>*:nth-child(7){animation-delay:390ms}
+html #sector-detail.open .sd-body>*:nth-child(8){animation-delay:435ms}
+html #sector-detail.open .sd-body>*:nth-child(9){animation-delay:480ms}
+html #sector-detail.open .sd-body>*:nth-child(10){animation-delay:525ms}
+html #sector-detail.open .sd-body>*:nth-child(11){animation-delay:570ms}
+html #sector-detail.open .sd-body>*:nth-child(12){animation-delay:615ms}
+html #sector-detail.open .sd-body>*:nth-child(n+13){animation-delay:660ms}
+/* EPS bars grow from the zero line */
+html #sector-detail.open .sd-eps-chart-svg rect{transform-box:fill-box;transform-origin:center bottom;animation:ssBar .6s cubic-bezier(.3,1.3,.5,1) .35s both}
+html #sector-detail.open .sd-eps-chart-svg rect[fill^="rgba(194,65,12"],html #sector-detail.open .sd-eps-chart-svg rect[fill^="rgba(255,82,82"]{transform-origin:center top}
+html #sector-detail.open .sd-med-bar{animation:ssBarW .7s cubic-bezier(.2,.7,.2,1) .3s both}
+@keyframes ssBarW{from{max-width:0}to{max-width:100%}}
+/* full-screen chart, menus, small panes */
+html #chart-modal.open{animation:ssFade .28s ease both}
+html #chart-modal.open>*{animation:ssRise .4s cubic-bezier(.2,.7,.2,1) .05s both}
+html .user-menu.open,html .nav-menu.open{animation:ssPop .2s cubic-bezier(.2,.7,.2,1) both;transform-origin:top right}
+/* buttons and tabs: smooth state changes */
+html .ptab,html .sort-btn,html .sd-shp-seg button,html .icon-btn,html .set-alert-btn,html .auth-btn{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .15s ease}
+html .ptab:active,html .sort-btn:active,html .icon-btn:active,html .set-alert-btn:active{transform:scale(.96)}
+/* the two toggle buttons: icon swaps with a little spring, like the journal's theme switch */
+html .ss-view-toggle svg{animation:ssSpin .35s cubic-bezier(.3,1.4,.5,1) both}
+html .ss-spec-btn svg rect{transform-box:fill-box;transform-origin:center bottom;transition:fill .25s ease,opacity .25s ease,transform .35s cubic-bezier(.3,1.4,.5,1)}
+html.ss-plain .ss-spec-btn svg rect{transform:scaleY(.55)}
+html .ss-spec-btn svg rect:nth-child(2){transition-delay:30ms}html .ss-spec-btn svg rect:nth-child(3){transition-delay:60ms}html .ss-spec-btn svg rect:nth-child(4){transition-delay:90ms}html .ss-spec-btn svg rect:nth-child(5){transition-delay:120ms}
+/* card colours fade in/out instead of snapping */
+html .card-face,html .dual-split{transition:background .35s ease,border-color .35s ease,box-shadow .25s ease}
+@media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
 .ppm-ai-pwrd,.ppm-ticks{font-size:max(0.43rem,11px)}
