@@ -1618,7 +1618,7 @@ html.light .cm-tooltip{background:rgba(255,255,255,.96);box-shadow:0 8px 24px rg
 .cm-checkbox.checked .cm-checkbox-sw{opacity:1}
 html.light .cm-checkbox-sw{color:#047857}
 /* PA_VIEW_V1: readings replace the chart; opened from the corner button */
-.cm-pa-btn{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.74rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.cm-pa-btn{position:absolute;z-index:6;touch-action:manipulation;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-family:var(--body);font-size:.74rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .cm-pa-btn[hidden]{display:none}
 .cm-pa-btn:hover{border-color:var(--sub)}
 .cm-pa-btn:focus-visible,.pa-back:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
@@ -10757,6 +10757,9 @@ function cmAttachDragMeasure(){
     /* Don't initiate drag when the press lands on the panel itself —
        lets the close button receive its own click cleanly. */
     if(panel.contains(e.target)) return;
+    /* PA_BTN_TAP_V1 — the Price action button sits inside the plot; on touch,
+       the preventDefault below would cancel its click, so leave it alone. */
+    if(e.target&&e.target.closest&&e.target.closest('.cm-pa-btn')) return;
     var x=getLocalX(e), y=getLocalY(e);
     var d=CM_DRAW;
     if(x<d.ml || x>d.W-d.mr || y<d.mt || y>d.mt+d.ph) return;
