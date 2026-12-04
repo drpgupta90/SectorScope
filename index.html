@@ -2143,6 +2143,12 @@ html .sd-eps-chart-svg line{stroke:var(--bdr)}
 html .ai-summary-title{font-family:var(--body);font-size:1rem;font-weight:600}
 html .ai-powered{font-family:var(--body);font-size:.78rem}
 
+/* ── Page width: use the screen like the dashboard does ── */
+html #page-bt,html #page-pj,html #page-admin,html #page-sm,html #page-vd,html #page-tl{max-width:1440px;padding-left:28px;padding-right:28px}
+html #page-help{max-width:1240px;padding-left:28px;padding-right:28px}
+@media(min-width:681px){html .sd-body{padding-left:max(28px,calc((100% - 1240px)/2));padding-right:max(28px,calc((100% - 1240px)/2))}}
+@media(max-width:680px){html #page-bt,html #page-pj,html #page-admin,html #page-sm,html #page-vd,html #page-tl,html #page-help{padding-left:12px;padding-right:12px}}
+
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
 .ppm-ai-pwrd,.ppm-ticks{font-size:max(0.43rem,11px)}
