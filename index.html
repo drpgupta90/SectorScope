@@ -69,7 +69,7 @@ if(m) m.setAttribute('content',ssChromeColor());}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://accounts.google.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54b7012add694a9f98e8e37d89605df2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
@@ -1965,13 +1965,21 @@ html:not(.light),html.clean:not(.light){
 
 /* ── Type: Inter everywhere, Libre Caslon for titles ── */
 :root,html.clean{
-  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --cond:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --ttl:'Libre Caslon Text',Georgia,'Times New Roman',serif;
-  --ss-serif:'Libre Caslon Text',Georgia,'Times New Roman',serif;
+  /* journal type system: Instrument Sans for the interface, Newsreader for
+     headings and figures, Libre Caslon only for the logo */
+  --body:'Instrument Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --cond:'Instrument Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Instrument Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ttl:'Newsreader','Source Serif 4',Georgia,serif;
+  --ss-serif:'Newsreader','Source Serif 4',Georgia,serif;
+  --ss-logo:'Libre Caslon Text',Georgia,'Times New Roman',serif;
 }
-html body{font-variant-numeric:tabular-nums;font-size:16px;line-height:1.5}
+/* ── Lighter weights everywhere (auto-generated from the original styles):
+   800/700 -> 600, 600 -> 500, like the journal ── */
+html #bfOv .bfName,html .ab-existing-val,html .ab-metric-cb,html .ab-trig,html .adm-btn,html .adv-btn-reset,html .adv-cls-name,html .adv-seg button,html .ai-regenerate-btn,html .ai-share-btn,html .ai-verdict,html .ar-cbody .xq,html .auth-btn,html .bt-cb-lbl,html .bt-nodata-hint,html .bt-tbl td.vc,html .bt-tbl thead th,html .bt-trig-opt,html .cf-price,html .cm-checkbox.checked,html .cm-delta-val,html .cm-ohlc b,html .cm-pill,html .cm-q-chg,html .cm-q-px,html .cm-range-sel,html .cm-readings-btn,html .cm-seg button.on,html .cm-tt-val,html .cm-viewtabs button,html .ct-success,html .div-cap,html .hist-cap,html .hp-calc-val,html .hp-kv dt,html .hp-med-num,html .hp-mock-price,html .hp-qtbl-mock td:first-child,html .ma-item-del,html .nav-menu-item,html .pa-back,html .pa-head small,html .pa-line,html .pa-lv b,html .pj-mtx thead th,html .pj-result-price .cur,html .pp-btn-danger,html .pp-btn-secondary,html .pp-hero-eyebrow,html .ppm-tbl th,html .ptab,html .pwa-ios-card b,html .pwa-ios-card button,html .retry-btn,html .sd-cons-logo,html .sd-cons-table .sd-q-tbl thead th,html .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html .sd-drv-bar,html .sd-drv-eq b,html .sd-qtbl thead th,html .sd-tx-soon,html .set-alert-btn,html .sort-btn,html .ss-tx-b,html .tl-gate-btn,html .tl-hint b,html .tl-legend-ctl,html .tl-readout .ro-val,html .tl-seg button,html .tx-cbody .xq{font-weight:500}
+html .ab-gate-btn,html .ab-gate-ttl,html .ab-name,html .ab-set-btn,html .ab-slider-val,html .adm-card-head,html .adm-tile-num,html .adv-btn-apply,html .adv-sec-h,html .adv-sl-bubble,html .adv-sl-segval,html .adv-sub,html .adv-title,html .ai-gate-btn,html .ai-generate-btn,html .ai-summary-title,html .ai-summary-title .plus-tag,html .ar-tx .num,html .arsum-grp-sym,html .arsum-sec-h,html .bpill,html .bt-card-title,html .bt-ref-info strong,html .bt-run,html .bt-slider-val,html .bt-stat-val,html .cb-cur-v,html .cb-eps-val,html .cb-name,html .cb-x,html .cf-name,html .cg-n,html .cg-p,html .cm-checkbox-sw,html .cm-paywall-btn,html .cm-paywall-title,html .cm-title,html .ct-badge,html .ct-send-btn,html .ct-title,html .da-badge,html .da-confirm-label code,html .da-delete-btn,html .da-done-title,html .da-title,html .dg-name,html .eps-pill,html .eps-yoy,html .hmc,html .hp-2sig-ttl,html .hp-2sig-v,html .hp-band-cell .bn,html .hp-calc-res-val,html .hp-calc-row:last-of-type,html .hp-inline-pill,html .hp-list li strong,html .hp-list li::before,html .hp-matrix td:first-child,html .hp-med-mock-head,html .hp-med-mock-lbl.bold,html .hp-mock-name,html .hp-mock-pill,html .hp-mock-price .chg,html .hp-mock-tsub .yoy-green,html .hp-mock-tval,html .hp-qtbl-mock td.qt-hi,html .hp-qtbl-mock td.qt-lo,html .hp-scen-badge,html .hp-scen-val,html .hp-snap-val,html .hp-spec-seg,html .hp-step-num,html .hp-sub-h,html .ma-item-sector,html .ma-title,html .pa-head,html .pa-title,html .page-hero-ttl,html .pj-chart .pj-end-lbl,html .pj-formula b,html .pj-mode-btn,html .pj-mtx tbody th,html .pj-mtx td .pj-cell-px,html .pj-mtx-head,html .pj-result-price,html .pj-result-upside,html .plus-badge,html .pp-btn-primary,html .pp-bullets li::before,html .pp-feat-num,html .pp-feat-title,html .pp-manage-title,html .pp-member-badge,html .pp-plus-badge,html .pp-title,html .ppm-ai-title,html .ppm-band,html .ppm-notif-ttl,html .ppm-sector,html .ppm-tbl td.alpha-n,html .ppm-tbl td.alpha-p,html .price-chg,html .pwa-ios-card h4,html .sd-cons-gate-btn,html .sd-cons-gate-title,html .sd-cons-gate-title .plus-tag,html .sd-cons-table .sd-q-tbl tbody td.sd-q-lbl,html .sd-cons-table tbody td:first-child,html .sd-drv-big,html .sd-drv-dir,html .sd-eps-chart-head,html .sd-med-head,html .sd-med-num,html .sd-qtbl td:first-child,html .sd-section-title .plus-tag,html .sd-shp-tbl tbody td:nth-child(2),html .sd-shp-tbl tbody tr.sd-shp-total td,html .sd-shp-title,html .sd-stat-val,html .sd-title,html .shp-pledge-badge,html .sm-mv-head,html .ss-tx-ai,html .ss-tx-sec h4,html .tl-gate-title,html .trig-both,html .trig-pb,html .trig-pe,html .tval,html .tx-flag .tx-tag,html .tx-sec,html .tx-sum .num,html .tx-verdict,html .tx-xtbl td .num,html .user-avatar-placeholder,html .vd-ttl{font-weight:600}
+html [style*="font-weight:800"],html [style*="font-weight:700"],html [style*="font-weight:bold"]{font-weight:600!important}
+html body{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.5;letter-spacing:.005em}
 html body::before{display:none}          /* no background glow */
 
 /* Inter is wider than the old condensed faces: same scale-down the
@@ -2159,7 +2167,7 @@ html #page-help{max-width:1240px;padding-left:28px;padding-right:28px}
 
 /* ── Logo wordmark: Libre Caslon, same face as the page titles; the
    green-to-red stripe under it is unchanged ── */
-html .h-brandmark text{font-family:var(--ss-serif);font-size:23px;font-weight:700;letter-spacing:0}
+html .h-brandmark text{font-family:var(--ss-logo);font-size:23px;font-weight:700;letter-spacing:0}
 html .h-brandmark{height:1.85rem}
 @media(max-width:680px){html .h-brandmark{height:1.6rem}}
 
@@ -2248,6 +2256,37 @@ html [style*="border-radius:14px"]{border-radius:6px!important}
 html [style*="border-radius:16px"]{border-radius:6px!important}
 html [style*="border-radius:18px"]{border-radius:6px!important}
 html [style*="border-radius:20px"]{border-radius:6px!important}
+
+/* ── Typography refinement (journal): quiet weights, serif headings and
+   figures at regular weight, labels in muted sans ── */
+html .ss-num,html .tval,html .sd-stat-val,html .bt-stat-val,html .pj-result-val,html .pp-price-amt{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.005em}
+html .tval{font-size:1.65rem;line-height:1.05}
+html .tval.xl{font-size:2rem}
+html .sd-stat-val{font-size:1.85rem}
+/* headings: Newsreader, regular weight */
+html .page-hero-ttl,html .pp-hero-title,html .pp-member-title,html #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:400;letter-spacing:-.01em}
+html .page-hero-ttl{font-size:clamp(1.8rem,3.2vw,2.4rem)}
+html .sd-section-title,html .hp-sec-h,html .sm-mv-head{font-family:var(--ss-serif);font-weight:500;letter-spacing:0}
+html .sd-section-title{font-size:1.35rem}
+html .cf-name{font-family:var(--ss-serif);font-weight:500;font-size:1.3rem;letter-spacing:-.005em}
+html.ss-list .cf-name{font-size:1.15rem}
+html .sd-med-head,html .sd-eps-chart-head,html .ai-summary-title,html .bt-card-head,html .sm-mv-ttl,html .sd-shp-title{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem;letter-spacing:0}
+html .sd-header .sd-title,html .sd-title,html .cm-title{font-family:var(--ss-serif);font-weight:500}
+/* interface text: lighter */
+html .ptab,html .sort-btn,html .ss-view-btn{font-weight:400}
+html .ptab.active,html .sort-btn.active,html.light .ptab.active,html.light .sort-btn.active,html .sd-shp-seg button.on{font-weight:500}
+html .cf-price{font-weight:400;font-size:.95rem}
+html .price-chg{font-weight:500}
+html .tlbl,html .sd-stat-lbl,html .sd-med-lbl,html .eps-pct,html .tpct{font-weight:400;color:var(--sub)}
+html .bpill,html .div-cap,html .hist-cap,html .eps-pill{font-weight:500}
+html .set-alert-btn,html .auth-btn,html .user-name{font-weight:500}
+html .sd-med-num{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem}
+html table th,html .sd-cons-table thead th{font-weight:500;color:var(--sub)}
+html table td{font-weight:400}
+html .sm-namecol,html .sd-sm-tbl td.sm-namecol{font-weight:500}
+html .ss-bars .ss-val{font-weight:500}
+html b,html strong{font-weight:600}
+html .plus-badge,html .plus-tag,html .pp-plus-badge{font-weight:600;letter-spacing:.04em}
 
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
