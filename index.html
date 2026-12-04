@@ -542,6 +542,17 @@ html.ss-anon #ss-lock .sl-anon,html.ss-locked:not(.ss-anon) #ss-lock .sl-plus{di
 .sl-price{font-family:var(--cond);font-size:1.25rem;font-weight:800;color:var(--txt);margin:-6px 0 16px}
 .sl-price span{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--ghost)}
 .sl-link{margin-top:14px;background:none;border:none;color:var(--brand-hi);font-family:var(--body);font-size:.8rem;cursor:pointer;text-decoration:underline}
+/* VD_DISCLAIMER_V1 */
+#vd-disclaimer{position:fixed;inset:0;z-index:400;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+#vd-disclaimer.in{opacity:1}
+#vd-disclaimer.out{opacity:0}
+.vdd-card{max-width:440px;width:100%;background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;padding:26px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.vdd-ttl{font-family:var(--cond);font-size:1.4rem;font-weight:800;color:var(--txt);margin-bottom:12px}
+.vdd-card p{font-family:var(--body);font-size:.9rem;line-height:1.55;color:var(--sub);margin:0 0 10px}
+.vdd-bar{height:3px;border-radius:2px;background:var(--bdr);overflow:hidden;margin-top:16px}
+.vdd-bar span{display:block;height:100%;width:100%;background:var(--brand);transform-origin:left;transform:scaleX(1)}
+#vd-disclaimer.in .vdd-bar span{animation:vddBar 3s linear forwards}
+@keyframes vddBar{to{transform:scaleX(0)}}
 .pp-btn-primary{padding:12px 30px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-family:var(--body);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.2px}
 .pp-btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(var(--brand-rgb),.4)}
 .pp-btn-secondary{padding:10px 20px;border-radius:10px;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:var(--body);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .18s}
@@ -2364,6 +2375,14 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
   </div>
 </div>
 
+<div id="vd-disclaimer" role="alertdialog" aria-modal="true" aria-labelledby="vdd-ttl" style="display:none">
+  <div class="vdd-card">
+    <div class="vdd-ttl" id="vdd-ttl">Educational content only</div>
+    <p>Nothing on this page is buy or sell advice. It is for educational purposes only.</p>
+    <p>We are not SEBI-registered. Use your own discretion and consult your financial advisor before investing.</p>
+    <div class="vdd-bar" aria-hidden="true"><span></span></div>
+  </div>
+</div>
 <div id="page-vd" style="display:none">
   <div class="page-hero">
     <div class="page-hero-ttl">Videos</div>
@@ -12329,9 +12348,24 @@ function showPage(p){
   if(p==='timeline') tlEnter();
   if(p==='smartmoney') smEnter();
   if(p==='projections') pjEnter();
-  if(p==='videos') vdEnter();
+  if(p==='videos'){ vdEnter(); vdDisclaimer(); }
   if(p==='admin') admEnter();
   if(p==='help') window.scrollTo({top:0,behavior:'instant'});
+}
+/* VD_DISCLAIMER_V1 — every time the Videos page opens, a disclaimer
+   covers it for 3 seconds, then fades away. */
+var vdDiscTimer=null;
+function vdDisclaimer(){
+  var d=document.documentElement;
+  if(d.classList.contains('ss-anon')||d.classList.contains('ss-locked')) return;
+  var el=document.getElementById('vd-disclaimer'); if(!el) return;
+  clearTimeout(vdDiscTimer);
+  el.classList.remove('out'); el.style.display='flex';
+  void el.offsetWidth; el.classList.add('in');
+  vdDiscTimer=setTimeout(function(){
+    el.classList.remove('in'); el.classList.add('out');
+    vdDiscTimer=setTimeout(function(){ el.style.display='none'; el.classList.remove('out'); },400);
+  },3000);
 }
 function toggleTheme(){
   var light=document.documentElement.classList.toggle('light');
