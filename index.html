@@ -1935,13 +1935,13 @@ html.light,html.clean.light{
   --brand-2:#3a7069;--brand-2-rgb:58,112,105;--brand-3:#2b5f59;--brand-3-rgb:43,95,89;--brand-4:#2b5f59;
   --ss-hd:#2b5f59;--ss-hd-ink:#f3f7f6;--ss-soft:#e8f0ee;
   /* valuation bands — same meaning, calmer ink */
-  --vchp-c:#1d7a45;--chp-c:#3f9467;--neu-c:#a86a12;--exp-c:#c25a24;--vexp-c:#c0392b;--na-c:#8a9290;
-  --vchp-bg:#f6faf6;--vchp-bd:#d3e6d8;--vchp-tl:rgba(29,122,69,.07);
-  --chp-bg: #f8faf7;--chp-bd: #dbe8de;--chp-tl: rgba(63,148,103,.06);
-  --neu-bg: #fbf9f3;--neu-bd: #ece3cc;--neu-tl: rgba(168,106,18,.06);
-  --exp-bg: #fcf8f5;--exp-bd: #efdccf;--exp-tl: rgba(194,90,36,.06);
-  --vexp-bg:#fcf7f6;--vexp-bd:#efd5d1;--vexp-tl:rgba(192,57,43,.06);
-  --na-bg:  #ffffff;--na-bd: #e3e0d8;--na-tl: rgba(93,102,100,.04);
+  --vchp-c:#1d7a45;--chp-c:#3b8f60;--neu-c:#2f5f9e;--exp-c:#c2493a;--vexp-c:#a8291e;--na-c:#8a9290;
+  --vchp-bg:#e2f1e5;--vchp-bd:#b7dabf;--vchp-tl:rgba(29,122,69,.10);
+  --chp-bg:#eff7f0;--chp-bd:#d0e6d5;--chp-tl:rgba(59,143,96,.08);
+  --neu-bg:#edf2f9;--neu-bd:#cfdcee;--neu-tl:rgba(47,95,158,.08);
+  --exp-bg:#fbeeec;--exp-bd:#efd0ca;--exp-tl:rgba(194,73,58,.08);
+  --vexp-bg:#f6dedb;--vexp-bd:#e8b6af;--vexp-tl:rgba(168,41,30,.11);
+  --na-bg:#ffffff;--na-bd:#e3e0d8;--na-tl:rgba(93,102,100,.04);
 }
 /* ── Palette: dark ── */
 html:not(.light),html.clean:not(.light){
@@ -1952,13 +1952,13 @@ html:not(.light),html.clean:not(.light){
   --brand:#7cc4bb;--brand-rgb:124,196,187;--brand-hi:#7cc4bb;--brand-hi-rgb:124,196,187;
   --brand-2:#5fa99f;--brand-2-rgb:95,169,159;--brand-3:#7cc4bb;--brand-3-rgb:124,196,187;--brand-4:#bfe3d9;
   --ss-hd:#2a5751;--ss-hd-ink:#f0f7f5;--ss-soft:#17302c;
-  --vchp-c:#5cc98c;--chp-c:#8fd4ad;--neu-c:#e0b45c;--exp-c:#f0946a;--vexp-c:#ff8073;--na-c:#66736f;
-  --vchp-bg:#132320;--vchp-bd:#22403a;--vchp-tl:rgba(92,201,140,.08);
-  --chp-bg: #142220;--chp-bd: #233b36;--chp-tl: rgba(143,212,173,.07);
-  --neu-bg: #1b1f19;--neu-bd: #3a3624;--neu-tl: rgba(224,180,92,.07);
-  --exp-bg: #1d1c19;--exp-bd: #3e3026;--exp-tl: rgba(240,148,106,.07);
-  --vexp-bg:#1e1a19;--vexp-bd:#432d2a;--vexp-tl:rgba(255,128,115,.08);
-  --na-bg:  #151f1d;--na-bd: #26322f;--na-tl: rgba(154,167,164,.04);
+  --vchp-c:#5cc98c;--chp-c:#8fd4ad;--neu-c:#8fb4e3;--exp-c:#f0947f;--vexp-c:#ff8073;--na-c:#66736f;
+  --vchp-bg:#14302a;--vchp-bd:#2a5a46;--vchp-tl:rgba(92,201,140,.12);
+  --chp-bg:#132520;--chp-bd:#24433a;--chp-tl:rgba(143,212,173,.08);
+  --neu-bg:#141e2a;--neu-bd:#2a3d55;--neu-tl:rgba(143,180,227,.09);
+  --exp-bg:#251b1a;--exp-bd:#4a2f2b;--exp-tl:rgba(240,148,127,.09);
+  --vexp-bg:#2f1918;--vexp-bd:#62302b;--vexp-tl:rgba(255,128,115,.12);
+  --na-bg:#151f1d;--na-bd:#26322f;--na-tl:rgba(154,167,164,.04);
 }
 
 /* ── Type: Inter everywhere, Libre Caslon for titles ── */
@@ -2013,10 +2013,22 @@ html .card-face{border-radius:12px;border:1px solid var(--bdr)}
 html .s-card:hover .card-face,html.light .s-card:hover .card-face{box-shadow:0 14px 34px -22px rgba(0,0,0,.35)}
 html .card-face::after{height:2px;opacity:.7}
 html .cf-name{font-family:var(--body);font-weight:600;letter-spacing:-.01em;font-size:1.12rem}
-/* two-metric cards: plain surface like every other card; the P/E and P/B
-   pills and tiles still carry each band's colour */
-html .card-face.bvchp,html .card-face.bchp,html .card-face.bneu,html .card-face.bexp,html .card-face.bvexp,html .card-face.bna{background:var(--bg2);border-color:var(--bdr)}
-html .dual-split{background:var(--bg2)!important;border:1px solid var(--bdr)!important;border-radius:12px}
+/* two-metric cards: top half = P/E band, bottom half = P/B band. The
+   card's inline colours are matched by attribute and re-pointed at the
+   palette above, so both halves follow the same spectrum. */
+html .dual-split[style*="(180deg,#001a08 "],html .dual-split[style*="(180deg,#f0fff5 "],html .dual-split[style*="(180deg,var(--vchp-bg) "]{--ss-top:var(--vchp-bg);--ss-tbd:var(--vchp-bd)}
+html .dual-split[style*=" 50%,#001a08 50%"],html .dual-split[style*=" 50%,#f0fff5 50%"],html .dual-split[style*=" 50%,var(--vchp-bg) 50%"]{--ss-bot:var(--vchp-bg)}
+html .dual-split[style*="(180deg,#001510 "],html .dual-split[style*="(180deg,#f0fdf8 "],html .dual-split[style*="(180deg,var(--chp-bg) "]{--ss-top:var(--chp-bg);--ss-tbd:var(--chp-bd)}
+html .dual-split[style*=" 50%,#001510 50%"],html .dual-split[style*=" 50%,#f0fdf8 50%"],html .dual-split[style*=" 50%,var(--chp-bg) 50%"]{--ss-bot:var(--chp-bg)}
+html .dual-split[style*="(180deg,#1a1500 "],html .dual-split[style*="(180deg,#fffbeb "],html .dual-split[style*="(180deg,var(--neu-bg) "]{--ss-top:var(--neu-bg);--ss-tbd:var(--neu-bd)}
+html .dual-split[style*=" 50%,#1a1500 50%"],html .dual-split[style*=" 50%,#fffbeb 50%"],html .dual-split[style*=" 50%,var(--neu-bg) 50%"]{--ss-bot:var(--neu-bg)}
+html .dual-split[style*="(180deg,#1a0800 "],html .dual-split[style*="(180deg,#fff4f0 "],html .dual-split[style*="(180deg,var(--exp-bg) "]{--ss-top:var(--exp-bg);--ss-tbd:var(--exp-bd)}
+html .dual-split[style*=" 50%,#1a0800 50%"],html .dual-split[style*=" 50%,#fff4f0 50%"],html .dual-split[style*=" 50%,var(--exp-bg) 50%"]{--ss-bot:var(--exp-bg)}
+html .dual-split[style*="(180deg,#1f0000 "],html .dual-split[style*="(180deg,#fff0f2 "],html .dual-split[style*="(180deg,var(--vexp-bg) "]{--ss-top:var(--vexp-bg);--ss-tbd:var(--vexp-bd)}
+html .dual-split[style*=" 50%,#1f0000 50%"],html .dual-split[style*=" 50%,#fff0f2 50%"],html .dual-split[style*=" 50%,var(--vexp-bg) 50%"]{--ss-bot:var(--vexp-bg)}
+html .dual-split[style*="(180deg,#0d1120 "],html .dual-split[style*="(180deg,#ffffff "],html .dual-split[style*="(180deg,var(--na-bg) "]{--ss-top:var(--na-bg);--ss-tbd:var(--na-bd)}
+html .dual-split[style*=" 50%,#0d1120 50%"],html .dual-split[style*=" 50%,#ffffff 50%"],html .dual-split[style*=" 50%,var(--na-bg) 50%"]{--ss-bot:var(--na-bg)}
+html .dual-split{background:linear-gradient(180deg,var(--ss-top,var(--bg2)) 50%,var(--ss-bot,var(--bg2)) 50%)!important;border:1px solid var(--ss-tbd,var(--bdr))!important;border-radius:12px}
 html .cf-price{font-weight:500;color:var(--sub)}
 html .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px}
 html .tval{font-weight:600;letter-spacing:-.01em}
