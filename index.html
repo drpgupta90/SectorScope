@@ -2386,6 +2386,22 @@ html body .sd-med-num{font-size:16px;font-weight:500}
 html body .ss-bars text,html body svg:not(.h-brandmark) text{font-family:var(--ss-serif)}
 html body .ss-bars .ss-val{font-size:12.5px}
 html body .ss-bars .ss-xlab{font-size:12.5px}
+
+/* ── Numbers face everywhere (class set by the helper script) ── */
+html body .ss-num{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+/* one emphasis weight: catch bold set from code, with or without a space */
+html body b,html body strong{font-weight:500}
+html body [style*="font-weight: 600"],html body [style*="font-weight: 700"],html body [style*="font-weight: 800"],html body [style*="font-weight: bold"]{font-weight:500!important}
+/* What drove the move: palette instead of bright blue/orange */
+html body .sd-drv-f{background:#3f7d6e}html body .sd-drv-m{background:#b8873f}
+html body .sd-drv-tag-f{color:#3f7d6e}html body .sd-drv-tag-m{color:#a8772f}
+html:not(.light) body .sd-drv-f{background:#4f9686}html:not(.light) body .sd-drv-m{background:#b98c45}
+html:not(.light) body .sd-drv-tag-f{color:#7cc4b5}html:not(.light) body .sd-drv-tag-m{color:#e0b46a}
+html body .sd-drv-bar{font-weight:500;font-size:12px;height:24px;border-radius:5px}
+html body .sd-drv-big{font-size:26px;font-weight:400}
+html body .sd-drv-pill{font-family:var(--body);font-size:13px;border-radius:5px;color:var(--sub);background:var(--bg2);border-color:var(--bdr)}
+html body .sd-drv-pill.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:500}
+html body .sd-drv-dir{font-weight:500}
 </style>
 </head>
 <body>
@@ -15855,6 +15871,28 @@ function ssSetView(v){
   ssSyncViewUI();
 }
 ssSyncViewUI();
+/* Typography helper: any piece of text that is purely a number (prices,
+   ratios, percentages, counts) gets class "ss-num" so it renders in the
+   numbers face wherever it appears, including content drawn later.
+   Display only: adds a class, never changes text or data. */
+(function(){
+  var NUM=/^[\s(]*[+\-−]?[₹$]?\d[\d,]*(\.\d+)?\s*(%|×|x|\*|[KkLl]|Cr)?[\s)]*$/;
+  var SKIP='script,style,svg,button,input,select,option,textarea,label,.ptab,.sort-btn,.h-brandmark,.bpill,.plus-badge,.plus-tag';
+  function tag(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,seen=[];
+    while((n=w.nextNode())){
+      var t=n.nodeValue; if(!t||!/\d/.test(t)) continue;
+      var e=n.parentElement; if(!e||e.classList.contains('ss-num')||e.closest(SKIP)) continue;
+      var own=''; for(var c=e.firstChild;c;c=c.nextSibling) if(c.nodeType===3) own+=c.nodeValue; else if(c.nodeType===1&&c.textContent.trim()) {own=null;break;}
+      if(own!=null&&NUM.test(own)) seen.push(e);
+    }
+    seen.forEach(function(e){e.classList.add('ss-num');});
+  }
+  var q=false;
+  function run(){ q=false; tag(document.body); }
+  new MutationObserver(function(){ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
+})();
 /* Browser Back closes full-screen overlays (sector detail, full chart,
    annual-report / transcript / AI panes, My Alerts) instead of leaving
    the site. Each overlay that opens adds one history entry (same URL);
