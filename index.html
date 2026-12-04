@@ -15893,7 +15893,8 @@ ssSyncViewUI();
    numbers face wherever it appears, including content drawn later.
    Display only: adds a class, never changes text or data. */
 (function(){
-  var NUM=/^[\s(]*[+\-−]?[₹$]?\d[\d,]*(\.\d+)?\s*(%|×|x|\*|[KkLl]|Cr)?[\s)]*$/;
+  var N1='[+\\-\\u2212]?[\\u20b9$]?\\d[\\d,]*(\\.\\d+)?\\s*(%|\\u00d7|x|\\*|[KkLl]|Cr|pp)?';
+  var NUM=new RegExp('^[\\s(]*'+N1+'(\\s*(\\u2192|\\u2013|-|to)\\s*'+N1+')?[\\s)]*$');
   var SKIP='script,style,svg,button,input,select,option,textarea,label,.ptab,.sort-btn,.h-brandmark,.bpill,.plus-badge,.plus-tag';
   function tag(root){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,seen=[];
