@@ -1317,7 +1317,17 @@ html.ss-modern .sd-sm-tbl tbody td.sm-namecol,html.ss-modern .sd-sm-tbl thead th
 .sm-movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
 .sm-mv-card{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;overflow:hidden}
 .sm-mv-ttl{font-family:var(--mono);font-size:.62rem;letter-spacing:.8px;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--bdr2)}
-.sm-mv-scroll{max-height:360px;overflow-y:auto}
+.sm-mv-scroll{max-height:360px;overflow-y:auto;overflow-x:auto}
+/* SM_MV_COLS_V1: the stock tables size their columns to the content instead of
+   the shared fixed 25%-per-column layout, keep # narrow, let a long sector name
+   wrap, and put the before→after / filed-date note under the change. */
+.sd-cons-table.sm-mv-tbl{table-layout:auto;width:100%}
+.sd-cons-table.sm-mv-tbl>thead>tr>th{width:auto}
+.sm-mv-tbl>thead>tr>th:first-child,.sm-mv-tbl>tbody>tr>td:first-child{width:1%;padding-left:6px!important;padding-right:2px!important}
+.sm-mv-tbl>tbody>tr>td:nth-child(2){white-space:nowrap}
+.sm-mv-tbl>tbody>tr>td:nth-child(3){white-space:normal!important;line-height:1.25}
+.sm-mv-tbl>tbody>tr>td:last-child,.sm-mv-tbl>thead>tr>th:last-child{width:1%;padding-right:12px!important}
+.sm-mv-ghost{display:block;margin-top:1px;line-height:1.2}
 .sm-mv-ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 2px 12px}
 .sm-mv-ctl .sd-shp-seg{border-bottom:none;padding:0}
 .sd-shp-seg button{font-family:var(--mono);font-size:.58rem;letter-spacing:.6px;text-transform:uppercase;background:none;border:1px solid var(--bdr);color:var(--sub);border-radius:6px;padding:5px 12px;cursor:pointer}
@@ -12491,6 +12501,10 @@ function smMoversHTML(){
     });
     return '<div class="sd-shp-seg" id="'+id+'">'+b+'</div>';
   }
+  function smMvDate(d){ /* 2026-11-29 -> 29 Nov */
+    var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d)); if(!m) return d;
+    return (+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1];
+  }
   function tbl(list,up){
     var col=up?'var(--chp-c)':'var(--exp-c)';
     var ttl=(up?'\u25b2 Increased':'\u25bc Decreased')+' allocation \u00b7 '+list.length+(list.length===1?' stock':' stocks');
@@ -12502,7 +12516,7 @@ function smMoversHTML(){
       var lv=s[smMvTab]||[];
       var pv=lv[0], nv=lv[1];
       var ghost=smMvSort==='filed'
-        ? (s.filed?('filed '+s.filed):'')
+        ? (s.filed?('filed '+smMvDate(s.filed)):'')
         : ((pv!=null&&nv!=null)?(pv.toFixed(1)+'\u2192'+nv.toFixed(1)+'%'):'');
       var title=escapeHtml(s.symbol)+' '+(smMvTab==='fii'?'FII':'DII')
         +((pv!=null&&nv!=null)?(': '+pv.toFixed(2)+'% \u2192 '+nv.toFixed(2)+'%'):'')
@@ -12513,13 +12527,13 @@ function smMoversHTML(){
         +'<td style="text-align:left;padding:6px 8px;font-size:.7rem;color:var(--sub);white-space:nowrap">'+escapeHtml(s.sector||'')+'</td>'
         +'<td title="'+title.replace(/"/g,'&quot;')+'" style="text-align:right;padding:6px 10px;white-space:nowrap;font-family:var(--mono);font-size:.74rem">'
           +'<span style="color:'+col+';font-weight:700">'+(s[key]>=0?'+':'')+s[key].toFixed(2)+'</span>'
-          +(ghost?' <span style="color:var(--ghost);font-size:.6rem">'+ghost+'</span>':'')
+          +(ghost?'<span class="sm-mv-ghost" style="color:var(--ghost);font-size:.6rem">'+ghost+'</span>':'')
         +'</td>'
       +'</tr>';
     });
     return '<div class="sm-mv-card">'
       +'<div class="sm-mv-ttl" style="color:'+col+'">'+ttl+'</div>'
-      +'<div class="sm-mv-scroll"><table class="sd-cons-table"><thead><tr>'
+      +'<div class="sm-mv-scroll"><table class="sd-cons-table sm-mv-tbl"><thead><tr>'
         +'<th style="text-align:center">#</th><th style="text-align:left">Stock</th>'
         +'<th style="text-align:left">Sector</th><th style="text-align:right" title="Change in '+(smMvTab==='fii'?'FII':'DII')+' holding vs the previous filing, percentage points">\u0394 pp</th>'
       +'</tr></thead><tbody>'+rows+'</tbody></table></div>'
