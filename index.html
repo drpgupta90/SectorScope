@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Set theme class before any CSS is parsed to kill the dark→light flash on cold load. -->
 <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark') document.documentElement.classList.add('light');}catch(e){}})();</script>
-<!-- SS_ACCESS_LOCK_V1: the site needs a sign-in, and after a new account's 48-hour free access, Plus.
+<!-- SS_ACCESS_LOCK_V1: the site needs a sign-in, and after a new account's 20-minute free access, Plus.
      Set the lock before first paint from what this browser already knows; ssApplyLock() keeps it in step. -->
 <script>(function(){var d=document.documentElement,now=Date.now();try{
   var u=JSON.parse(localStorage.getItem('ss_user')||'null');
@@ -2049,7 +2049,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
   <div class="sl-card sl-anon">
     <div class="sl-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
     <div class="sl-ttl" id="sl-ttl">Sign in to view SectorScope</div>
-    <div class="sl-sub">New here? Every feature is free for 48 hours after your first sign-in with Google.</div>
+    <div class="sl-sub">New here? Every feature is free for 20 minutes after your first sign-in with Google.</div>
     <button class="pp-btn-primary" type="button" onclick="authSignIn()">Sign in with Google &#8594;</button>
   </div>
   <div class="sl-card sl-plus">
@@ -12954,7 +12954,7 @@ function userIsSubscribed(){
   return ssIsAdmin || subscriptionState === 'active' || ssTrialActive();
 }
 /* SS_ACCESS_LOCK_V1 — signed out: everything is locked behind a sign-in.
-   Signed in without Plus once the 48-hour free access is over: everything
+   Signed in without Plus once the 20-minute free access is over: everything
    is locked behind Plus. Unknown status (first load, no cache): stay open
    until /subscription answers. */
 var ssTrialTimer=null;
@@ -12971,7 +12971,7 @@ function ssApplyLock(){
   if(sub&&locked) sub.textContent=subscriptionState==='expired'
     ? 'Your Plus has expired. Renew SectorScope Plus to keep using the dashboard and every feature.'
     : 'Your free access has ended. Subscribe to SectorScope Plus to keep using the dashboard and every feature.';
-  /* re-check when the free 48 hours run out while the page is open */
+  /* re-check when the free access runs out while the page is open */
   if(ssTrialTimer){ clearTimeout(ssTrialTimer); ssTrialTimer=null; }
   if(ssTrialActive()&&subscriptionState!=='active'){
     var ms=new Date(subscriptionMeta.trialEndsAt).getTime()-Date.now()+1000;
