@@ -7,7 +7,7 @@
  *     URL so ?v= cache-busting produces a fresh entry automatically.
  */
 
-const VERSION = 'ss-v1';
+const VERSION = 'ss-v2';
 const SHELL_CACHE = `shell-${VERSION}`;
 const RUNTIME_CACHE = `runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
