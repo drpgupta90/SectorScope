@@ -48,10 +48,17 @@ function ssLoadInter(){
 }
 function ssChromeColor(){
   var c=document.documentElement.classList;
-  if(c.contains('clean')) return c.contains('light')?'#f5f4f0':'#0e1514';
-  return c.contains('light')?'#f5f4f0':'#0e1514';
+  if(c.contains('ss-modern')) return c.contains('light')?'#f5f4f0':'#0e1514';
+  return c.contains('light')?'#eef1f8':'#080b12';
 }
-(function(){try{if(localStorage.getItem('ss_style')==='clean'){document.documentElement.classList.add('clean');ssLoadInter();}}catch(e){}})();
+/* LOOKS_V1: two looks. Classic (the original, default) and Modern (the
+   redesign: html.ss-modern). Saved per device in localStorage 'ss_style';
+   the retired 'clean' style maps to Modern. */
+(function(){try{var v=localStorage.getItem('ss_style');if(v==='clean'){v='modern';localStorage.setItem('ss_style','modern');}
+  if(v==='modern') document.documentElement.classList.add('ss-modern');}catch(e){}})();
+function ssIsModern(){ return document.documentElement.classList.contains('ss-modern'); }
+function ssNumFace(){ return ssIsModern()?'Newsreader,Georgia,serif':'ui-monospace,Menlo,monospace'; }
+function ssSansFace(){ return (ssIsModern()?'Inter,':'')+'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; }
 </script>
 <!-- ── SS-PWA: installable app metadata ── -->
 <link rel="manifest" href="/manifest.webmanifest">
@@ -556,6 +563,24 @@ html.ss-anon #ss-lock .sl-anon,html.ss-locked:not(.ss-anon) #ss-lock .sl-plus{di
 .vdd-bar span{display:block;height:100%;width:100%;background:var(--brand);transform-origin:left;transform:scaleX(1)}
 #vd-disclaimer.in .vdd-bar span{animation:vddBar 3s linear forwards}
 @keyframes vddBar{to{transform:scaleX(0)}}
+/* LOOKS_V1 — Classic look for the shared pieces the redesign added */
+html:not(.ss-modern) .ss-spec-btn,html:not(.ss-modern) .ss-view-toggle{display:none!important}
+html:not(.ss-modern) .ss-bars .ss-pos{fill:rgba(0,200,83,.74)}
+html:not(.ss-modern) .ss-bars .ss-neg{fill:rgba(255,82,82,.74)}
+html.light:not(.ss-modern) .ss-bars .ss-pos{fill:rgba(5,150,105,.78)}
+html.light:not(.ss-modern) .ss-bars .ss-neg{fill:rgba(194,65,12,.78)}
+html:not(.ss-modern) .ss-bars .ss-val,html:not(.ss-modern) .ss-bars .ss-xlab{font-family:var(--mono)}
+html:not(.ss-modern) body .sd-close{font-size:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+html:not(.ss-modern) body .sd-close::after{content:"\2190  Back";font-size:13px;font-weight:600}
+html:not(.ss-modern) body .sd-close:hover,html:not(.ss-modern) body .retry-btn:hover{background:var(--bg3)}
+/* first-visit look prompt */
+#ss-look-prompt{position:fixed;inset:0;z-index:460;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.lk-card{max-width:420px;width:100%;background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;padding:26px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.lk-ttl{font-family:var(--cond);font-size:1.5rem;font-weight:800;color:var(--txt);margin-bottom:8px}
+.lk-sub{font-family:var(--body);font-size:.9rem;line-height:1.5;color:var(--sub);margin-bottom:18px}
+.lk-btns{display:flex;flex-direction:column;gap:10px}
+.lk-alt{padding:11px 20px;border-radius:11px;border:1px solid var(--bdr2);background:transparent;color:var(--txt);font-family:var(--body);font-size:.86rem;font-weight:600;cursor:pointer}
+.lk-chk{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-family:var(--body);font-size:.8rem;color:var(--ghost);cursor:pointer}
 .pp-btn-primary{padding:12px 30px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-family:var(--body);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.2px}
 .pp-btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(var(--brand-rgb),.4)}
 .pp-btn-secondary{padding:10px 20px;border-radius:10px;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:var(--body);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .18s}
@@ -1939,7 +1964,7 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
    ════════════════════════════════════════════════════════════════ */
 
 /* ── Palette: light (default) ── */
-html.light,html.clean.light{
+html.ss-modern.light,html.ss-modern.clean.light{
   --bg:#f5f4f0;--bg2:#ffffff;--bg3:#faf9f6;--sur:#e8f0ee;
   --bg-rgb:245,244,240;--lbg-rgb:245,244,240;
   --bdr:#e3e0d8;--bdr2:#ece9e2;
@@ -1957,7 +1982,7 @@ html.light,html.clean.light{
   --na-bg:#ffffff;--na-bd:#e3e0d8;--na-tl:rgba(93,102,100,.04);
 }
 /* ── Palette: dark ── */
-html:not(.light),html.clean:not(.light){
+html.ss-modern:not(.light),html.ss-modern.clean:not(.light){
   --bg:#0e1514;--bg2:#151f1d;--bg3:#111a19;--sur:#17302c;
   --bg-rgb:14,21,20;
   --bdr:#26322f;--bdr2:#1e2927;
@@ -1975,7 +2000,7 @@ html:not(.light),html.clean:not(.light){
 }
 
 /* ── Type: Inter everywhere, Libre Caslon for titles ── */
-:root,html.clean{
+html.ss-modern,html.ss-modern.clean{
   /* type system: Inter for the interface, Newsreader for
      headings and figures, Libre Caslon only for the logo */
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -1986,162 +2011,160 @@ html:not(.light),html.clean:not(.light){
   --ss-logo:'Libre Caslon Text',Georgia,'Times New Roman',serif;
 }
 /* ── One emphasis weight: anything heavier than regular becomes 500 (generated) ── */
-html #bfOv .bfName,html .ab-existing-val,html .ab-gate-btn,html .ab-gate-ttl,html .ab-metric-cb,html .ab-name,html .ab-set-btn,html .ab-slider-val,html .ab-trig,html .adm-btn,html .adm-card-head,html .adm-tile-num,html .adv-btn-apply,html .adv-btn-reset,html .adv-cls-name,html .adv-sec-h,html .adv-seg button,html .adv-sl-bubble,html .adv-sl-segval,html .adv-sub,html .adv-title,html .ai-gate-btn,html .ai-generate-btn,html .ai-regenerate-btn,html .ai-share-btn,html .ai-summary-title,html .ai-summary-title .plus-tag,html .ai-verdict,html .ar-cbody .xq,html .ar-tx .num,html .arsum-grp-sym,html .arsum-sec-h,html .auth-btn,html .bpill,html .bt-card-title,html .bt-cb-lbl,html .bt-nodata-hint,html .bt-ref-info strong,html .bt-run,html .bt-slider-val,html .bt-stat-val,html .bt-tbl td.vc,html .bt-tbl thead th,html .bt-trig-opt,html .cb-cur-v,html .cb-eps-val,html .cb-name,html .cb-x,html .cf-name,html .cf-price,html .cg-n,html .cg-p,html .cm-checkbox-sw,html .cm-checkbox.checked,html .cm-delta-val,html .cm-ohlc b,html .cm-paywall-btn,html .cm-paywall-title,html .cm-pill,html .cm-q-chg,html .cm-q-px,html .cm-range-sel,html .cm-readings-btn,html .cm-seg button.on,html .cm-title,html .cm-tt-val,html .cm-viewtabs button,html .ct-badge,html .ct-send-btn,html .ct-success,html .ct-title,html .da-badge,html .da-confirm-label code,html .da-delete-btn,html .da-done-title,html .da-title,html .dg-name,html .div-cap,html .eps-pill,html .eps-yoy,html .hist-cap,html .hmc,html .hp-2sig-ttl,html .hp-2sig-v,html .hp-band-cell .bn,html .hp-calc-res-val,html .hp-calc-row:last-of-type,html .hp-calc-val,html .hp-inline-pill,html .hp-kv dt,html .hp-list li strong,html .hp-list li::before,html .hp-matrix td:first-child,html .hp-med-mock-head,html .hp-med-mock-lbl.bold,html .hp-med-num,html .hp-mock-name,html .hp-mock-pill,html .hp-mock-price,html .hp-mock-price .chg,html .hp-mock-tsub .yoy-green,html .hp-mock-tval,html .hp-qtbl-mock td.qt-hi,html .hp-qtbl-mock td.qt-lo,html .hp-qtbl-mock td:first-child,html .hp-scen-badge,html .hp-scen-val,html .hp-snap-val,html .hp-spec-seg,html .hp-step-num,html .hp-sub-h,html .ma-item-del,html .ma-item-sector,html .ma-title,html .nav-menu-item,html .pa-back,html .pa-head,html .pa-head small,html .pa-line,html .pa-lv b,html .pa-title,html .page-hero-ttl,html .pj-chart .pj-end-lbl,html .pj-formula b,html .pj-mode-btn,html .pj-mtx tbody th,html .pj-mtx td .pj-cell-px,html .pj-mtx thead th,html .pj-mtx-head,html .pj-result-price,html .pj-result-price .cur,html .pj-result-upside,html .plus-badge,html .pp-btn-danger,html .pp-btn-primary,html .pp-btn-secondary,html .pp-bullets li::before,html .pp-feat-num,html .pp-feat-title,html .pp-hero-eyebrow,html .pp-manage-title,html .pp-member-badge,html .pp-plus-badge,html .pp-title,html .ppm-ai-title,html .ppm-band,html .ppm-notif-ttl,html .ppm-sector,html .ppm-tbl td.alpha-n,html .ppm-tbl td.alpha-p,html .ppm-tbl th,html .price-chg,html .ptab,html .pwa-ios-card b,html .pwa-ios-card button,html .pwa-ios-card h4,html .retry-btn,html .sd-cons-gate-btn,html .sd-cons-gate-title,html .sd-cons-gate-title .plus-tag,html .sd-cons-logo,html .sd-cons-table .sd-q-tbl tbody td.sd-q-lbl,html .sd-cons-table .sd-q-tbl thead th,html .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html .sd-cons-table tbody td:first-child,html .sd-drv-bar,html .sd-drv-big,html .sd-drv-dir,html .sd-drv-eq b,html .sd-eps-chart-head,html .sd-med-head,html .sd-med-num,html .sd-qtbl td:first-child,html .sd-qtbl thead th,html .sd-section-title .plus-tag,html .sd-shp-tbl tbody td:nth-child(2),html .sd-shp-tbl tbody tr.sd-shp-total td,html .sd-shp-title,html .sd-stat-val,html .sd-title,html .sd-tx-soon,html .set-alert-btn,html .shp-pledge-badge,html .sm-mv-head,html .sort-btn,html .ss-tx-ai,html .ss-tx-b,html .ss-tx-sec h4,html .tl-gate-btn,html .tl-gate-title,html .tl-hint b,html .tl-legend-ctl,html .tl-readout .ro-val,html .tl-seg button,html .trig-both,html .trig-pb,html .trig-pe,html .tval,html .tx-cbody .xq,html .tx-flag .tx-tag,html .tx-sec,html .tx-sum .num,html .tx-verdict,html .tx-xtbl td .num,html .user-avatar-placeholder,html .vd-ttl{font-weight:500}
-html [style*="font-weight:800"],html [style*="font-weight:700"],html [style*="font-weight:600"],html [style*="font-weight:bold"]{font-weight:500!important}
-html body{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.5;letter-spacing:.005em}
-html body::before{display:none}          /* no background glow */
+html.ss-modern #bfOv .bfName,html.ss-modern .ab-existing-val,html.ss-modern .ab-gate-btn,html.ss-modern .ab-gate-ttl,html.ss-modern .ab-metric-cb,html.ss-modern .ab-name,html.ss-modern .ab-set-btn,html.ss-modern .ab-slider-val,html.ss-modern .ab-trig,html.ss-modern .adm-btn,html.ss-modern .adm-card-head,html.ss-modern .adm-tile-num,html.ss-modern .adv-btn-apply,html.ss-modern .adv-btn-reset,html.ss-modern .adv-cls-name,html.ss-modern .adv-sec-h,html.ss-modern .adv-seg button,html.ss-modern .adv-sl-bubble,html.ss-modern .adv-sl-segval,html.ss-modern .adv-sub,html.ss-modern .adv-title,html.ss-modern .ai-gate-btn,html.ss-modern .ai-generate-btn,html.ss-modern .ai-regenerate-btn,html.ss-modern .ai-share-btn,html.ss-modern .ai-summary-title,html.ss-modern .ai-summary-title .plus-tag,html.ss-modern .ai-verdict,html.ss-modern .ar-cbody .xq,html.ss-modern .ar-tx .num,html.ss-modern .arsum-grp-sym,html.ss-modern .arsum-sec-h,html.ss-modern .auth-btn,html.ss-modern .bpill,html.ss-modern .bt-card-title,html.ss-modern .bt-cb-lbl,html.ss-modern .bt-nodata-hint,html.ss-modern .bt-ref-info strong,html.ss-modern .bt-run,html.ss-modern .bt-slider-val,html.ss-modern .bt-stat-val,html.ss-modern .bt-tbl td.vc,html.ss-modern .bt-tbl thead th,html.ss-modern .bt-trig-opt,html.ss-modern .cb-cur-v,html.ss-modern .cb-eps-val,html.ss-modern .cb-name,html.ss-modern .cb-x,html.ss-modern .cf-name,html.ss-modern .cf-price,html.ss-modern .cg-n,html.ss-modern .cg-p,html.ss-modern .cm-checkbox-sw,html.ss-modern .cm-checkbox.checked,html.ss-modern .cm-delta-val,html.ss-modern .cm-ohlc b,html.ss-modern .cm-paywall-btn,html.ss-modern .cm-paywall-title,html.ss-modern .cm-pill,html.ss-modern .cm-q-chg,html.ss-modern .cm-q-px,html.ss-modern .cm-range-sel,html.ss-modern .cm-readings-btn,html.ss-modern .cm-seg button.on,html.ss-modern .cm-title,html.ss-modern .cm-tt-val,html.ss-modern .cm-viewtabs button,html.ss-modern .ct-badge,html.ss-modern .ct-send-btn,html.ss-modern .ct-success,html.ss-modern .ct-title,html.ss-modern .da-badge,html.ss-modern .da-confirm-label code,html.ss-modern .da-delete-btn,html.ss-modern .da-done-title,html.ss-modern .da-title,html.ss-modern .dg-name,html.ss-modern .div-cap,html.ss-modern .eps-pill,html.ss-modern .eps-yoy,html.ss-modern .hist-cap,html.ss-modern .hmc,html.ss-modern .hp-2sig-ttl,html.ss-modern .hp-2sig-v,html.ss-modern .hp-band-cell .bn,html.ss-modern .hp-calc-res-val,html.ss-modern .hp-calc-row:last-of-type,html.ss-modern .hp-calc-val,html.ss-modern .hp-inline-pill,html.ss-modern .hp-kv dt,html.ss-modern .hp-list li strong,html.ss-modern .hp-list li::before,html.ss-modern .hp-matrix td:first-child,html.ss-modern .hp-med-mock-head,html.ss-modern .hp-med-mock-lbl.bold,html.ss-modern .hp-med-num,html.ss-modern .hp-mock-name,html.ss-modern .hp-mock-pill,html.ss-modern .hp-mock-price,html.ss-modern .hp-mock-price .chg,html.ss-modern .hp-mock-tsub .yoy-green,html.ss-modern .hp-mock-tval,html.ss-modern .hp-qtbl-mock td.qt-hi,html.ss-modern .hp-qtbl-mock td.qt-lo,html.ss-modern .hp-qtbl-mock td:first-child,html.ss-modern .hp-scen-badge,html.ss-modern .hp-scen-val,html.ss-modern .hp-snap-val,html.ss-modern .hp-spec-seg,html.ss-modern .hp-step-num,html.ss-modern .hp-sub-h,html.ss-modern .ma-item-del,html.ss-modern .ma-item-sector,html.ss-modern .ma-title,html.ss-modern .nav-menu-item,html.ss-modern .pa-back,html.ss-modern .pa-head,html.ss-modern .pa-head small,html.ss-modern .pa-line,html.ss-modern .pa-lv b,html.ss-modern .pa-title,html.ss-modern .page-hero-ttl,html.ss-modern .pj-chart .pj-end-lbl,html.ss-modern .pj-formula b,html.ss-modern .pj-mode-btn,html.ss-modern .pj-mtx tbody th,html.ss-modern .pj-mtx td .pj-cell-px,html.ss-modern .pj-mtx thead th,html.ss-modern .pj-mtx-head,html.ss-modern .pj-result-price,html.ss-modern .pj-result-price .cur,html.ss-modern .pj-result-upside,html.ss-modern .plus-badge,html.ss-modern .pp-btn-danger,html.ss-modern .pp-btn-primary,html.ss-modern .pp-btn-secondary,html.ss-modern .pp-bullets li::before,html.ss-modern .pp-feat-num,html.ss-modern .pp-feat-title,html.ss-modern .pp-hero-eyebrow,html.ss-modern .pp-manage-title,html.ss-modern .pp-member-badge,html.ss-modern .pp-plus-badge,html.ss-modern .pp-title,html.ss-modern .ppm-ai-title,html.ss-modern .ppm-band,html.ss-modern .ppm-notif-ttl,html.ss-modern .ppm-sector,html.ss-modern .ppm-tbl td.alpha-n,html.ss-modern .ppm-tbl td.alpha-p,html.ss-modern .ppm-tbl th,html.ss-modern .price-chg,html.ss-modern .ptab,html.ss-modern .pwa-ios-card b,html.ss-modern .pwa-ios-card button,html.ss-modern .pwa-ios-card h4,html.ss-modern .retry-btn,html.ss-modern .sd-cons-gate-btn,html.ss-modern .sd-cons-gate-title,html.ss-modern .sd-cons-gate-title .plus-tag,html.ss-modern .sd-cons-logo,html.ss-modern .sd-cons-table .sd-q-tbl tbody td.sd-q-lbl,html.ss-modern .sd-cons-table .sd-q-tbl thead th,html.ss-modern .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html.ss-modern .sd-cons-table tbody td:first-child,html.ss-modern .sd-drv-bar,html.ss-modern .sd-drv-big,html.ss-modern .sd-drv-dir,html.ss-modern .sd-drv-eq b,html.ss-modern .sd-eps-chart-head,html.ss-modern .sd-med-head,html.ss-modern .sd-med-num,html.ss-modern .sd-qtbl td:first-child,html.ss-modern .sd-qtbl thead th,html.ss-modern .sd-section-title .plus-tag,html.ss-modern .sd-shp-tbl tbody td:nth-child(2),html.ss-modern .sd-shp-tbl tbody tr.sd-shp-total td,html.ss-modern .sd-shp-title,html.ss-modern .sd-stat-val,html.ss-modern .sd-title,html.ss-modern .sd-tx-soon,html.ss-modern .set-alert-btn,html.ss-modern .shp-pledge-badge,html.ss-modern .sm-mv-head,html.ss-modern .sort-btn,html.ss-modern .ss-tx-ai,html.ss-modern .ss-tx-b,html.ss-modern .ss-tx-sec h4,html.ss-modern .tl-gate-btn,html.ss-modern .tl-gate-title,html.ss-modern .tl-hint b,html.ss-modern .tl-legend-ctl,html.ss-modern .tl-readout .ro-val,html.ss-modern .tl-seg button,html.ss-modern .trig-both,html.ss-modern .trig-pb,html.ss-modern .trig-pe,html.ss-modern .tval,html.ss-modern .tx-cbody .xq,html.ss-modern .tx-flag .tx-tag,html.ss-modern .tx-sec,html.ss-modern .tx-sum .num,html.ss-modern .tx-verdict,html.ss-modern .tx-xtbl td .num,html.ss-modern .user-avatar-placeholder,html.ss-modern .vd-ttl{font-weight:500}
+html.ss-modern [style*="font-weight:800"],html.ss-modern [style*="font-weight:700"],html.ss-modern [style*="font-weight:600"],html.ss-modern [style*="font-weight:bold"]{font-weight:500!important}
+html.ss-modern body{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.5;letter-spacing:.005em}
+html.ss-modern body::before{display:none}          /* no background glow */
 
 /* Inter is wider than the old condensed faces: same scale-down the
    Clean style already used, now applied in every style. */
-html .pp-hero-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(2rem,5.5vw,3.4rem)}
-html .pp-price-amt{font-weight:700;letter-spacing:-.02em;font-size:2.8rem}
-html .pp-member-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(1.5rem,3.6vw,2.3rem)}
-html .page-hero-ttl{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:clamp(1.5rem,3vw,2.1rem)}
-html .page-hero{background:transparent}
-html .hp-sec-h{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:1.3rem}
-html #ss-tx-ttl{font-weight:700;letter-spacing:-.01em;font-size:1.2rem}
-html #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(34px,8vw,64px)}
+html.ss-modern .pp-hero-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(2rem,5.5vw,3.4rem)}
+html.ss-modern .pp-price-amt{font-weight:700;letter-spacing:-.02em;font-size:2.8rem}
+html.ss-modern .pp-member-title{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(1.5rem,3.6vw,2.3rem)}
+html.ss-modern .page-hero-ttl{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:clamp(1.5rem,3vw,2.1rem)}
+html.ss-modern .page-hero{background:transparent}
+html.ss-modern .hp-sec-h{font-family:var(--ss-serif);font-weight:700;letter-spacing:0;font-size:1.3rem}
+html.ss-modern #ss-tx-ttl{font-weight:700;letter-spacing:-.01em;font-size:1.2rem}
+html.ss-modern #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(34px,8vw,64px)}
 
 /* Small labels: calm sentence-weight caps, not wide-tracked mono */
-html .tlbl,html .sort-label,html .h-sub,html .bpill,html .eps-pct,html .tpct,
-html .div-cap,html .hist-cap,html .plus-badge,html .user-name,html #live-chip{letter-spacing:.03em}
+html.ss-modern .tlbl,html.ss-modern .sort-label,html.ss-modern .h-sub,html.ss-modern .bpill,html.ss-modern .eps-pct,html.ss-modern .tpct,html.ss-modern .div-cap,html.ss-modern .hist-cap,html.ss-modern .plus-badge,html.ss-modern .user-name,html.ss-modern #live-chip{letter-spacing:.03em}
 
 /* ── Header ── */
-html header{background:rgba(var(--bg-rgb),.94);border-bottom:1px solid var(--bdr);padding:10px 28px;backdrop-filter:blur(12px);gap:8px 14px}
-html.light header{background:rgba(var(--bg-rgb),.94)}
-html .h-sub{color:var(--sub);letter-spacing:.06em}
-html .page-tabs,html .sort-control{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:3px;gap:2px}
-html .ptab,html .sort-btn{border-radius:5px;font-weight:500;color:var(--sub);font-size:.85rem;padding:6px 14px}
-html .ptab{padding:6px 11px;font-size:.82rem}
-html .h-right{gap:5px}
-html .ptab.active,html .sort-btn.active,html.light .ptab.active,html.light .sort-btn.active{background:var(--ss-hd);color:var(--ss-hd-ink);box-shadow:none;font-weight:600}
-html .ptab:not(.active):hover,html .sort-btn:not(.active):hover{background:var(--ss-soft);color:var(--txt)}
-html .icon-btn,html .auth-btn,html .user-pill,html .theme-pill{background:var(--bg2);border-color:var(--bdr);border-radius:8px}
-html .user-pill,html .theme-pill{border-radius:99px}
-html .icon-btn:hover,html .auth-btn:hover,html .user-pill:hover{background:var(--ss-soft);border-color:var(--bdr)}
-html .plus-badge,html .user-avatar-placeholder{background:var(--ss-hd);color:var(--ss-hd-ink)}
-html.light .theme-pip{background:var(--brand)}
-html #live-chip{border-color:var(--vchp-bd);color:var(--vchp-c);background:var(--vchp-tl)}
-html .user-menu,html .nav-menu{background:var(--bg2);border-color:var(--bdr);border-radius:6px;box-shadow:0 12px 32px -16px rgba(0,0,0,.25)}
-html .user-menu-item:hover,html .nav-menu-item:hover,html .nav-menu-item.active{background:var(--ss-soft)}
-html .nav-menu-item.active::before{background:var(--brand)}
+html.ss-modern header{background:rgba(var(--bg-rgb),.94);border-bottom:1px solid var(--bdr);padding:10px 28px;backdrop-filter:blur(12px);gap:8px 14px}
+html.ss-modern.light header{background:rgba(var(--bg-rgb),.94)}
+html.ss-modern .h-sub{color:var(--sub);letter-spacing:.06em}
+html.ss-modern .page-tabs,html.ss-modern .sort-control{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:3px;gap:2px}
+html.ss-modern .ptab,html.ss-modern .sort-btn{border-radius:5px;font-weight:500;color:var(--sub);font-size:.85rem;padding:6px 14px}
+html.ss-modern .ptab{padding:6px 11px;font-size:.82rem}
+html.ss-modern .h-right{gap:5px}
+html.ss-modern .ptab.active,html.ss-modern .sort-btn.active,html.ss-modern.light .ptab.active,html.ss-modern.light .sort-btn.active{background:var(--ss-hd);color:var(--ss-hd-ink);box-shadow:none;font-weight:600}
+html.ss-modern .ptab:not(.active):hover,html.ss-modern .sort-btn:not(.active):hover{background:var(--ss-soft);color:var(--txt)}
+html.ss-modern .icon-btn,html.ss-modern .auth-btn,html.ss-modern .user-pill,html.ss-modern .theme-pill{background:var(--bg2);border-color:var(--bdr);border-radius:8px}
+html.ss-modern .user-pill,html.ss-modern .theme-pill{border-radius:99px}
+html.ss-modern .icon-btn:hover,html.ss-modern .auth-btn:hover,html.ss-modern .user-pill:hover{background:var(--ss-soft);border-color:var(--bdr)}
+html.ss-modern .plus-badge,html.ss-modern .user-avatar-placeholder{background:var(--ss-hd);color:var(--ss-hd-ink)}
+html.ss-modern.light .theme-pip{background:var(--brand)}
+html.ss-modern #live-chip{border-color:var(--vchp-bd);color:var(--vchp-c);background:var(--vchp-tl)}
+html.ss-modern .user-menu,html.ss-modern .nav-menu{background:var(--bg2);border-color:var(--bdr);border-radius:6px;box-shadow:0 12px 32px -16px rgba(0,0,0,.25)}
+html.ss-modern .user-menu-item:hover,html.ss-modern .nav-menu-item:hover,html.ss-modern .nav-menu-item.active{background:var(--ss-soft)}
+html.ss-modern .nav-menu-item.active::before{background:var(--brand)}
 
 /* ── Dashboard grid & cards ── */
-html .dash-grid{gap:16px;padding-left:28px;padding-right:28px}
-html .dash-toolbar{padding-left:28px;padding-right:28px}
-@media(max-width:680px){html header{padding:10px 14px}html .dash-grid,html .dash-toolbar{padding-left:12px;padding-right:12px}html .dash-grid{gap:12px}}
-html .card-face{border-radius:6px;border:1px solid var(--bdr)}
-html .s-card:hover .card-face,html.light .s-card:hover .card-face{box-shadow:0 14px 34px -22px rgba(0,0,0,.35)}
-html .card-face::after{height:2px;opacity:.7}
-html .cf-name{font-family:var(--body);font-weight:600;letter-spacing:-.01em;font-size:1.12rem}
+html.ss-modern .dash-grid{gap:16px;padding-left:28px;padding-right:28px}
+html.ss-modern .dash-toolbar{padding-left:28px;padding-right:28px}
+@media(max-width:680px){html.ss-modern header{padding:10px 14px}html.ss-modern .dash-grid,html.ss-modern .dash-toolbar{padding-left:12px;padding-right:12px}html.ss-modern .dash-grid{gap:12px}}
+html.ss-modern .card-face{border-radius:6px;border:1px solid var(--bdr)}
+html.ss-modern .s-card:hover .card-face,html.ss-modern.light .s-card:hover .card-face{box-shadow:0 14px 34px -22px rgba(0,0,0,.35)}
+html.ss-modern .card-face::after{height:2px;opacity:.7}
+html.ss-modern .cf-name{font-family:var(--body);font-weight:600;letter-spacing:-.01em;font-size:1.12rem}
 /* two-metric cards: top half = P/E band, bottom half = P/B band. The
    card's inline colours are matched by attribute and re-pointed at the
    palette above, so both halves follow the same spectrum. */
-html .dual-split[style*="(180deg,#001a08 "],html .dual-split[style*="(180deg,#f0fff5 "],html .dual-split[style*="(180deg,var(--vchp-bg) "]{--ss-top:var(--vchp-bg);--ss-tbd:var(--vchp-bd)}
-html .dual-split[style*=" 50%,#001a08 50%"],html .dual-split[style*=" 50%,#f0fff5 50%"],html .dual-split[style*=" 50%,var(--vchp-bg) 50%"]{--ss-bot:var(--vchp-bg)}
-html .dual-split[style*="(180deg,#001510 "],html .dual-split[style*="(180deg,#f0fdf8 "],html .dual-split[style*="(180deg,var(--chp-bg) "]{--ss-top:var(--chp-bg);--ss-tbd:var(--chp-bd)}
-html .dual-split[style*=" 50%,#001510 50%"],html .dual-split[style*=" 50%,#f0fdf8 50%"],html .dual-split[style*=" 50%,var(--chp-bg) 50%"]{--ss-bot:var(--chp-bg)}
-html .dual-split[style*="(180deg,#1a1500 "],html .dual-split[style*="(180deg,#fffbeb "],html .dual-split[style*="(180deg,var(--neu-bg) "]{--ss-top:var(--neu-bg);--ss-tbd:var(--neu-bd)}
-html .dual-split[style*=" 50%,#1a1500 50%"],html .dual-split[style*=" 50%,#fffbeb 50%"],html .dual-split[style*=" 50%,var(--neu-bg) 50%"]{--ss-bot:var(--neu-bg)}
-html .dual-split[style*="(180deg,#1a0800 "],html .dual-split[style*="(180deg,#fff4f0 "],html .dual-split[style*="(180deg,var(--exp-bg) "]{--ss-top:var(--exp-bg);--ss-tbd:var(--exp-bd)}
-html .dual-split[style*=" 50%,#1a0800 50%"],html .dual-split[style*=" 50%,#fff4f0 50%"],html .dual-split[style*=" 50%,var(--exp-bg) 50%"]{--ss-bot:var(--exp-bg)}
-html .dual-split[style*="(180deg,#1f0000 "],html .dual-split[style*="(180deg,#fff0f2 "],html .dual-split[style*="(180deg,var(--vexp-bg) "]{--ss-top:var(--vexp-bg);--ss-tbd:var(--vexp-bd)}
-html .dual-split[style*=" 50%,#1f0000 50%"],html .dual-split[style*=" 50%,#fff0f2 50%"],html .dual-split[style*=" 50%,var(--vexp-bg) 50%"]{--ss-bot:var(--vexp-bg)}
-html .dual-split[style*="(180deg,#0d1120 "],html .dual-split[style*="(180deg,#ffffff "],html .dual-split[style*="(180deg,var(--na-bg) "]{--ss-top:var(--na-bg);--ss-tbd:var(--na-bd)}
-html .dual-split[style*=" 50%,#0d1120 50%"],html .dual-split[style*=" 50%,#ffffff 50%"],html .dual-split[style*=" 50%,var(--na-bg) 50%"]{--ss-bot:var(--na-bg)}
-html .dual-split{background:linear-gradient(180deg,var(--ss-top,var(--bg2)) 50%,var(--ss-bot,var(--bg2)) 50%)!important;border:1px solid var(--ss-tbd,var(--bdr))!important;border-radius:6px}
-html .cf-price{font-weight:500;color:var(--sub)}
-html .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:6px}
-html .tval{font-weight:600;letter-spacing:-.01em}
-html .tlbl{color:var(--sub);font-weight:500}
-html .bpill{font-weight:600;border-radius:5px}
+html.ss-modern .dual-split[style*="(180deg,#001a08 "],html.ss-modern .dual-split[style*="(180deg,#f0fff5 "],html.ss-modern .dual-split[style*="(180deg,var(--vchp-bg) "]{--ss-top:var(--vchp-bg);--ss-tbd:var(--vchp-bd)}
+html.ss-modern .dual-split[style*=" 50%,#001a08 50%"],html.ss-modern .dual-split[style*=" 50%,#f0fff5 50%"],html.ss-modern .dual-split[style*=" 50%,var(--vchp-bg) 50%"]{--ss-bot:var(--vchp-bg)}
+html.ss-modern .dual-split[style*="(180deg,#001510 "],html.ss-modern .dual-split[style*="(180deg,#f0fdf8 "],html.ss-modern .dual-split[style*="(180deg,var(--chp-bg) "]{--ss-top:var(--chp-bg);--ss-tbd:var(--chp-bd)}
+html.ss-modern .dual-split[style*=" 50%,#001510 50%"],html.ss-modern .dual-split[style*=" 50%,#f0fdf8 50%"],html.ss-modern .dual-split[style*=" 50%,var(--chp-bg) 50%"]{--ss-bot:var(--chp-bg)}
+html.ss-modern .dual-split[style*="(180deg,#1a1500 "],html.ss-modern .dual-split[style*="(180deg,#fffbeb "],html.ss-modern .dual-split[style*="(180deg,var(--neu-bg) "]{--ss-top:var(--neu-bg);--ss-tbd:var(--neu-bd)}
+html.ss-modern .dual-split[style*=" 50%,#1a1500 50%"],html.ss-modern .dual-split[style*=" 50%,#fffbeb 50%"],html.ss-modern .dual-split[style*=" 50%,var(--neu-bg) 50%"]{--ss-bot:var(--neu-bg)}
+html.ss-modern .dual-split[style*="(180deg,#1a0800 "],html.ss-modern .dual-split[style*="(180deg,#fff4f0 "],html.ss-modern .dual-split[style*="(180deg,var(--exp-bg) "]{--ss-top:var(--exp-bg);--ss-tbd:var(--exp-bd)}
+html.ss-modern .dual-split[style*=" 50%,#1a0800 50%"],html.ss-modern .dual-split[style*=" 50%,#fff4f0 50%"],html.ss-modern .dual-split[style*=" 50%,var(--exp-bg) 50%"]{--ss-bot:var(--exp-bg)}
+html.ss-modern .dual-split[style*="(180deg,#1f0000 "],html.ss-modern .dual-split[style*="(180deg,#fff0f2 "],html.ss-modern .dual-split[style*="(180deg,var(--vexp-bg) "]{--ss-top:var(--vexp-bg);--ss-tbd:var(--vexp-bd)}
+html.ss-modern .dual-split[style*=" 50%,#1f0000 50%"],html.ss-modern .dual-split[style*=" 50%,#fff0f2 50%"],html.ss-modern .dual-split[style*=" 50%,var(--vexp-bg) 50%"]{--ss-bot:var(--vexp-bg)}
+html.ss-modern .dual-split[style*="(180deg,#0d1120 "],html.ss-modern .dual-split[style*="(180deg,#ffffff "],html.ss-modern .dual-split[style*="(180deg,var(--na-bg) "]{--ss-top:var(--na-bg);--ss-tbd:var(--na-bd)}
+html.ss-modern .dual-split[style*=" 50%,#0d1120 50%"],html.ss-modern .dual-split[style*=" 50%,#ffffff 50%"],html.ss-modern .dual-split[style*=" 50%,var(--na-bg) 50%"]{--ss-bot:var(--na-bg)}
+html.ss-modern .dual-split{background:linear-gradient(180deg,var(--ss-top,var(--bg2)) 50%,var(--ss-bot,var(--bg2)) 50%)!important;border:1px solid var(--ss-tbd,var(--bdr))!important;border-radius:6px}
+html.ss-modern .cf-price{font-weight:500;color:var(--sub)}
+html.ss-modern .tile{background:var(--bg2);border:1px solid var(--bdr2);border-radius:6px}
+html.ss-modern .tval{font-weight:600;letter-spacing:-.01em}
+html.ss-modern .tlbl{color:var(--sub);font-weight:500}
+html.ss-modern .bpill{font-weight:600;border-radius:5px}
 
 /* ── Generic surfaces used across pages (modals, panels, inputs) ── */
-html input,html select,html textarea{border-radius:5px}
-html input:focus-visible,html select:focus-visible,html textarea:focus-visible,html button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-html ::selection{background:rgba(var(--brand-rgb),.18)}
+html.ss-modern input,html.ss-modern select,html.ss-modern textarea{border-radius:5px}
+html.ss-modern input:focus-visible,html.ss-modern select:focus-visible,html.ss-modern textarea:focus-visible,html.ss-modern button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+html.ss-modern ::selection{background:rgba(var(--brand-rgb),.18)}
 
 /* ── Card colours off (html.ss-plain, set by the header colour button) ── */
-html.ss-plain .card-face.bvchp,html.ss-plain .card-face.bchp,html.ss-plain .card-face.bneu,
-html.ss-plain .card-face.bexp,html.ss-plain .card-face.bvexp,html.ss-plain .card-face.bna{background:var(--bg2);border-color:var(--bdr)}
-html.ss-plain .dual-split{background:var(--bg2)!important;border-color:var(--bdr)!important}
-html .ss-spec-btn svg rect{transition:fill .2s,opacity .2s}
-html.ss-plain .ss-spec-btn svg rect{fill:var(--ghost);opacity:.55}
-@media(max-width:680px){html #ss-spectrum-btn{display:none}}
+html.ss-modern.ss-plain .card-face.bvchp,html.ss-modern.ss-plain .card-face.bchp,html.ss-modern.ss-plain .card-face.bneu,html.ss-modern.ss-plain .card-face.bexp,html.ss-modern.ss-plain .card-face.bvexp,html.ss-modern.ss-plain .card-face.bna{background:var(--bg2);border-color:var(--bdr)}
+html.ss-modern.ss-plain .dual-split{background:var(--bg2)!important;border-color:var(--bdr)!important}
+html.ss-modern .ss-spec-btn svg rect{transition:fill .2s,opacity .2s}
+html.ss-modern.ss-plain .ss-spec-btn svg rect{fill:var(--ghost);opacity:.55}
+@media(max-width:680px){html.ss-modern #ss-spectrum-btn{display:none}}
 
 /* ── Cards / List toggle: one icon button; shows the view you switch TO ── */
-html .dash-toolbar{gap:10px}
-html .ss-view-toggle{margin-right:auto;width:34px;height:34px;color:var(--sub)}
-html .ss-view-toggle:hover{color:var(--txt)}
-html .ss-view-toggle .ss-ic-grid{display:none}
-html.ss-list .ss-view-toggle .ss-ic-grid{display:block}
-html.ss-list .ss-view-toggle .ss-ic-list{display:none}
+html.ss-modern .dash-toolbar{gap:10px}
+html.ss-modern .ss-view-toggle{margin-right:auto;width:34px;height:34px;color:var(--sub)}
+html.ss-modern .ss-view-toggle:hover{color:var(--txt)}
+html.ss-modern .ss-view-toggle .ss-ic-grid{display:none}
+html.ss-modern.ss-list .ss-view-toggle .ss-ic-grid{display:block}
+html.ss-modern.ss-list .ss-view-toggle .ss-ic-list{display:none}
 
 /* ── List layout (html.ss-list): each card becomes one row ── */
-html.ss-list .dash-grid{grid-template-columns:1fr;gap:10px}
-html.ss-list .s-card{height:136px}
-html.ss-list .cf{display:grid;grid-template-columns:250px 340px minmax(0,1fr) 190px;grid-auto-rows:min-content;column-gap:18px;align-content:center;padding:12px 16px}
-html.ss-list .cf>*{grid-column:1;margin:0}
-html.ss-list .cf-top{min-height:0;flex-wrap:wrap;align-items:center;gap:4px 8px}
-html.ss-list .cf-top .pills-col{flex-direction:row;flex-wrap:wrap;align-items:center}
-html.ss-list .cf-name{font-size:1.05rem;flex:0 1 auto}
-html.ss-list .cf-price{margin-top:4px}
-html.ss-list .cf>.tiles{grid-column:2;grid-row:1 / span 4;align-self:center}
-html.ss-list .cf>.cf-chart{grid-column:3;grid-row:1 / span 4;height:108px;align-self:center}
-html.ss-list .cf>.cf-foot{grid-column:4;grid-row:1 / span 4;align-self:center;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;min-height:0}
-html.ss-list .cf-foot>*{width:100%;max-width:none;justify-content:center}
-html.ss-list .tile{padding:6px 10px}
-html.ss-list .tval{font-size:1.2rem}
-html.ss-list .cf-chart-hint{display:none}
+html.ss-modern.ss-list .dash-grid{grid-template-columns:1fr;gap:10px}
+html.ss-modern.ss-list .s-card{height:136px}
+html.ss-modern.ss-list .cf{display:grid;grid-template-columns:250px 340px minmax(0,1fr) 190px;grid-auto-rows:min-content;column-gap:18px;align-content:center;padding:12px 16px}
+html.ss-modern.ss-list .cf>*{grid-column:1;margin:0}
+html.ss-modern.ss-list .cf-top{min-height:0;flex-wrap:wrap;align-items:center;gap:4px 8px}
+html.ss-modern.ss-list .cf-top .pills-col{flex-direction:row;flex-wrap:wrap;align-items:center}
+html.ss-modern.ss-list .cf-name{font-size:1.05rem;flex:0 1 auto}
+html.ss-modern.ss-list .cf-price{margin-top:4px}
+html.ss-modern.ss-list .cf>.tiles{grid-column:2;grid-row:1 / span 4;align-self:center}
+html.ss-modern.ss-list .cf>.cf-chart{grid-column:3;grid-row:1 / span 4;height:108px;align-self:center}
+html.ss-modern.ss-list .cf>.cf-foot{grid-column:4;grid-row:1 / span 4;align-self:center;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;min-height:0}
+html.ss-modern.ss-list .cf-foot>*{width:100%;max-width:none;justify-content:center}
+html.ss-modern.ss-list .tile{padding:6px 10px}
+html.ss-modern.ss-list .tval{font-size:1.2rem}
+html.ss-modern.ss-list .cf-chart-hint{display:none}
 @media(max-width:1100px){
-  html.ss-list .cf{grid-template-columns:220px minmax(0,1fr) 180px}
-  html.ss-list .cf>.cf-chart{display:none}
-  html.ss-list .cf>.cf-foot{grid-column:3}
+  html.ss-modern.ss-list .cf{grid-template-columns:220px minmax(0,1fr) 180px}
+  html.ss-modern.ss-list .cf>.cf-chart{display:none}
+  html.ss-modern.ss-list .cf>.cf-foot{grid-column:3}
 }
 @media(max-width:680px){
-  html.ss-list .s-card{height:184px}
-  html.ss-list .cf{grid-template-columns:1fr;align-content:start;padding:11px 12px}
-  html.ss-list .cf>.tiles{grid-column:1;grid-row:auto;margin-top:8px}
-  html.ss-list .cf>.cf-foot{display:none}
+  html.ss-modern.ss-list .s-card{height:184px}
+  html.ss-modern.ss-list .cf{grid-template-columns:1fr;align-content:start;padding:11px 12px}
+  html.ss-modern.ss-list .cf>.tiles{grid-column:1;grid-row:auto;margin-top:8px}
+  html.ss-modern.ss-list .cf>.cf-foot{display:none}
 }
 
 /* ── Bell: line icon in ink, not an emoji ── */
 html .ss-bell{flex:none;display:inline-block;vertical-align:-2px}
-html .set-alert-btn{font-family:var(--body);font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--txt);background:var(--bg2);border-color:var(--bdr);border-radius:5px;gap:6px}
-html .set-alert-btn:hover{background:var(--ss-soft);border-color:var(--bdr)}
+html.ss-modern .set-alert-btn{font-family:var(--body);font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--txt);background:var(--bg2);border-color:var(--bdr);border-radius:5px;gap:6px}
+html.ss-modern .set-alert-btn:hover{background:var(--ss-soft);border-color:var(--bdr)}
 html .ab-bell{display:inline-flex;color:var(--sub)}
 html .ma-title .ss-bell,html .hp-card-ttl .ss-bell{margin-right:4px}
 
 /* ── Calm labels everywhere: no shouty wide-tracked capitals ── */
-html #dwOv .dwSub,html .ab-existing-lbl,html .adm-card-head,html .adm-tbl th,html .adm-tile-lbl,html .adv-field label,html .adv-sl-segname,html .adv-sl-zname,html .adv-sub,html .ar-cbody .xs,html .arsum-sec,html .arsum-sec-h,html .bt-lbl,html .bt-stat-lbl,html .bt-tbl thead th,html .cb-sec,html .cm-delta-dates,html .cm-ohlc em,html .cm-tt-date,html .cm-tt-per,html .h-sub,html .hp-bt-tl-head,html .hp-calc-head,html .hp-card-ttl,html .hp-matrix th,html .hp-mock-tlbl,html .hp-ov-head,html .hp-qtbl-mock th,html .hp-snap-lbl,html .hp-spark-head,html .hp-toc-ttl,html .pa-lbl,html .pj-mtx tbody th,html .pj-mtx thead th,html .pj-result-lbl,html .pp-feat-num,html .pp-hero-eyebrow,html .ppm-tbl th,html .sd-cons-logo,html .sd-cons-meta,html .sd-cons-table .sd-q-tbl thead th,html .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html .sd-cons-table thead th,html .sd-drv-cust label,html .sd-drv-live,html .sd-drv-tbl th,html .sd-eps-chart-head,html .sd-med-head,html .sd-qtbl thead th,html .sd-section-title,html .sd-shp-seg button,html .sd-shp-title,html .sd-stat-lbl,html .sd-tx-soon,html .sm-mv-head span,html .sm-mv-ttl,html .sort-label,html .ss-tx-sec h4,html .tlbl,html .tx-cbody .xs,html .tx-sec,html .tx-xtbl th{text-transform:none;letter-spacing:.01em}
+html.ss-modern #dwOv .dwSub,html.ss-modern .ab-existing-lbl,html.ss-modern .adm-card-head,html.ss-modern .adm-tbl th,html.ss-modern .adm-tile-lbl,html.ss-modern .adv-field label,html.ss-modern .adv-sl-segname,html.ss-modern .adv-sl-zname,html.ss-modern .adv-sub,html.ss-modern .ar-cbody .xs,html.ss-modern .arsum-sec,html.ss-modern .arsum-sec-h,html.ss-modern .bt-lbl,html.ss-modern .bt-stat-lbl,html.ss-modern .bt-tbl thead th,html.ss-modern .cb-sec,html.ss-modern .cm-delta-dates,html.ss-modern .cm-ohlc em,html.ss-modern .cm-tt-date,html.ss-modern .cm-tt-per,html.ss-modern .h-sub,html.ss-modern .hp-bt-tl-head,html.ss-modern .hp-calc-head,html.ss-modern .hp-card-ttl,html.ss-modern .hp-matrix th,html.ss-modern .hp-mock-tlbl,html.ss-modern .hp-ov-head,html.ss-modern .hp-qtbl-mock th,html.ss-modern .hp-snap-lbl,html.ss-modern .hp-spark-head,html.ss-modern .hp-toc-ttl,html.ss-modern .pa-lbl,html.ss-modern .pj-mtx tbody th,html.ss-modern .pj-mtx thead th,html.ss-modern .pj-result-lbl,html.ss-modern .pp-feat-num,html.ss-modern .pp-hero-eyebrow,html.ss-modern .ppm-tbl th,html.ss-modern .sd-cons-logo,html.ss-modern .sd-cons-meta,html.ss-modern .sd-cons-table .sd-q-tbl thead th,html.ss-modern .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html.ss-modern .sd-cons-table thead th,html.ss-modern .sd-drv-cust label,html.ss-modern .sd-drv-live,html.ss-modern .sd-drv-tbl th,html.ss-modern .sd-eps-chart-head,html.ss-modern .sd-med-head,html.ss-modern .sd-qtbl thead th,html.ss-modern .sd-section-title,html.ss-modern .sd-shp-seg button,html.ss-modern .sd-shp-title,html.ss-modern .sd-stat-lbl,html.ss-modern .sd-tx-soon,html.ss-modern .sm-mv-head span,html.ss-modern .sm-mv-ttl,html.ss-modern .sort-label,html.ss-modern .ss-tx-sec h4,html.ss-modern .tlbl,html.ss-modern .tx-cbody .xs,html.ss-modern .tx-sec,html.ss-modern .tx-xtbl th{text-transform:none;letter-spacing:.01em}
 /* every chart's numbers in Inter (SVG text), logo excluded */
-html svg:not(.h-brandmark) text,html svg:not(.h-brandmark) tspan{font-family:var(--body);font-variant-numeric:tabular-nums}
+html.ss-modern svg:not(.h-brandmark) text,html.ss-modern svg:not(.h-brandmark) tspan{font-family:var(--body);font-variant-numeric:tabular-nums}
 
 /* ── Smart Money ── */
-html .sd-shp-seg button{font-family:var(--body);font-size:.82rem;font-weight:500;border-radius:5px;padding:6px 14px;border-color:var(--bdr);color:var(--sub);background:var(--bg2)}
-html .sd-shp-seg button.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:600}
-html .sm-legend{font-family:var(--body);font-size:.8rem}
-html .sm-mv-head{font-family:var(--ss-serif);font-size:1.3rem;font-weight:700}
-html .sm-mv-head span{font-family:var(--body);font-size:.8rem}
-html .sm-mv-card{border-color:var(--bdr);border-radius:6px}
-html .sm-mv-ttl{font-family:var(--body);font-size:.85rem;font-weight:600}
+html.ss-modern .sd-shp-seg button{font-family:var(--body);font-size:.82rem;font-weight:500;border-radius:5px;padding:6px 14px;border-color:var(--bdr);color:var(--sub);background:var(--bg2)}
+html.ss-modern .sd-shp-seg button.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:600}
+html.ss-modern .sm-legend{font-family:var(--body);font-size:.8rem}
+html.ss-modern .sm-mv-head{font-family:var(--ss-serif);font-size:1.3rem;font-weight:700}
+html.ss-modern .sm-mv-head span{font-family:var(--body);font-size:.8rem}
+html.ss-modern .sm-mv-card{border-color:var(--bdr);border-radius:6px}
+html.ss-modern .sm-mv-ttl{font-family:var(--body);font-size:.85rem;font-weight:600}
 
 /* ── Sector detail page ── */
-html .sd-section-title{font-family:var(--ss-serif);font-size:1.2rem;font-weight:700;color:var(--txt);padding:6px 0 10px;margin-bottom:14px}
-html .sd-stat{border-radius:6px;padding:14px 16px;gap:4px}
-html .sd-stat-lbl{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--sub)}
-html .sd-stat-val{font-family:var(--body);font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
-html .sd-stat-sub{font-family:var(--body);font-size:.8rem}
+html.ss-modern .sd-section-title{font-family:var(--ss-serif);font-size:1.2rem;font-weight:700;color:var(--txt);padding:6px 0 10px;margin-bottom:14px}
+html.ss-modern .sd-stat{border-radius:6px;padding:14px 16px;gap:4px}
+html.ss-modern .sd-stat-lbl{font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--sub)}
+html.ss-modern .sd-stat-val{font-family:var(--body);font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
+html.ss-modern .sd-stat-sub{font-family:var(--body);font-size:.8rem}
 /* medians: clear, solid bars */
-html .sd-med-block,html .sd-eps-chart-wrap,html .ai-summary-wrap{border-radius:6px;border-color:var(--bdr)}
-html .sd-med-head,html .sd-eps-chart-head{font-family:var(--body);font-size:.95rem;font-weight:600;padding:12px 16px}
-html .sd-med-ref,html .sd-eps-chart-sub{font-family:var(--body);font-size:.8rem}
-html .sd-med-row{font-family:var(--body);font-size:.9rem;padding:10px 16px;grid-template-columns:90px 1fr 70px 60px}
-html .sd-med-lbl{font-size:.85rem}
-html .sd-med-mult{font-size:.8rem}
-html .sd-med-bar-wrap{height:10px;border-radius:99px;background:var(--bdr2)}
-html .sd-med-bar{background:rgba(var(--brand-rgb),.55)!important;border-radius:99px}
-html .sd-med-row[style*="background"] .sd-med-bar{background:var(--brand)!important}
+html.ss-modern .sd-med-block,html.ss-modern .sd-eps-chart-wrap,html.ss-modern .ai-summary-wrap{border-radius:6px;border-color:var(--bdr)}
+html.ss-modern .sd-med-head,html.ss-modern .sd-eps-chart-head{font-family:var(--body);font-size:.95rem;font-weight:600;padding:12px 16px}
+html.ss-modern .sd-med-ref,html.ss-modern .sd-eps-chart-sub{font-family:var(--body);font-size:.8rem}
+html.ss-modern .sd-med-row{font-family:var(--body);font-size:.9rem;padding:10px 16px;grid-template-columns:90px 1fr 70px 60px}
+html.ss-modern .sd-med-lbl{font-size:.85rem}
+html.ss-modern .sd-med-mult{font-size:.8rem}
+html.ss-modern .sd-med-bar-wrap{height:10px;border-radius:99px;background:var(--bdr2)}
+html.ss-modern .sd-med-bar{background:rgba(var(--brand-rgb),.55)!important;border-radius:99px}
+html.ss-modern .sd-med-row[style*="background"] .sd-med-bar{background:var(--brand)!important}
 /* EPS growth charts: two boxes side by side, full-width bars */
 html #sd-eps-charts-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
 html #sd-eps-charts-section .sd-eps-chart-wrap{margin-bottom:0}
@@ -2160,27 +2183,27 @@ html:not(.light) .ss-bars .ss-pos{fill:#5fa596}
 html:not(.light) .ss-bars .ss-neg{fill:#e07b6e}
 html .ss-bars .ss-part{fill-opacity:.42}
 html .ss-bars rect{transition:opacity .2s ease}
-html .ss-bars rect:hover{opacity:.82}
-html #sector-detail.open .ss-bars rect{transform-box:fill-box;transform-origin:center bottom;animation:ssBar .6s cubic-bezier(.3,1.3,.5,1) .35s both}
-html #sector-detail.open .ss-bars rect.ss-neg{transform-origin:center top}
+html.ss-modern .ss-bars rect:hover{opacity:.82}
+html.ss-modern #sector-detail.open .ss-bars rect{transform-box:fill-box;transform-origin:center bottom;animation:ssBar .6s cubic-bezier(.3,1.3,.5,1) .35s both}
+html.ss-modern #sector-detail.open .ss-bars rect.ss-neg{transform-origin:center top}
 /* AI summary header */
-html .ai-summary-title{font-family:var(--body);font-size:1rem;font-weight:600}
-html .ai-powered{font-family:var(--body);font-size:.78rem}
+html.ss-modern .ai-summary-title{font-family:var(--body);font-size:1rem;font-weight:600}
+html.ss-modern .ai-powered{font-family:var(--body);font-size:.78rem}
 
 /* ── Page width: use the screen like the dashboard does ── */
-html #page-bt,html #page-pj,html #page-admin,html #page-sm,html #page-vd,html #page-tl{max-width:1440px;padding-left:28px;padding-right:28px}
-html #page-help{max-width:1240px;padding-left:28px;padding-right:28px}
-@media(min-width:681px){html .sd-body{padding-left:max(28px,calc((100% - 1240px)/2));padding-right:max(28px,calc((100% - 1240px)/2))}}
-@media(max-width:680px){html #page-bt,html #page-pj,html #page-admin,html #page-sm,html #page-vd,html #page-tl,html #page-help{padding-left:12px;padding-right:12px}}
+html.ss-modern #page-bt,html.ss-modern #page-pj,html.ss-modern #page-admin,html.ss-modern #page-sm,html.ss-modern #page-vd,html.ss-modern #page-tl{max-width:1440px;padding-left:28px;padding-right:28px}
+html.ss-modern #page-help{max-width:1240px;padding-left:28px;padding-right:28px}
+@media(min-width:681px){html.ss-modern .sd-body{padding-left:max(28px,calc((100% - 1240px)/2));padding-right:max(28px,calc((100% - 1240px)/2))}}
+@media(max-width:680px){html.ss-modern #page-bt,html.ss-modern #page-pj,html.ss-modern #page-admin,html.ss-modern #page-sm,html.ss-modern #page-vd,html.ss-modern #page-tl,html.ss-modern #page-help{padding-left:12px;padding-right:12px}}
 
 /* ── Logo wordmark: Libre Caslon, same face as the page titles; the
    green-to-red stripe under it is unchanged ── */
-html .h-brandmark text{font-family:var(--ss-logo);font-size:23px;font-weight:700;letter-spacing:0}
-html .h-brandmark{height:2.15rem}
-@media(max-width:680px){html .h-brandmark{height:1.8rem}}
+html.ss-modern .h-brandmark text{font-family:var(--ss-logo);font-size:23px;font-weight:700;letter-spacing:0}
+html.ss-modern .h-brandmark{height:2.15rem}
+@media(max-width:680px){html.ss-modern .h-brandmark{height:1.8rem}}
 /* two-tone wordmark, same treatment as the journal's logo */
-html .h-brandmark .ss-logo-accent{fill:var(--ss-hd)}
-html:not(.light) .h-brandmark .ss-logo-accent{fill:var(--brand)}
+html.ss-modern .h-brandmark .ss-logo-accent{fill:var(--ss-hd)}
+html.ss-modern:not(.light) .h-brandmark .ss-logo-accent{fill:var(--brand)}
 
 /* ── Motion: calm, quick, same feel as the journal ──
    Everything is CSS: an animation replays whenever an element goes from
@@ -2193,246 +2216,237 @@ html:not(.light) .h-brandmark .ss-logo-accent{fill:var(--brand)}
 @keyframes ssSpin{from{transform:rotate(-90deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
 @keyframes ssBar{0%{transform:scaleY(.3)}60%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 /* tabs: each page rises in when you switch to it */
-html #page-dashboard,html #page-tl,html #page-sm,html #page-bt,html #page-pj,html #page-help,html #page-vd,html #page-admin{animation:ssRise .42s cubic-bezier(.2,.7,.2,1) both}
+html.ss-modern #page-dashboard,html.ss-modern #page-tl,html.ss-modern #page-sm,html.ss-modern #page-bt,html.ss-modern #page-pj,html.ss-modern #page-help,html.ss-modern #page-vd,html.ss-modern #page-admin{animation:ssRise .42s cubic-bezier(.2,.7,.2,1) both}
 /* dashboard cards: staggered entrance; switching cards/list replays it */
-html .s-card{animation:ssCardIn .5s cubic-bezier(.2,.7,.2,1) both}
-html.ss-list .s-card{animation-name:ssRowIn;animation-duration:.4s}
-html .dash-grid .s-card:nth-child(1){animation-delay:0ms}
-html .dash-grid .s-card:nth-child(2){animation-delay:35ms}
-html .dash-grid .s-card:nth-child(3){animation-delay:70ms}
-html .dash-grid .s-card:nth-child(4){animation-delay:105ms}
-html .dash-grid .s-card:nth-child(5){animation-delay:140ms}
-html .dash-grid .s-card:nth-child(6){animation-delay:175ms}
-html .dash-grid .s-card:nth-child(7){animation-delay:210ms}
-html .dash-grid .s-card:nth-child(8){animation-delay:245ms}
-html .dash-grid .s-card:nth-child(9){animation-delay:280ms}
-html .dash-grid .s-card:nth-child(10){animation-delay:315ms}
-html .dash-grid .s-card:nth-child(11){animation-delay:350ms}
-html .dash-grid .s-card:nth-child(12){animation-delay:385ms}
-html .dash-grid .s-card:nth-child(13){animation-delay:420ms}
-html .dash-grid .s-card:nth-child(14){animation-delay:455ms}
-html .dash-grid .s-card:nth-child(15){animation-delay:490ms}
-html .dash-grid .s-card:nth-child(16){animation-delay:525ms}
-html .dash-grid .s-card:nth-child(17){animation-delay:560ms}
-html .dash-grid .s-card:nth-child(18){animation-delay:595ms}
-html .dash-grid .s-card:nth-child(n+19){animation-delay:630ms}
+html.ss-modern .s-card{animation:ssCardIn .5s cubic-bezier(.2,.7,.2,1) both}
+html.ss-modern.ss-list .s-card{animation-name:ssRowIn;animation-duration:.4s}
+html.ss-modern .dash-grid .s-card:nth-child(1){animation-delay:0ms}
+html.ss-modern .dash-grid .s-card:nth-child(2){animation-delay:35ms}
+html.ss-modern .dash-grid .s-card:nth-child(3){animation-delay:70ms}
+html.ss-modern .dash-grid .s-card:nth-child(4){animation-delay:105ms}
+html.ss-modern .dash-grid .s-card:nth-child(5){animation-delay:140ms}
+html.ss-modern .dash-grid .s-card:nth-child(6){animation-delay:175ms}
+html.ss-modern .dash-grid .s-card:nth-child(7){animation-delay:210ms}
+html.ss-modern .dash-grid .s-card:nth-child(8){animation-delay:245ms}
+html.ss-modern .dash-grid .s-card:nth-child(9){animation-delay:280ms}
+html.ss-modern .dash-grid .s-card:nth-child(10){animation-delay:315ms}
+html.ss-modern .dash-grid .s-card:nth-child(11){animation-delay:350ms}
+html.ss-modern .dash-grid .s-card:nth-child(12){animation-delay:385ms}
+html.ss-modern .dash-grid .s-card:nth-child(13){animation-delay:420ms}
+html.ss-modern .dash-grid .s-card:nth-child(14){animation-delay:455ms}
+html.ss-modern .dash-grid .s-card:nth-child(15){animation-delay:490ms}
+html.ss-modern .dash-grid .s-card:nth-child(16){animation-delay:525ms}
+html.ss-modern .dash-grid .s-card:nth-child(17){animation-delay:560ms}
+html.ss-modern .dash-grid .s-card:nth-child(18){animation-delay:595ms}
+html.ss-modern .dash-grid .s-card:nth-child(n+19){animation-delay:630ms}
 /* cards: gentle hover */
-html .card-face{transition:box-shadow .25s ease,border-color .25s ease}
-html .s-card:hover .card-face:not(.card-back){border-color:rgba(var(--brand-rgb),.35)}
+html.ss-modern .card-face{transition:box-shadow .25s ease,border-color .25s ease}
+html.ss-modern .s-card:hover .card-face:not(.card-back){border-color:rgba(var(--brand-rgb),.35)}
 /* sector detail page: sections rise in one after another as it opens */
-html #sector-detail.open .sd-body>*{animation:ssRise .5s cubic-bezier(.2,.7,.2,1) both}
-html #sector-detail.open .sd-body>*:nth-child(1){animation-delay:120ms}
-html #sector-detail.open .sd-body>*:nth-child(2){animation-delay:165ms}
-html #sector-detail.open .sd-body>*:nth-child(3){animation-delay:210ms}
-html #sector-detail.open .sd-body>*:nth-child(4){animation-delay:255ms}
-html #sector-detail.open .sd-body>*:nth-child(5){animation-delay:300ms}
-html #sector-detail.open .sd-body>*:nth-child(6){animation-delay:345ms}
-html #sector-detail.open .sd-body>*:nth-child(7){animation-delay:390ms}
-html #sector-detail.open .sd-body>*:nth-child(8){animation-delay:435ms}
-html #sector-detail.open .sd-body>*:nth-child(9){animation-delay:480ms}
-html #sector-detail.open .sd-body>*:nth-child(10){animation-delay:525ms}
-html #sector-detail.open .sd-body>*:nth-child(11){animation-delay:570ms}
-html #sector-detail.open .sd-body>*:nth-child(12){animation-delay:615ms}
-html #sector-detail.open .sd-body>*:nth-child(n+13){animation-delay:660ms}
+html.ss-modern #sector-detail.open .sd-body>*{animation:ssRise .5s cubic-bezier(.2,.7,.2,1) both}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(1){animation-delay:120ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(2){animation-delay:165ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(3){animation-delay:210ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(4){animation-delay:255ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(5){animation-delay:300ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(6){animation-delay:345ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(7){animation-delay:390ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(8){animation-delay:435ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(9){animation-delay:480ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(10){animation-delay:525ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(11){animation-delay:570ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(12){animation-delay:615ms}
+html.ss-modern #sector-detail.open .sd-body>*:nth-child(n+13){animation-delay:660ms}
 /* EPS bars grow from the zero line */
-html #sector-detail.open .sd-med-bar{animation:ssBarW .7s cubic-bezier(.2,.7,.2,1) .3s both}
+html.ss-modern #sector-detail.open .sd-med-bar{animation:ssBarW .7s cubic-bezier(.2,.7,.2,1) .3s both}
 @keyframes ssBarW{from{max-width:0}to{max-width:100%}}
 /* full-screen chart, menus, small panes */
-html #chart-modal.open{animation:ssFade .28s ease both}
-html #chart-modal.open>*{animation:ssRise .4s cubic-bezier(.2,.7,.2,1) .05s both}
-html .user-menu.open,html .nav-menu.open{animation:ssPop .2s cubic-bezier(.2,.7,.2,1) both;transform-origin:top right}
+html.ss-modern #chart-modal.open{animation:ssFade .28s ease both}
+html.ss-modern #chart-modal.open>*{animation:ssRise .4s cubic-bezier(.2,.7,.2,1) .05s both}
+html.ss-modern .user-menu.open,html.ss-modern .nav-menu.open{animation:ssPop .2s cubic-bezier(.2,.7,.2,1) both;transform-origin:top right}
 /* buttons and tabs: smooth state changes */
-html .ptab,html .sort-btn,html .sd-shp-seg button,html .icon-btn,html .set-alert-btn,html .auth-btn{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .15s ease}
-html .ptab:active,html .sort-btn:active,html .icon-btn:active,html .set-alert-btn:active{transform:scale(.96)}
+html.ss-modern .ptab,html.ss-modern .sort-btn,html.ss-modern .sd-shp-seg button,html.ss-modern .icon-btn,html.ss-modern .set-alert-btn,html.ss-modern .auth-btn{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .15s ease}
+html.ss-modern .ptab:active,html.ss-modern .sort-btn:active,html.ss-modern .icon-btn:active,html.ss-modern .set-alert-btn:active{transform:scale(.96)}
 /* the two toggle buttons: icon swaps with a little spring, like the journal's theme switch */
-html .ss-view-toggle svg{animation:ssSpin .35s cubic-bezier(.3,1.4,.5,1) both}
-html .ss-spec-btn svg rect{transform-box:fill-box;transform-origin:center bottom;transition:fill .25s ease,opacity .25s ease,transform .35s cubic-bezier(.3,1.4,.5,1)}
-html.ss-plain .ss-spec-btn svg rect{transform:scaleY(.55)}
-html .ss-spec-btn svg rect:nth-child(2){transition-delay:30ms}html .ss-spec-btn svg rect:nth-child(3){transition-delay:60ms}html .ss-spec-btn svg rect:nth-child(4){transition-delay:90ms}html .ss-spec-btn svg rect:nth-child(5){transition-delay:120ms}
+html.ss-modern .ss-view-toggle svg{animation:ssSpin .35s cubic-bezier(.3,1.4,.5,1) both}
+html.ss-modern .ss-spec-btn svg rect{transform-box:fill-box;transform-origin:center bottom;transition:fill .25s ease,opacity .25s ease,transform .35s cubic-bezier(.3,1.4,.5,1)}
+html.ss-modern.ss-plain .ss-spec-btn svg rect{transform:scaleY(.55)}
+html.ss-modern .ss-spec-btn svg rect:nth-child(2){transition-delay:30ms}html.ss-modern .ss-spec-btn svg rect:nth-child(3){transition-delay:60ms}html.ss-modern .ss-spec-btn svg rect:nth-child(4){transition-delay:90ms}html.ss-modern .ss-spec-btn svg rect:nth-child(5){transition-delay:120ms}
 /* card colours fade in/out instead of snapping */
-html .card-face,html .dual-split{transition:background .35s ease,border-color .35s ease,box-shadow .25s ease}
-@media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+html.ss-modern .card-face,html.ss-modern .dual-split{transition:background .35s ease,border-color .35s ease,box-shadow .25s ease}
+@media(prefers-reduced-motion:reduce){html.ss-modern *,html.ss-modern *::before,html.ss-modern *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 
 /* ── Boxier corners everywhere (auto-generated from the original styles) ── */
-html #chart-modal .cm-pill,html #chart-modal .cm-seg,html .ab-existing,html .ab-gate-btn,html .ab-metric-cb,html .ab-set-btn,html .ab-trig,html .adm-btn,html .adv-input,html .adv-seg,html .adv-sl-track,html .ai-gate-btn,html .ai-generate-btn,html .ai-regenerate-btn,html .ai-share-btn,html .ai-verdict,html .ar-card,html .auth-btn,html .bt-date-inp,html .bt-nodata-hint,html .bt-run,html .bt-select,html .bt-stat,html .cb-eps-panel,html .cf-chart,html .cm-bands-legend,html .cm-icon-btn,html .cm-paywall-btn,html .cm-range-sel,html .cm-readings-btn,html .cm-seg,html .cm-tooltip,html .cm-viewtabs button,html .ct-dismiss-btn,html .ct-input,html .ct-send-btn,html .ct-textarea,html .da-cancel-btn,html .da-delete-btn,html .da-input,html .eps-pill,html .hmc,html .hp-2sig-out,html .hp-band-cell,html .hp-calc-res-val,html .hp-mock-cap,html .hp-mock-chart,html .hp-mock-tile,html .hp-shade-row,html .hp-snap-cell,html .hp-try,html .icon-btn,html .ma-item-del,html .pa-back,html .pa-line,html .page-tabs,html .pj-mode-btn,html .pj-mode-tabs,html .pp-btn-danger,html .pp-price-pill,html .ppm-notif,html .ppm-verdict,html .pwa-ios-card button,html .sd-close,html .sd-cons-gate-btn,html .sd-drv-cust input,html .sd-drv-pill,html .set-alert-btn,html .sort-control,html .tile,html .tl-gate-btn,html .tl-readout,html .tl-seg{border-radius:5px}
-html #contact-pane,html #delete-account-pane,html #ss-tx-card,html .adm-card,html .adm-tile,html .adv-btn-apply,html .adv-btn-reset,html .adv-warn,html .ai-summary-wrap,html .bpill,html .bt-card,html .card-face,html .cm-delta-panel,html .cm-paywall-card,html .cm-viewtabs,html .ct-badge,html .da-badge,html .dg-row,html .dg-slider,html .div-cap,html .dual-split,html .hist-cap,html .hp-2sig-panel,html .hp-bt-timeline,html .hp-calc,html .hp-card,html .hp-inline-pill,html .hp-mock,html .hp-mock-pill,html .hp-ov-section,html .hp-scen,html .hp-spark-wrap,html .hp-spectrum,html .hp-toc,html .ma-item,html .ma-item-trig,html .nav-menu,html .pa-tile,html .page-hero,html .pj-result,html .pp-btn-primary,html .pp-btn-secondary,html .pp-manage,html .pp-member-badge,html .pp-mock,html .pp-pricing-card,html .pp-pricing-card::before,html .ppm-band,html .pwa-ios-card,html .retry-btn,html .sd-cons-wrap,html .sd-drv,html .sd-eps-chart-wrap,html .sd-med-block,html .sd-qtbl-wrap,html .sd-stat,html .sm-mv-card,html .tl-canvas-wrap,html .tl-gate-card,html .user-menu,html .vd-card{border-radius:6px}
-html .hp-mock::before{border-radius:6px 6px 0 0}
-html [style*="border-radius:7px"]{border-radius:5px!important}
-html [style*="border-radius:8px"]{border-radius:5px!important}
-html [style*="border-radius:9px"]{border-radius:5px!important}
-html [style*="border-radius:10px"]{border-radius:6px!important}
-html [style*="border-radius:11px"]{border-radius:6px!important}
-html [style*="border-radius:12px"]{border-radius:6px!important}
-html [style*="border-radius:14px"]{border-radius:6px!important}
-html [style*="border-radius:16px"]{border-radius:6px!important}
-html [style*="border-radius:18px"]{border-radius:6px!important}
-html [style*="border-radius:20px"]{border-radius:6px!important}
+html.ss-modern #chart-modal .cm-pill,html.ss-modern #chart-modal .cm-seg,html.ss-modern .ab-existing,html.ss-modern .ab-gate-btn,html.ss-modern .ab-metric-cb,html.ss-modern .ab-set-btn,html.ss-modern .ab-trig,html.ss-modern .adm-btn,html.ss-modern .adv-input,html.ss-modern .adv-seg,html.ss-modern .adv-sl-track,html.ss-modern .ai-gate-btn,html.ss-modern .ai-generate-btn,html.ss-modern .ai-regenerate-btn,html.ss-modern .ai-share-btn,html.ss-modern .ai-verdict,html.ss-modern .ar-card,html.ss-modern .auth-btn,html.ss-modern .bt-date-inp,html.ss-modern .bt-nodata-hint,html.ss-modern .bt-run,html.ss-modern .bt-select,html.ss-modern .bt-stat,html.ss-modern .cb-eps-panel,html.ss-modern .cf-chart,html.ss-modern .cm-bands-legend,html.ss-modern .cm-icon-btn,html.ss-modern .cm-paywall-btn,html.ss-modern .cm-range-sel,html.ss-modern .cm-readings-btn,html.ss-modern .cm-seg,html.ss-modern .cm-tooltip,html.ss-modern .cm-viewtabs button,html.ss-modern .ct-dismiss-btn,html.ss-modern .ct-input,html.ss-modern .ct-send-btn,html.ss-modern .ct-textarea,html.ss-modern .da-cancel-btn,html.ss-modern .da-delete-btn,html.ss-modern .da-input,html.ss-modern .eps-pill,html.ss-modern .hmc,html.ss-modern .hp-2sig-out,html.ss-modern .hp-band-cell,html.ss-modern .hp-calc-res-val,html.ss-modern .hp-mock-cap,html.ss-modern .hp-mock-chart,html.ss-modern .hp-mock-tile,html.ss-modern .hp-shade-row,html.ss-modern .hp-snap-cell,html.ss-modern .hp-try,html.ss-modern .icon-btn,html.ss-modern .ma-item-del,html.ss-modern .pa-back,html.ss-modern .pa-line,html.ss-modern .page-tabs,html.ss-modern .pj-mode-btn,html.ss-modern .pj-mode-tabs,html.ss-modern .pp-btn-danger,html.ss-modern .pp-price-pill,html.ss-modern .ppm-notif,html.ss-modern .ppm-verdict,html.ss-modern .pwa-ios-card button,html.ss-modern .sd-close,html.ss-modern .sd-cons-gate-btn,html.ss-modern .sd-drv-cust input,html.ss-modern .sd-drv-pill,html.ss-modern .set-alert-btn,html.ss-modern .sort-control,html.ss-modern .tile,html.ss-modern .tl-gate-btn,html.ss-modern .tl-readout,html.ss-modern .tl-seg{border-radius:5px}
+html.ss-modern #contact-pane,html.ss-modern #delete-account-pane,html.ss-modern #ss-tx-card,html.ss-modern .adm-card,html.ss-modern .adm-tile,html.ss-modern .adv-btn-apply,html.ss-modern .adv-btn-reset,html.ss-modern .adv-warn,html.ss-modern .ai-summary-wrap,html.ss-modern .bpill,html.ss-modern .bt-card,html.ss-modern .card-face,html.ss-modern .cm-delta-panel,html.ss-modern .cm-paywall-card,html.ss-modern .cm-viewtabs,html.ss-modern .ct-badge,html.ss-modern .da-badge,html.ss-modern .dg-row,html.ss-modern .dg-slider,html.ss-modern .div-cap,html.ss-modern .dual-split,html.ss-modern .hist-cap,html.ss-modern .hp-2sig-panel,html.ss-modern .hp-bt-timeline,html.ss-modern .hp-calc,html.ss-modern .hp-card,html.ss-modern .hp-inline-pill,html.ss-modern .hp-mock,html.ss-modern .hp-mock-pill,html.ss-modern .hp-ov-section,html.ss-modern .hp-scen,html.ss-modern .hp-spark-wrap,html.ss-modern .hp-spectrum,html.ss-modern .hp-toc,html.ss-modern .ma-item,html.ss-modern .ma-item-trig,html.ss-modern .nav-menu,html.ss-modern .pa-tile,html.ss-modern .page-hero,html.ss-modern .pj-result,html.ss-modern .pp-btn-primary,html.ss-modern .pp-btn-secondary,html.ss-modern .pp-manage,html.ss-modern .pp-member-badge,html.ss-modern .pp-mock,html.ss-modern .pp-pricing-card,html.ss-modern .pp-pricing-card::before,html.ss-modern .ppm-band,html.ss-modern .pwa-ios-card,html.ss-modern .retry-btn,html.ss-modern .sd-cons-wrap,html.ss-modern .sd-drv,html.ss-modern .sd-eps-chart-wrap,html.ss-modern .sd-med-block,html.ss-modern .sd-qtbl-wrap,html.ss-modern .sd-stat,html.ss-modern .sm-mv-card,html.ss-modern .tl-canvas-wrap,html.ss-modern .tl-gate-card,html.ss-modern .user-menu,html.ss-modern .vd-card{border-radius:6px}
+html.ss-modern .hp-mock::before{border-radius:6px 6px 0 0}
+html.ss-modern [style*="border-radius:7px"]{border-radius:5px!important}
+html.ss-modern [style*="border-radius:8px"]{border-radius:5px!important}
+html.ss-modern [style*="border-radius:9px"]{border-radius:5px!important}
+html.ss-modern [style*="border-radius:10px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:11px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:12px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:14px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:16px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:18px"]{border-radius:6px!important}
+html.ss-modern [style*="border-radius:20px"]{border-radius:6px!important}
 
 /* ── Typography refinement (journal): quiet weights, serif headings and
    figures at regular weight, labels in muted sans ── */
-html .ss-num,html .tval,html .sd-stat-val,html .bt-stat-val,html .pj-result-val,html .pp-price-amt{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.005em}
-html .tval{font-size:1.65rem;line-height:1.05}
-html .tval.xl{font-size:2rem}
-html .sd-stat-val{font-size:1.85rem}
+html.ss-modern .ss-num,html.ss-modern .tval,html.ss-modern .sd-stat-val,html.ss-modern .bt-stat-val,html.ss-modern .pj-result-val,html.ss-modern .pp-price-amt{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.005em}
+html.ss-modern .tval{font-size:1.65rem;line-height:1.05}
+html.ss-modern .tval.xl{font-size:2rem}
+html.ss-modern .sd-stat-val{font-size:1.85rem}
 /* headings: Newsreader, regular weight */
-html .page-hero-ttl,html .pp-hero-title,html .pp-member-title,html #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:400;letter-spacing:-.01em}
-html .page-hero-ttl{font-size:clamp(1.8rem,3.2vw,2.4rem)}
-html .sd-section-title,html .hp-sec-h,html .sm-mv-head{font-family:var(--ss-serif);font-weight:500;letter-spacing:0}
-html .sd-section-title{font-size:1.35rem}
-html .cf-name{font-family:var(--ss-serif);font-weight:500;font-size:1.3rem;letter-spacing:-.005em}
-html.ss-list .cf-name{font-size:1.15rem}
-html .sd-med-head,html .sd-eps-chart-head,html .ai-summary-title,html .bt-card-head,html .sm-mv-ttl,html .sd-shp-title{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem;letter-spacing:0}
-html .sd-header .sd-title,html .sd-title,html .cm-title{font-family:var(--ss-serif);font-weight:500}
+html.ss-modern .page-hero-ttl,html.ss-modern .pp-hero-title,html.ss-modern .pp-member-title,html.ss-modern #dwOv .dwTitle{font-family:var(--ss-serif);font-weight:400;letter-spacing:-.01em}
+html.ss-modern .page-hero-ttl{font-size:clamp(1.8rem,3.2vw,2.4rem)}
+html.ss-modern .sd-section-title,html.ss-modern .hp-sec-h,html.ss-modern .sm-mv-head{font-family:var(--ss-serif);font-weight:500;letter-spacing:0}
+html.ss-modern .sd-section-title{font-size:1.35rem}
+html.ss-modern .cf-name{font-family:var(--ss-serif);font-weight:500;font-size:1.3rem;letter-spacing:-.005em}
+html.ss-modern.ss-list .cf-name{font-size:1.15rem}
+html.ss-modern .sd-med-head,html.ss-modern .sd-eps-chart-head,html.ss-modern .ai-summary-title,html.ss-modern .bt-card-head,html.ss-modern .sm-mv-ttl,html.ss-modern .sd-shp-title{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem;letter-spacing:0}
+html.ss-modern .sd-header .sd-title,html.ss-modern .sd-title,html.ss-modern .cm-title{font-family:var(--ss-serif);font-weight:500}
 /* interface text: lighter */
-html .ptab,html .sort-btn,html .ss-view-btn{font-weight:400}
-html .ptab.active,html .sort-btn.active,html.light .ptab.active,html.light .sort-btn.active,html .sd-shp-seg button.on{font-weight:500}
-html .cf-price{font-weight:400;font-size:.95rem}
-html .price-chg{font-weight:500}
-html .tlbl,html .sd-stat-lbl,html .sd-med-lbl,html .eps-pct,html .tpct{font-weight:400;color:var(--sub)}
-html .bpill,html .div-cap,html .hist-cap,html .eps-pill{font-weight:500}
-html .set-alert-btn,html .auth-btn,html .user-name{font-weight:500}
-html .sd-med-num{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem}
-html table th,html .sd-cons-table thead th{font-weight:500;color:var(--sub)}
-html table td{font-weight:400}
-html .sm-namecol,html .sd-sm-tbl td.sm-namecol{font-weight:500}
-html .ss-bars .ss-val{font-weight:500}
-html b,html strong{font-weight:600}
-html .plus-badge,html .plus-tag,html .pp-plus-badge{font-weight:600;letter-spacing:.04em}
+html.ss-modern .ptab,html.ss-modern .sort-btn,html.ss-modern .ss-view-btn{font-weight:400}
+html.ss-modern .ptab.active,html.ss-modern .sort-btn.active,html.ss-modern.light .ptab.active,html.ss-modern.light .sort-btn.active,html.ss-modern .sd-shp-seg button.on{font-weight:500}
+html.ss-modern .cf-price{font-weight:400;font-size:.95rem}
+html.ss-modern .price-chg{font-weight:500}
+html.ss-modern .tlbl,html.ss-modern .sd-stat-lbl,html.ss-modern .sd-med-lbl,html.ss-modern .eps-pct,html.ss-modern .tpct{font-weight:400;color:var(--sub)}
+html.ss-modern .bpill,html.ss-modern .div-cap,html.ss-modern .hist-cap,html.ss-modern .eps-pill{font-weight:500}
+html.ss-modern .set-alert-btn,html.ss-modern .auth-btn,html.ss-modern .user-name{font-weight:500}
+html.ss-modern .sd-med-num{font-family:var(--ss-serif);font-weight:500;font-size:1.05rem}
+html.ss-modern table th,html.ss-modern .sd-cons-table thead th{font-weight:500;color:var(--sub)}
+html.ss-modern table td{font-weight:400}
+html.ss-modern .sm-namecol,html.ss-modern .sd-sm-tbl td.sm-namecol{font-weight:500}
+html.ss-modern .ss-bars .ss-val{font-weight:500}
+html.ss-modern b,html.ss-modern strong{font-weight:600}
+html.ss-modern .plus-badge,html.ss-modern .plus-tag,html.ss-modern .pp-plus-badge{font-weight:600;letter-spacing:.04em}
 
 /* ── Table figures in Newsreader (like the journal's numbers); names,
    labels, links and buttons stay in the interface sans ── */
-html table td{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;font-size:1.04em}
-html .sd-cons-sym,html .sm-namecol,html .sm-rankcol,html .sd-shp-tbl td:nth-child(-n+2),html .sd-q-lbl,html td.td-sep,
-html .sd-cons-col-ar,html .sd-cons-col-tx,html td a,html td button,html td .bpill,html td [class*="tag"],html td [class*="badge"],
-html .bt-tbl td:first-child,html .tx-xtbl td:first-child,html .sd-drv-tbl td:first-child,html .adm-tbl td,
-html .sd-drv-tag-m,html .sd-drv-tag-f,html td.vc{font-family:var(--body);font-size:1em}
-html .sd-cons-sym,html .sm-namecol,html .sd-shp-tbl td:nth-child(2){font-weight:500}
-html [style*="font-family:var(--cond);font-weight:700"]{font-weight:500!important}
+html.ss-modern table td{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;font-size:1.04em}
+html.ss-modern .sd-cons-sym,html.ss-modern .sm-namecol,html.ss-modern .sm-rankcol,html.ss-modern .sd-shp-tbl td:nth-child(-n+2),html.ss-modern .sd-q-lbl,html.ss-modern td.td-sep,html.ss-modern .sd-cons-col-ar,html.ss-modern .sd-cons-col-tx,html.ss-modern td a,html.ss-modern td button,html.ss-modern td .bpill,html.ss-modern td [class*="tag"],html.ss-modern td [class*="badge"],html.ss-modern .bt-tbl td:first-child,html.ss-modern .tx-xtbl td:first-child,html.ss-modern .sd-drv-tbl td:first-child,html.ss-modern .adm-tbl td,html.ss-modern .sd-drv-tag-m,html.ss-modern .sd-drv-tag-f,html.ss-modern td.vc{font-family:var(--body);font-size:1em}
+html.ss-modern .sd-cons-sym,html.ss-modern .sm-namecol,html.ss-modern .sd-shp-tbl td:nth-child(2){font-weight:500}
+html [style*="font-family:var(--cond);html.ss-modern font-weight:700"]{font-weight:500!important}
 
 /* ── Type scale: every size snapped to 12 / 13 / 14 / 16 / 18 / 22 px (generated) ── */
-html #chart-modal .cm-pill,html #live-chip,html #ss-tx-sub,html .ab-cur-snap,html .ab-existing-del,html .ab-existing-lbl,html .ab-existing-val,html .ab-feedback,html .ab-field-lbl,html .ab-metric-cb,html .ab-trig,html .adm-append-msg,html .adm-btn,html .adm-card-head,html .adm-state,html .adm-tbl,html .adm-tbl th,html .adm-tile-lbl,html .adm-vid-ta,html .adv-field .adv-hint,html .adv-field label,html .adv-saved,html .adv-seg button,html .adv-sl-bubble,html .adv-sl-segname,html .adv-sl-zname,html .adv-sub,html .adv-sumline,html .ai-disclaimer,html .ai-error,html .ai-loading,html .ai-powered,html .ai-summary-cached,html .ai-summary-remaining,html .ai-summary-title .plus-tag,html .ar-caret,html .ar-cbody .xpg,html .ar-cbody .xs,html .arsum-empty,html .arsum-grp-sym,html .arsum-item-h,html .arsum-sec,html .arsum-sec-h,html .arsum-sec-n,html .arsum-slot,html .bpill,html .bt-date-sep,html .bt-lbl,html .bt-load-chip,html .bt-nodata-hint,html .bt-plus-gate,html .bt-ref-info,html .bt-slider-note,html .bt-spinner,html .bt-stat-lbl,html .bt-stat-sub,html .bt-tbl,html .bt-tbl thead th,html .card-err,html .cb-cur-l,html .cb-eps-lbl,html .cb-eps-val,html .cb-hint,html .cb-l,html .cb-m,html .cb-ref-note,html .cb-sec,html .cf-chart-hint,html .cl-item,html .cm-arrow,html .cm-bands-legend,html .cm-checkbox,html .cm-checkbox-sw,html .cm-date-input,html .cm-delta-dates,html .cm-delta-panel,html .cm-ohlc,html .cm-ohlc em,html .cm-paywall-title .plus-tag,html .cm-pill,html .cm-q-chg,html .cm-stage-legend .ws-now,html .cm-tooltip,html .cm-tt-date,html .cm-tt-label,html .cm-tt-ohlc,html .cm-tt-ohlc2,html .cm-tt-pct,html .cm-tt-per,html .ct-badge,html .ct-error,html .ct-from-line,html .da-badge,html .da-error,html .dg-desc,html .div-cap,html .eps-pct,html .eps-pill,html .eps-yoy,html .h-sub,html .h-updated,html .hist-cap,html .hmc,html .hp-2sig-out,html .hp-2sig-panel,html .hp-band-cell .bd,html .hp-bt-tl-head,html .hp-calc-head,html .hp-calc-row,html .hp-card-ttl,html .hp-expand-btn-demo,html .hp-inline-pill,html .hp-matrix,html .hp-matrix th,html .hp-med-mock,html .hp-med-mock-lbl,html .hp-med-mock-ref,html .hp-med-mult,html .hp-mock-cap,html .hp-mock-flip,html .hp-mock-pill,html .hp-mock-pill-sub,html .hp-mock-price,html .hp-mock-price .chg,html .hp-mock-tlbl,html .hp-mock-tsub,html .hp-note,html .hp-ov-head,html .hp-qt-key,html .hp-qtbl-mock,html .hp-qtbl-mock th,html .hp-scen,html .hp-scen-lbl,html .hp-scen-val,html .hp-scen-verdict,html .hp-scen-verdict strong,html .hp-snap-lbl,html .hp-snap-sub,html .hp-spark-head,html .hp-spec-ptr,html .hp-spec-ptr::after,html .hp-spec-seg,html .hp-spec-seg small,html .hp-step-num,html .hp-toc-ttl,html .ma-item-del,html .ma-item-detail,html .ma-item-trig,html .ma-loading,html .no-signals,html .open-badge,html .pa-asof,html .pa-ends,html .pa-foot,html .pa-lbl,html .pa-line,html .pa-note,html .pj-chart-legend,html .pj-disc,html .pj-formula,html .pj-mtx,html .pj-mtx .pj-corner,html .pj-mtx tbody th,html .pj-mtx td .pj-cell-up,html .pj-mtx thead th,html .pj-result-lbl,html .plus-badge,html .pp-feat-num,html .pp-hero-eyebrow,html .pp-manage-info,html .pp-member-badge,html .pp-plus-badge,html .pp-price-feats li::before,html .pp-price-per,html .pp-price-pill,html .ppm-ai-pwrd,html .ppm-band,html .ppm-notif-body,html .ppm-tbl,html .ppm-tbl th,html .ppm-tbl th.grp,html .ppm-ticks,html .ppm-verdict,html .price-chg,html .retry-btn,html .sd-ar-anim,html .sd-ar-btn,html .sd-ar-btn::after,html .sd-ar-note,html .sd-ar-status,html .sd-cons-caret,html .sd-cons-gate-title .plus-tag,html .sd-cons-logo,html .sd-cons-meta,html .sd-cons-state,html .sd-cons-summary,html .sd-cons-table,html .sd-cons-table .sd-q-tbl tbody td,html .sd-cons-table .sd-q-tbl thead th,html .sd-cons-table .sd-q-tbl tr.sd-q-sub td,html .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html .sd-cons-table thead th,html .sd-drv-bar,html .sd-drv-cust label,html .sd-drv-live,html .sd-drv-pill,html .sd-drv-tbl,html .sd-drv-tbl th,html .sd-eps-chart-head,html .sd-eps-chart-sub,html .sd-eps-no-data,html .sd-med-head,html .sd-med-lbl,html .sd-med-mult,html .sd-med-ref,html .sd-med-row,html .sd-q-caret,html .sd-q-mcaret,html .sd-q-state,html .sd-q-unit,html .sd-qtbl,html .sd-qtbl thead th,html .sd-section-title,html .sd-section-title .plus-tag,html .sd-shp-note,html .sd-shp-seg button,html .sd-shp-tbl tbody td:first-child,html .sd-shp-tbl thead th:first-child,html .sd-shp-title,html .sd-stat-lbl,html .sd-stat-sub,html .sd-tx-link,html .sd-tx-soon,html .set-alert-btn,html .shp-pledge-badge,html .sm-legend,html .sm-mv-head span,html .sm-mv-ttl,html .sort-btn,html .sort-label,html .ss-tx-ai,html .ss-tx-ai-note,html .ss-tx-b,html .ss-tx-b .tag,html .ss-tx-msg,html .ss-tx-sec h4,html .theme-pip,html .tl-dates,html .tl-dates input,html .tl-hint,html .tl-legend-ctl,html .tl-loading,html .tl-readout,html .tl-readout .ro-date,html .tlbl,html .tpct,html .trig-both,html .trig-pb,html .trig-pe,html .tx-cbody .xpg,html .tx-cbody .xs,html .tx-flag .tx-tag,html .tx-meta,html .tx-note,html .tx-sec-x .tx-caret,html .tx-sec-x .tx-full,html .tx-verdict,html .tx-xtbl,html .tx-xtbl th,html .user-avatar-placeholder,html .user-menu-email,html .user-name,html .user-sub-status,html .vd-dur,html .vd-meta{font-size:12px}
-html #bfOv .bfYrs,html #chart-modal .cm-checkbox,html #chart-modal .cm-seg button,html .ab-bell,html .ab-gate-btn,html .ab-gate-sub,html .ab-set-btn,html .ab-slider-val,html .adv-btn-reset,html .adv-cls-name,html .adv-input,html .adv-sec-d,html .adv-sl-segval,html .adv-warn-txt,html .ai-gate-btn,html .ai-gate-txt,html .ai-generate-btn,html .ai-generate-hint,html .ai-regenerate-btn,html .ai-share-btn,html .ai-summary-body,html .ai-verdict,html .ar-cbody,html .arsum-pane h3,html .auth-btn,html .bt-cb-lbl,html .bt-date-inp,html .bt-run,html .bt-select,html .bt-slider-val,html .bt-trig-opt,html .cb-x,html .cm-checkbox,html .cm-delta-close,html .cm-delta-label,html .cm-delta-val,html .cm-empty,html .cm-paywall-btn,html .cm-paywall-desc,html .cm-q-chg,html .cm-q-date,html .cm-range-sel,html .cm-readings-btn,html .cm-seg button,html .cm-tt-val,html .cm-viewtabs button,html .ct-dismiss-btn,html .ct-input,html .ct-send-btn,html .ct-success,html .ct-textarea,html .da-cancel-btn,html .da-confirm-label,html .da-confirm-label code,html .da-delete-btn,html .da-done-sub,html .da-input,html .da-list li,html .da-warning,html .dg-name,html .hp-band-cell,html .hp-calc-body,html .hp-calc-res-lbl,html .hp-kv,html .hp-list li,html .hp-shade-row,html .hp-shade-row small,html .hp-shade-row strong,html .hp-spark-leg,html .hp-step-body,html .hp-step-body strong,html .hp-toc-list,html .hp-try,html .ma-empty,html .nav-menu-item,html .pa-back,html .pa-head small,html .pa-lv,html .pa-sub,html .page-hero-sub,html .pj-empty,html .pj-mode-btn,html .pj-mtx td .pj-cell-px,html .pp-btn-danger,html .pp-btn-secondary,html .pp-bullets li,html .pp-feat-desc,html .pp-manage-sub,html .pp-price-feats li,html .ppm-notif-ttl,html .ptab,html .pwa-ios-card button,html .sd-cons-gate-btn,html .sd-cons-gate-desc,html .sd-cons-table .sd-q-tbl tbody td.sd-q-lbl,html .sd-cons-table tbody td:first-child,html .sd-drv-cust input,html .sd-drv-cyc,html .sd-drv-eq,html .sd-drv-note,html .sd-qtbl td:first-child,html .sd-shp-tbl tbody td:nth-child(2),html .tl-empty,html .tl-gate-btn,html .tl-gate-desc,html .tl-seg button,html .tx-cbody,html .tx-sec,html .tx-sum,html .user-menu-item,html .user-menu-item.cancel-item,html .user-menu-item.delete-account-item,html .vd-desc,html .vd-state{font-size:13px}
-html #bfOv .bfBtn,html .ab-name,html .adv-btn-apply,html .ar-tx,html .cb-name,html .cf-price,html .cm-q-px,html .ct-close,html .ct-title,html .da-close,html .da-done-title,html .da-title,html .hp-band-cell .bn,html .hp-calc-res-val,html .hp-p,html .icon-btn,html .pj-mtx-head,html .pp-btn-primary,html .pp-member-sub,html .pp-price-pill strong,html .ppm-ai-title,html .pwa-ios-card p,html .sd-drv-dir{font-size:14px}
-html .ab-gate-ttl,html .ai-summary-title,html .arsum-pane h3 span,html .bt-card-title,html .bt-stat-val,html .cb-cur-v,html .cm-paywall-title,html .hp-2sig-ttl,html .hp-scen-badge,html .hp-shade-icon,html .hp-snap-val,html .hp-sub-h,html .ma-item-sector,html .pj-result-price .cur,html .pp-hero-sub,html .pp-manage-title,html .ppm-sector,html .sd-close,html .sd-cons-gate-title,html .sm-mv-head,html .vd-ttl{font-size:16px}
-html #ss-tx-x,html .adv-sec-h,html .cm-q-px,html .cm-title,html .hp-try-icon,html .pa-title,html .pwa-ios-card h4,html .sd-stat-val{font-size:18px}
-html #ss-tx-ttl,html .ab-gate-icon,html .adm-tile-num,html .adv-title,html .ai-gate-icon,html .cf-name,html .cm-title,html .hp-mock-name,html .hp-mock-tval,html .hp-sec-h,html .ma-title,html .pa-head,html .pj-result-upside,html .pp-feat-title,html .pp-title,html .sd-cons-gate-icon,html .sd-drv-big,html .sd-title,html .tl-gate-title,html .tval{font-size:22px}
-html [style*="font-size:.4"]{font-size:12px!important}
-html [style*="font-size:.5"]{font-size:12px!important}
-html [style*="font-size:.6"]{font-size:13px!important}
-html [style*="font-size:.7"]{font-size:13px!important}
-html [style*="font-size:.8"]{font-size:14px!important}
-html [style*="font-size:.9"]{font-size:14px!important}
+html.ss-modern #chart-modal .cm-pill,html.ss-modern #live-chip,html.ss-modern #ss-tx-sub,html.ss-modern .ab-cur-snap,html.ss-modern .ab-existing-del,html.ss-modern .ab-existing-lbl,html.ss-modern .ab-existing-val,html.ss-modern .ab-feedback,html.ss-modern .ab-field-lbl,html.ss-modern .ab-metric-cb,html.ss-modern .ab-trig,html.ss-modern .adm-append-msg,html.ss-modern .adm-btn,html.ss-modern .adm-card-head,html.ss-modern .adm-state,html.ss-modern .adm-tbl,html.ss-modern .adm-tbl th,html.ss-modern .adm-tile-lbl,html.ss-modern .adm-vid-ta,html.ss-modern .adv-field .adv-hint,html.ss-modern .adv-field label,html.ss-modern .adv-saved,html.ss-modern .adv-seg button,html.ss-modern .adv-sl-bubble,html.ss-modern .adv-sl-segname,html.ss-modern .adv-sl-zname,html.ss-modern .adv-sub,html.ss-modern .adv-sumline,html.ss-modern .ai-disclaimer,html.ss-modern .ai-error,html.ss-modern .ai-loading,html.ss-modern .ai-powered,html.ss-modern .ai-summary-cached,html.ss-modern .ai-summary-remaining,html.ss-modern .ai-summary-title .plus-tag,html.ss-modern .ar-caret,html.ss-modern .ar-cbody .xpg,html.ss-modern .ar-cbody .xs,html.ss-modern .arsum-empty,html.ss-modern .arsum-grp-sym,html.ss-modern .arsum-item-h,html.ss-modern .arsum-sec,html.ss-modern .arsum-sec-h,html.ss-modern .arsum-sec-n,html.ss-modern .arsum-slot,html.ss-modern .bpill,html.ss-modern .bt-date-sep,html.ss-modern .bt-lbl,html.ss-modern .bt-load-chip,html.ss-modern .bt-nodata-hint,html.ss-modern .bt-plus-gate,html.ss-modern .bt-ref-info,html.ss-modern .bt-slider-note,html.ss-modern .bt-spinner,html.ss-modern .bt-stat-lbl,html.ss-modern .bt-stat-sub,html.ss-modern .bt-tbl,html.ss-modern .bt-tbl thead th,html.ss-modern .card-err,html.ss-modern .cb-cur-l,html.ss-modern .cb-eps-lbl,html.ss-modern .cb-eps-val,html.ss-modern .cb-hint,html.ss-modern .cb-l,html.ss-modern .cb-m,html.ss-modern .cb-ref-note,html.ss-modern .cb-sec,html.ss-modern .cf-chart-hint,html.ss-modern .cl-item,html.ss-modern .cm-arrow,html.ss-modern .cm-bands-legend,html.ss-modern .cm-checkbox,html.ss-modern .cm-checkbox-sw,html.ss-modern .cm-date-input,html.ss-modern .cm-delta-dates,html.ss-modern .cm-delta-panel,html.ss-modern .cm-ohlc,html.ss-modern .cm-ohlc em,html.ss-modern .cm-paywall-title .plus-tag,html.ss-modern .cm-pill,html.ss-modern .cm-q-chg,html.ss-modern .cm-stage-legend .ws-now,html.ss-modern .cm-tooltip,html.ss-modern .cm-tt-date,html.ss-modern .cm-tt-label,html.ss-modern .cm-tt-ohlc,html.ss-modern .cm-tt-ohlc2,html.ss-modern .cm-tt-pct,html.ss-modern .cm-tt-per,html.ss-modern .ct-badge,html.ss-modern .ct-error,html.ss-modern .ct-from-line,html.ss-modern .da-badge,html.ss-modern .da-error,html.ss-modern .dg-desc,html.ss-modern .div-cap,html.ss-modern .eps-pct,html.ss-modern .eps-pill,html.ss-modern .eps-yoy,html.ss-modern .h-sub,html.ss-modern .h-updated,html.ss-modern .hist-cap,html.ss-modern .hmc,html.ss-modern .hp-2sig-out,html.ss-modern .hp-2sig-panel,html.ss-modern .hp-band-cell .bd,html.ss-modern .hp-bt-tl-head,html.ss-modern .hp-calc-head,html.ss-modern .hp-calc-row,html.ss-modern .hp-card-ttl,html.ss-modern .hp-expand-btn-demo,html.ss-modern .hp-inline-pill,html.ss-modern .hp-matrix,html.ss-modern .hp-matrix th,html.ss-modern .hp-med-mock,html.ss-modern .hp-med-mock-lbl,html.ss-modern .hp-med-mock-ref,html.ss-modern .hp-med-mult,html.ss-modern .hp-mock-cap,html.ss-modern .hp-mock-flip,html.ss-modern .hp-mock-pill,html.ss-modern .hp-mock-pill-sub,html.ss-modern .hp-mock-price,html.ss-modern .hp-mock-price .chg,html.ss-modern .hp-mock-tlbl,html.ss-modern .hp-mock-tsub,html.ss-modern .hp-note,html.ss-modern .hp-ov-head,html.ss-modern .hp-qt-key,html.ss-modern .hp-qtbl-mock,html.ss-modern .hp-qtbl-mock th,html.ss-modern .hp-scen,html.ss-modern .hp-scen-lbl,html.ss-modern .hp-scen-val,html.ss-modern .hp-scen-verdict,html.ss-modern .hp-scen-verdict strong,html.ss-modern .hp-snap-lbl,html.ss-modern .hp-snap-sub,html.ss-modern .hp-spark-head,html.ss-modern .hp-spec-ptr,html.ss-modern .hp-spec-ptr::after,html.ss-modern .hp-spec-seg,html.ss-modern .hp-spec-seg small,html.ss-modern .hp-step-num,html.ss-modern .hp-toc-ttl,html.ss-modern .ma-item-del,html.ss-modern .ma-item-detail,html.ss-modern .ma-item-trig,html.ss-modern .ma-loading,html.ss-modern .no-signals,html.ss-modern .open-badge,html.ss-modern .pa-asof,html.ss-modern .pa-ends,html.ss-modern .pa-foot,html.ss-modern .pa-lbl,html.ss-modern .pa-line,html.ss-modern .pa-note,html.ss-modern .pj-chart-legend,html.ss-modern .pj-disc,html.ss-modern .pj-formula,html.ss-modern .pj-mtx,html.ss-modern .pj-mtx .pj-corner,html.ss-modern .pj-mtx tbody th,html.ss-modern .pj-mtx td .pj-cell-up,html.ss-modern .pj-mtx thead th,html.ss-modern .pj-result-lbl,html.ss-modern .plus-badge,html.ss-modern .pp-feat-num,html.ss-modern .pp-hero-eyebrow,html.ss-modern .pp-manage-info,html.ss-modern .pp-member-badge,html.ss-modern .pp-plus-badge,html.ss-modern .pp-price-feats li::before,html.ss-modern .pp-price-per,html.ss-modern .pp-price-pill,html.ss-modern .ppm-ai-pwrd,html.ss-modern .ppm-band,html.ss-modern .ppm-notif-body,html.ss-modern .ppm-tbl,html.ss-modern .ppm-tbl th,html.ss-modern .ppm-tbl th.grp,html.ss-modern .ppm-ticks,html.ss-modern .ppm-verdict,html.ss-modern .price-chg,html.ss-modern .retry-btn,html.ss-modern .sd-ar-anim,html.ss-modern .sd-ar-btn,html.ss-modern .sd-ar-btn::after,html.ss-modern .sd-ar-note,html.ss-modern .sd-ar-status,html.ss-modern .sd-cons-caret,html.ss-modern .sd-cons-gate-title .plus-tag,html.ss-modern .sd-cons-logo,html.ss-modern .sd-cons-meta,html.ss-modern .sd-cons-state,html.ss-modern .sd-cons-summary,html.ss-modern .sd-cons-table,html.ss-modern .sd-cons-table .sd-q-tbl tbody td,html.ss-modern .sd-cons-table .sd-q-tbl thead th,html.ss-modern .sd-cons-table .sd-q-tbl tr.sd-q-sub td,html.ss-modern .sd-cons-table .sd-q-tbl tr.sd-q-sub td.sd-q-lbl,html.ss-modern .sd-cons-table thead th,html.ss-modern .sd-drv-bar,html.ss-modern .sd-drv-cust label,html.ss-modern .sd-drv-live,html.ss-modern .sd-drv-pill,html.ss-modern .sd-drv-tbl,html.ss-modern .sd-drv-tbl th,html.ss-modern .sd-eps-chart-head,html.ss-modern .sd-eps-chart-sub,html.ss-modern .sd-eps-no-data,html.ss-modern .sd-med-head,html.ss-modern .sd-med-lbl,html.ss-modern .sd-med-mult,html.ss-modern .sd-med-ref,html.ss-modern .sd-med-row,html.ss-modern .sd-q-caret,html.ss-modern .sd-q-mcaret,html.ss-modern .sd-q-state,html.ss-modern .sd-q-unit,html.ss-modern .sd-qtbl,html.ss-modern .sd-qtbl thead th,html.ss-modern .sd-section-title,html.ss-modern .sd-section-title .plus-tag,html.ss-modern .sd-shp-note,html.ss-modern .sd-shp-seg button,html.ss-modern .sd-shp-tbl tbody td:first-child,html.ss-modern .sd-shp-tbl thead th:first-child,html.ss-modern .sd-shp-title,html.ss-modern .sd-stat-lbl,html.ss-modern .sd-stat-sub,html.ss-modern .sd-tx-link,html.ss-modern .sd-tx-soon,html.ss-modern .set-alert-btn,html.ss-modern .shp-pledge-badge,html.ss-modern .sm-legend,html.ss-modern .sm-mv-head span,html.ss-modern .sm-mv-ttl,html.ss-modern .sort-btn,html.ss-modern .sort-label,html.ss-modern .ss-tx-ai,html.ss-modern .ss-tx-ai-note,html.ss-modern .ss-tx-b,html.ss-modern .ss-tx-b .tag,html.ss-modern .ss-tx-msg,html.ss-modern .ss-tx-sec h4,html.ss-modern .theme-pip,html.ss-modern .tl-dates,html.ss-modern .tl-dates input,html.ss-modern .tl-hint,html.ss-modern .tl-legend-ctl,html.ss-modern .tl-loading,html.ss-modern .tl-readout,html.ss-modern .tl-readout .ro-date,html.ss-modern .tlbl,html.ss-modern .tpct,html.ss-modern .trig-both,html.ss-modern .trig-pb,html.ss-modern .trig-pe,html.ss-modern .tx-cbody .xpg,html.ss-modern .tx-cbody .xs,html.ss-modern .tx-flag .tx-tag,html.ss-modern .tx-meta,html.ss-modern .tx-note,html.ss-modern .tx-sec-x .tx-caret,html.ss-modern .tx-sec-x .tx-full,html.ss-modern .tx-verdict,html.ss-modern .tx-xtbl,html.ss-modern .tx-xtbl th,html.ss-modern .user-avatar-placeholder,html.ss-modern .user-menu-email,html.ss-modern .user-name,html.ss-modern .user-sub-status,html.ss-modern .vd-dur,html.ss-modern .vd-meta{font-size:12px}
+html.ss-modern #bfOv .bfYrs,html.ss-modern #chart-modal .cm-checkbox,html.ss-modern #chart-modal .cm-seg button,html.ss-modern .ab-bell,html.ss-modern .ab-gate-btn,html.ss-modern .ab-gate-sub,html.ss-modern .ab-set-btn,html.ss-modern .ab-slider-val,html.ss-modern .adv-btn-reset,html.ss-modern .adv-cls-name,html.ss-modern .adv-input,html.ss-modern .adv-sec-d,html.ss-modern .adv-sl-segval,html.ss-modern .adv-warn-txt,html.ss-modern .ai-gate-btn,html.ss-modern .ai-gate-txt,html.ss-modern .ai-generate-btn,html.ss-modern .ai-generate-hint,html.ss-modern .ai-regenerate-btn,html.ss-modern .ai-share-btn,html.ss-modern .ai-summary-body,html.ss-modern .ai-verdict,html.ss-modern .ar-cbody,html.ss-modern .arsum-pane h3,html.ss-modern .auth-btn,html.ss-modern .bt-cb-lbl,html.ss-modern .bt-date-inp,html.ss-modern .bt-run,html.ss-modern .bt-select,html.ss-modern .bt-slider-val,html.ss-modern .bt-trig-opt,html.ss-modern .cb-x,html.ss-modern .cm-checkbox,html.ss-modern .cm-delta-close,html.ss-modern .cm-delta-label,html.ss-modern .cm-delta-val,html.ss-modern .cm-empty,html.ss-modern .cm-paywall-btn,html.ss-modern .cm-paywall-desc,html.ss-modern .cm-q-chg,html.ss-modern .cm-q-date,html.ss-modern .cm-range-sel,html.ss-modern .cm-readings-btn,html.ss-modern .cm-seg button,html.ss-modern .cm-tt-val,html.ss-modern .cm-viewtabs button,html.ss-modern .ct-dismiss-btn,html.ss-modern .ct-input,html.ss-modern .ct-send-btn,html.ss-modern .ct-success,html.ss-modern .ct-textarea,html.ss-modern .da-cancel-btn,html.ss-modern .da-confirm-label,html.ss-modern .da-confirm-label code,html.ss-modern .da-delete-btn,html.ss-modern .da-done-sub,html.ss-modern .da-input,html.ss-modern .da-list li,html.ss-modern .da-warning,html.ss-modern .dg-name,html.ss-modern .hp-band-cell,html.ss-modern .hp-calc-body,html.ss-modern .hp-calc-res-lbl,html.ss-modern .hp-kv,html.ss-modern .hp-list li,html.ss-modern .hp-shade-row,html.ss-modern .hp-shade-row small,html.ss-modern .hp-shade-row strong,html.ss-modern .hp-spark-leg,html.ss-modern .hp-step-body,html.ss-modern .hp-step-body strong,html.ss-modern .hp-toc-list,html.ss-modern .hp-try,html.ss-modern .ma-empty,html.ss-modern .nav-menu-item,html.ss-modern .pa-back,html.ss-modern .pa-head small,html.ss-modern .pa-lv,html.ss-modern .pa-sub,html.ss-modern .page-hero-sub,html.ss-modern .pj-empty,html.ss-modern .pj-mode-btn,html.ss-modern .pj-mtx td .pj-cell-px,html.ss-modern .pp-btn-danger,html.ss-modern .pp-btn-secondary,html.ss-modern .pp-bullets li,html.ss-modern .pp-feat-desc,html.ss-modern .pp-manage-sub,html.ss-modern .pp-price-feats li,html.ss-modern .ppm-notif-ttl,html.ss-modern .ptab,html.ss-modern .pwa-ios-card button,html.ss-modern .sd-cons-gate-btn,html.ss-modern .sd-cons-gate-desc,html.ss-modern .sd-cons-table .sd-q-tbl tbody td.sd-q-lbl,html.ss-modern .sd-cons-table tbody td:first-child,html.ss-modern .sd-drv-cust input,html.ss-modern .sd-drv-cyc,html.ss-modern .sd-drv-eq,html.ss-modern .sd-drv-note,html.ss-modern .sd-qtbl td:first-child,html.ss-modern .sd-shp-tbl tbody td:nth-child(2),html.ss-modern .tl-empty,html.ss-modern .tl-gate-btn,html.ss-modern .tl-gate-desc,html.ss-modern .tl-seg button,html.ss-modern .tx-cbody,html.ss-modern .tx-sec,html.ss-modern .tx-sum,html.ss-modern .user-menu-item,html.ss-modern .user-menu-item.cancel-item,html.ss-modern .user-menu-item.delete-account-item,html.ss-modern .vd-desc,html.ss-modern .vd-state{font-size:13px}
+html.ss-modern #bfOv .bfBtn,html.ss-modern .ab-name,html.ss-modern .adv-btn-apply,html.ss-modern .ar-tx,html.ss-modern .cb-name,html.ss-modern .cf-price,html.ss-modern .cm-q-px,html.ss-modern .ct-close,html.ss-modern .ct-title,html.ss-modern .da-close,html.ss-modern .da-done-title,html.ss-modern .da-title,html.ss-modern .hp-band-cell .bn,html.ss-modern .hp-calc-res-val,html.ss-modern .hp-p,html.ss-modern .icon-btn,html.ss-modern .pj-mtx-head,html.ss-modern .pp-btn-primary,html.ss-modern .pp-member-sub,html.ss-modern .pp-price-pill strong,html.ss-modern .ppm-ai-title,html.ss-modern .pwa-ios-card p,html.ss-modern .sd-drv-dir{font-size:14px}
+html.ss-modern .ab-gate-ttl,html.ss-modern .ai-summary-title,html.ss-modern .arsum-pane h3 span,html.ss-modern .bt-card-title,html.ss-modern .bt-stat-val,html.ss-modern .cb-cur-v,html.ss-modern .cm-paywall-title,html.ss-modern .hp-2sig-ttl,html.ss-modern .hp-scen-badge,html.ss-modern .hp-shade-icon,html.ss-modern .hp-snap-val,html.ss-modern .hp-sub-h,html.ss-modern .ma-item-sector,html.ss-modern .pj-result-price .cur,html.ss-modern .pp-hero-sub,html.ss-modern .pp-manage-title,html.ss-modern .ppm-sector,html.ss-modern .sd-close,html.ss-modern .sd-cons-gate-title,html.ss-modern .sm-mv-head,html.ss-modern .vd-ttl{font-size:16px}
+html.ss-modern #ss-tx-x,html.ss-modern .adv-sec-h,html.ss-modern .cm-q-px,html.ss-modern .cm-title,html.ss-modern .hp-try-icon,html.ss-modern .pa-title,html.ss-modern .pwa-ios-card h4,html.ss-modern .sd-stat-val{font-size:18px}
+html.ss-modern #ss-tx-ttl,html.ss-modern .ab-gate-icon,html.ss-modern .adm-tile-num,html.ss-modern .adv-title,html.ss-modern .ai-gate-icon,html.ss-modern .cf-name,html.ss-modern .cm-title,html.ss-modern .hp-mock-name,html.ss-modern .hp-mock-tval,html.ss-modern .hp-sec-h,html.ss-modern .ma-title,html.ss-modern .pa-head,html.ss-modern .pj-result-upside,html.ss-modern .pp-feat-title,html.ss-modern .pp-title,html.ss-modern .sd-cons-gate-icon,html.ss-modern .sd-drv-big,html.ss-modern .sd-title,html.ss-modern .tl-gate-title,html.ss-modern .tval{font-size:22px}
+html.ss-modern [style*="font-size:.4"]{font-size:12px!important}
+html.ss-modern [style*="font-size:.5"]{font-size:12px!important}
+html.ss-modern [style*="font-size:.6"]{font-size:13px!important}
+html.ss-modern [style*="font-size:.7"]{font-size:13px!important}
+html.ss-modern [style*="font-size:.8"]{font-size:14px!important}
+html.ss-modern [style*="font-size:.9"]{font-size:14px!important}
 
 /* ── Colour mode: tint only the top half of a card (name, price, metric
    boxes); from the chart down stays plain so the lines read clearly.
    The chart box paints a plain backdrop from just above itself to the
    card's bottom edge (clipped by the card's rounded frame). ── */
-html:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart{
+html.ss-modern:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart{
   background:var(--bg2);box-shadow:0 0 0 100vmax var(--bg2);clip-path:inset(-4px -100vmax -100vmax -100vmax)}
-html:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.025);pointer-events:none}
-html:not(.ss-plain):not(.light):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{background:rgba(255,255,255,.02)}
-html:not(.ss-plain) .card-face:not(.card-back) .cf-foot{position:relative}
+html.ss-modern:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.025);pointer-events:none}
+html.ss-modern:not(.ss-plain):not(.light):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{background:rgba(255,255,255,.02)}
+html.ss-modern:not(.ss-plain) .card-face:not(.card-back) .cf-foot{position:relative}
 /* two-metric cards: P/E colour on the left blending to P/B colour on the right */
-html:not(.ss-plain) .dual-split{background:linear-gradient(90deg,var(--ss-top,var(--bg2)) 0%,var(--ss-top,var(--bg2)) 35%,var(--ss-bot,var(--bg2)) 65%,var(--ss-bot,var(--bg2)) 100%)!important}
+html.ss-modern:not(.ss-plain) .dual-split{background:linear-gradient(90deg,var(--ss-top,var(--bg2)) 0%,var(--ss-top,var(--bg2)) 35%,var(--ss-bot,var(--bg2)) 65%,var(--ss-bot,var(--bg2)) 100%)!important}
 /* list rows: keep the row tinted, give the chart a plain box */
-html.ss-list:not(.ss-plain) .cf-chart{background:var(--bg2)}
+html.ss-modern.ss-list:not(.ss-plain) .cf-chart{background:var(--bg2)}
 
 /* ══ Type system (final word; overrides everything above) ══
    Fonts: Inter for all text and table figures; Newsreader only
    for headings and headline figures. Weights: 400, 500 for emphasis.
    Sizes: 12 caption · 13 label · 14 body · 16 panel heading · 18 card
    title · 22 section · 26 headline figure · 30 page title. */
-html body{font-size:14px}
-html body table td{font-family:var(--body);font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0}
-html body table th{font-family:var(--body);font-size:13px;font-weight:500;color:var(--sub);letter-spacing:0;text-transform:none}
-html body .sd-cons-sym,html body .sm-namecol,html body .sd-shp-tbl td:nth-child(2),html body .sd-qtbl td:first-child,html body .sd-q-tbl td:first-child,
-html body .bt-tbl td:first-child,html body tr.sd-shp-total td,html body .sd-q-lbl{font-weight:500}
-html body [style*="font-family:var(--cond)"],html body [style*="font-family:var(--mono)"]{font-family:var(--body)!important}
+html.ss-modern body{font-size:14px}
+html.ss-modern body table td{font-family:var(--body);font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0}
+html.ss-modern body table th{font-family:var(--body);font-size:13px;font-weight:500;color:var(--sub);letter-spacing:0;text-transform:none}
+html.ss-modern body .sd-cons-sym,html.ss-modern body .sm-namecol,html.ss-modern body .sd-shp-tbl td:nth-child(2),html.ss-modern body .sd-qtbl td:first-child,html.ss-modern body .sd-q-tbl td:first-child,html.ss-modern body .bt-tbl td:first-child,html.ss-modern body tr.sd-shp-total td,html.ss-modern body .sd-q-lbl{font-weight:500}
+html.ss-modern body [style*="font-family:var(--cond)"],html.ss-modern body [style*="font-family:var(--mono)"]{font-family:var(--body)!important}
 /* page title 30 */
-html body .page-hero-ttl,html body .pp-hero-title{font-family:var(--ss-serif);font-size:30px;font-weight:400;letter-spacing:-.01em;line-height:1.15}
+html.ss-modern body .page-hero-ttl,html.ss-modern body .pp-hero-title{font-family:var(--ss-serif);font-size:30px;font-weight:400;letter-spacing:-.01em;line-height:1.15}
 /* section 22 */
-html body .sd-section-title,html body .hp-sec-h,html body .sm-mv-head,html body .pp-member-title{font-family:var(--ss-serif);font-size:22px;font-weight:400;letter-spacing:0;color:var(--txt)}
-html body .sd-section-title *{font-size:inherit}
+html.ss-modern body .sd-section-title,html.ss-modern body .hp-sec-h,html.ss-modern body .sm-mv-head,html.ss-modern body .pp-member-title{font-family:var(--ss-serif);font-size:22px;font-weight:400;letter-spacing:0;color:var(--txt)}
+html.ss-modern body .sd-section-title *{font-size:inherit}
 /* card title 18 */
-html body .cf-name{font-family:var(--ss-serif);font-size:18px;font-weight:500;letter-spacing:0}
-html body.ss-list .cf-name,html.ss-list body .cf-name{font-size:16px}
+html.ss-modern body .cf-name{font-family:var(--ss-serif);font-size:18px;font-weight:500;letter-spacing:0}
+html.ss-modern body.ss-list .cf-name,html.ss-modern.ss-list body .cf-name{font-size:16px}
 /* panel heading 16 */
-html body .sd-med-head,html body .sd-eps-chart-head,html body .sd-shp-title,html body .ai-summary-title,html body .bt-card-head,
-html body .sm-mv-ttl,html body .ab-name,html body .ma-title,html body .sd-cons-gate-title,html body .cm-title{font-family:var(--ss-serif);font-size:16px;font-weight:500;letter-spacing:0;text-transform:none}
-html body .sd-header .sd-title,html body #sector-detail .sd-title{font-family:var(--ss-serif);font-size:22px;font-weight:500}
+html.ss-modern body .sd-med-head,html.ss-modern body .sd-eps-chart-head,html.ss-modern body .sd-shp-title,html.ss-modern body .ai-summary-title,html.ss-modern body .bt-card-head,html.ss-modern body .sm-mv-ttl,html.ss-modern body .ab-name,html.ss-modern body .ma-title,html.ss-modern body .sd-cons-gate-title,html.ss-modern body .cm-title{font-family:var(--ss-serif);font-size:16px;font-weight:500;letter-spacing:0;text-transform:none}
+html.ss-modern body .sd-header .sd-title,html.ss-modern body #sector-detail .sd-title{font-family:var(--ss-serif);font-size:22px;font-weight:500}
 /* headline figure 26 */
-html body .tval,html body .tval.xl,html body .sd-stat-val{font-family:var(--ss-serif);font-size:26px;font-weight:400;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.005em}
-html.ss-list body .tval{font-size:22px}
+html.ss-modern body .tval,html.ss-modern body .tval.xl,html.ss-modern body .sd-stat-val{font-family:var(--ss-serif);font-size:26px;font-weight:400;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.005em}
+html.ss-modern.ss-list body .tval{font-size:22px}
 /* body 14 */
-html body .hp-p,html body .ai-summary-body,html body .cf-price,html body .ptab,html body .sort-btn,html body .sd-shp-seg button,
-html body .sd-med-row,html body .sd-med-num,html body .user-menu-item,html body .nav-menu-item,html body .auth-btn,html body input,html body select,html body textarea{font-size:14px}
-html body .sd-med-num{font-family:var(--body);font-weight:500}
-html body .cf-price{font-family:var(--body);font-weight:400;color:var(--sub)}
+html.ss-modern body .hp-p,html.ss-modern body .ai-summary-body,html.ss-modern body .cf-price,html.ss-modern body .ptab,html.ss-modern body .sort-btn,html.ss-modern body .sd-shp-seg button,html.ss-modern body .sd-med-row,html.ss-modern body .sd-med-num,html.ss-modern body .user-menu-item,html.ss-modern body .nav-menu-item,html.ss-modern body .auth-btn,html.ss-modern body input,html.ss-modern body select,html.ss-modern body textarea{font-size:14px}
+html.ss-modern body .sd-med-num{font-family:var(--body);font-weight:500}
+html.ss-modern body .cf-price{font-family:var(--body);font-weight:400;color:var(--sub)}
 /* label 13 */
-html body .tlbl,html body .sd-stat-lbl,html body .sd-stat-sub,html body .sort-label,html body .sd-med-lbl,html body .sd-med-mult,html body .eps-pct,html body .tpct,
-html body .h-sub,html body .sd-eps-chart-sub,html body .sd-med-ref,html body .sm-legend,html body .set-alert-btn,html body .price-chg,html body .bt-lbl,html body .user-name{font-size:13px;letter-spacing:0;text-transform:none}
-html body .tlbl,html body .sd-stat-lbl,html body .sd-med-lbl,html body .sd-stat-sub,html body .eps-pct,html body .tpct,html body .sort-label{font-weight:400;color:var(--sub)}
+html.ss-modern body .tlbl,html.ss-modern body .sd-stat-lbl,html.ss-modern body .sd-stat-sub,html.ss-modern body .sort-label,html.ss-modern body .sd-med-lbl,html.ss-modern body .sd-med-mult,html.ss-modern body .eps-pct,html.ss-modern body .tpct,html.ss-modern body .h-sub,html.ss-modern body .sd-eps-chart-sub,html.ss-modern body .sd-med-ref,html.ss-modern body .sm-legend,html.ss-modern body .set-alert-btn,html.ss-modern body .price-chg,html.ss-modern body .bt-lbl,html.ss-modern body .user-name{font-size:13px;letter-spacing:0;text-transform:none}
+html.ss-modern body .tlbl,html.ss-modern body .sd-stat-lbl,html.ss-modern body .sd-med-lbl,html.ss-modern body .sd-stat-sub,html.ss-modern body .eps-pct,html.ss-modern body .tpct,html.ss-modern body .sort-label{font-weight:400;color:var(--sub)}
 /* caption 12 */
-html body .sd-shp-note,html body .ai-disclaimer,html body .cf-chart-hint,html body .bpill,html body .div-cap,html body .hist-cap,html body .eps-pill,html body .plus-badge,html body .plus-tag,
-html body .sd-cons-meta,html body .ai-powered,html body #live-chip,html body .cl-item{font-size:12px;letter-spacing:0}
-html body .bpill,html body .div-cap,html body .hist-cap,html body .eps-pill{font-weight:500}
-html body .plus-badge,html body .plus-tag,html body .pp-plus-badge{font-weight:600;letter-spacing:.03em}
-html body .user-name{max-width:140px}
+html.ss-modern body .sd-shp-note,html.ss-modern body .ai-disclaimer,html.ss-modern body .cf-chart-hint,html.ss-modern body .bpill,html.ss-modern body .div-cap,html.ss-modern body .hist-cap,html.ss-modern body .eps-pill,html.ss-modern body .plus-badge,html.ss-modern body .plus-tag,html.ss-modern body .sd-cons-meta,html.ss-modern body .ai-powered,html.ss-modern body #live-chip,html.ss-modern body .cl-item{font-size:12px;letter-spacing:0}
+html.ss-modern body .bpill,html.ss-modern body .div-cap,html.ss-modern body .hist-cap,html.ss-modern body .eps-pill{font-weight:500}
+html.ss-modern body .plus-badge,html.ss-modern body .plus-tag,html.ss-modern body .pp-plus-badge{font-weight:600;letter-spacing:.03em}
+html.ss-modern body .user-name{max-width:140px}
 /* tables: one size for every cell, one for every header (beats table-specific rules) */
-html body table td,html body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;letter-spacing:0!important;font-variant-numeric:tabular-nums lining-nums}
-html body table th,html body table th *{font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
-html body table td .bpill,html body table td [class*="tag"],html body table td [class*="badge"]{font-size:12px!important}
-html body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
+html.ss-modern body table td,html.ss-modern body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;letter-spacing:0!important;font-variant-numeric:tabular-nums lining-nums}
+html.ss-modern body table th,html.ss-modern body table th *{font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+html.ss-modern body table td .bpill,html.ss-modern body table td [class*="tag"],html.ss-modern body table td [class*="badge"]{font-size:12px!important}
+html.ss-modern body .h-sub{font-size:14px;letter-spacing:0;color:var(--sub)}
 /* ── Trial: Newsreader for every number across the site ──
    Tables use Newsreader for every cell so each row reads as one face;
    headers, labels, buttons and tags stay in the sans. */
-html body table td,html body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;font-variant-numeric:lining-nums tabular-nums}
-html body table td[style*="font-size"]:not(.ss-num),html body table td[style*="font-size"]:not(.ss-num) *:not(svg):not(svg *){font-size:14px!important}
+html.ss-modern body table td,html.ss-modern body table td *:not(svg):not(svg *){font-family:var(--body)!important;font-size:14px!important;font-variant-numeric:lining-nums tabular-nums}
+html.ss-modern body table td[style*="font-size"]:not(.ss-num),html.ss-modern body table td[style*="font-size"]:not(.ss-num) *:not(svg):not(svg *){font-size:14px!important}
 /* sector names in tables in capitals, matching the NSE tickers beside them */
-html body .sd-sm-tbl td.sm-namecol,html body td[style*="color:var(--sub);white-space:nowrap"]{text-transform:uppercase;letter-spacing:.01em!important}
+html body .sd-sm-tbl td.sm-namecol,html body td[style*="color:var(--sub);html.ss-modern white-space:nowrap"]{text-transform:uppercase;letter-spacing:.01em!important}
 /* rule: words in Inter, numbers in Newsreader */
-html body table td.ss-num:not(#ss-x),html body table td .ss-num:not(#ss-x){font-family:var(--ss-serif)!important;font-size:15px!important}
+html.ss-modern body table td.ss-num:not(#ss-x),html.ss-modern body table td .ss-num:not(#ss-x){font-family:var(--ss-serif)!important;font-size:15px!important}
 /* name columns (symbol / sector / quarter) medium; secondary word columns regular grey */
-html body table td[style*="font-family:var(--cond)"]{font-weight:500!important;color:var(--txt)}
-html body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x),html body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x) *{font-family:var(--body)!important;font-size:12px!important}
-html body table td :is(a,button):not(#ss-x),html body table td :is(a,button):not(#ss-x) *{font-size:13px!important;font-weight:500}
-html body .cf-price,html body .price-chg,html body .sd-med-num,html body .sd-med-mult,html body .eps-yoy,html body .ss-num,html body .bt-stat-val,html body .pj-result-val,html body .pp-price-amt,
-html body .cm-ohlc,html body .cm-tt-ohlc,html body .cm-q-chg{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums}
-html body .cf-price{font-size:16px}
-html body .price-chg{font-size:14px;font-weight:500}
-html body .sd-med-num{font-size:16px;font-weight:500}
-html body .ss-bars text,html body svg:not(.h-brandmark) text{font-family:var(--ss-serif)}
-html body .ss-bars .ss-val{font-size:12.5px}
-html body .ss-bars .ss-xlab{font-size:12.5px}
+html.ss-modern body table td[style*="font-family:var(--cond)"]{font-weight:500!important;color:var(--txt)}
+html.ss-modern body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x),html.ss-modern body table td :is(a,button,.bpill,[class*="tag"],[class*="badge"]):not(#ss-x) *{font-family:var(--body)!important;font-size:12px!important}
+html.ss-modern body table td :is(a,button):not(#ss-x),html.ss-modern body table td :is(a,button):not(#ss-x) *{font-size:13px!important;font-weight:500}
+html.ss-modern body .cf-price,html.ss-modern body .price-chg,html.ss-modern body .sd-med-num,html.ss-modern body .sd-med-mult,html.ss-modern body .eps-yoy,html.ss-modern body .ss-num,html.ss-modern body .bt-stat-val,html.ss-modern body .pj-result-val,html.ss-modern body .pp-price-amt,html.ss-modern body .cm-ohlc,html.ss-modern body .cm-tt-ohlc,html.ss-modern body .cm-q-chg{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums}
+html.ss-modern body .cf-price{font-size:16px}
+html.ss-modern body .price-chg{font-size:14px;font-weight:500}
+html.ss-modern body .sd-med-num{font-size:16px;font-weight:500}
+html.ss-modern body .ss-bars text,html.ss-modern body svg:not(.h-brandmark) text{font-family:var(--ss-serif)}
+html.ss-modern body .ss-bars .ss-val{font-size:12.5px}
+html.ss-modern body .ss-bars .ss-xlab{font-size:12.5px}
 
 /* ── Numbers face everywhere (class set by the helper script) ── */
-html body .ss-num{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+html.ss-modern body .ss-num{font-family:var(--ss-serif)!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
 /* one emphasis weight: catch bold set from code, with or without a space */
-html body b,html body strong{font-weight:500}
-html body [style*="font-weight: 600"],html body [style*="font-weight: 700"],html body [style*="font-weight: 800"],html body [style*="font-weight: bold"]{font-weight:500!important}
+html.ss-modern body b,html.ss-modern body strong{font-weight:500}
+html.ss-modern body [style*="font-weight: 600"],html.ss-modern body [style*="font-weight: 700"],html.ss-modern body [style*="font-weight: 800"],html.ss-modern body [style*="font-weight: bold"]{font-weight:500!important}
 /* What drove the move: palette instead of bright blue/orange */
-html body .sd-drv-f{background:#3f7d6e}html body .sd-drv-m{background:#b8873f}
-html body .sd-drv-tag-f{color:#3f7d6e}html body .sd-drv-tag-m{color:#a8772f}
-html:not(.light) body .sd-drv-f{background:#4f9686}html:not(.light) body .sd-drv-m{background:#b98c45}
-html:not(.light) body .sd-drv-tag-f{color:#7cc4b5}html:not(.light) body .sd-drv-tag-m{color:#e0b46a}
-html body .sd-drv-bar{font-weight:500;font-size:12px;height:24px;border-radius:5px}
-html body .sd-drv-big{font-size:26px;font-weight:400}
-html body .sd-drv-pill{font-family:var(--body);font-size:13px;border-radius:5px;color:var(--sub);background:var(--bg2);border-color:var(--bdr)}
-html body .sd-drv-pill.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:500}
-html body .sd-drv-dir{font-weight:500}
+html.ss-modern body .sd-drv-f{background:#3f7d6e}html.ss-modern body .sd-drv-m{background:#b8873f}
+html.ss-modern body .sd-drv-tag-f{color:#3f7d6e}html.ss-modern body .sd-drv-tag-m{color:#a8772f}
+html.ss-modern:not(.light) body .sd-drv-f{background:#4f9686}html.ss-modern:not(.light) body .sd-drv-m{background:#b98c45}
+html.ss-modern:not(.light) body .sd-drv-tag-f{color:#7cc4b5}html.ss-modern:not(.light) body .sd-drv-tag-m{color:#e0b46a}
+html.ss-modern body .sd-drv-bar{font-weight:500;font-size:12px;height:24px;border-radius:5px}
+html.ss-modern body .sd-drv-big{font-size:26px;font-weight:400}
+html.ss-modern body .sd-drv-pill{font-family:var(--body);font-size:13px;border-radius:5px;color:var(--sub);background:var(--bg2);border-color:var(--bdr)}
+html.ss-modern body .sd-drv-pill.on{background:var(--ss-hd);border-color:var(--ss-hd);color:var(--ss-hd-ink);font-weight:500}
+html.ss-modern body .sd-drv-dir{font-weight:500}
 
 /* tiny fixed-px sizes written in code snap to the 12px floor */
-html body [style*="font-size:9px"],html body [style*="font-size:10px"],html body [style*="font-size:11px"],html body [style*="font-size: 9px"],html body [style*="font-size: 10px"],html body [style*="font-size: 11px"],html body .hp-c{font-size:12px!important}
-html body .pj-result-price,html body .hp-mock-price{font-family:var(--ss-serif)!important}
+html.ss-modern body [style*="font-size:9px"],html.ss-modern body [style*="font-size:10px"],html.ss-modern body [style*="font-size:11px"],html.ss-modern body [style*="font-size: 9px"],html.ss-modern body [style*="font-size: 10px"],html.ss-modern body [style*="font-size: 11px"],html.ss-modern body .hp-c{font-size:12px!important}
+html.ss-modern body .pj-result-price,html.ss-modern body .hp-mock-price{font-family:var(--ss-serif)!important}
 /* icon glyphs (system-font symbols) drawn as line icons instead */
-html body .sd-close,html body .cm-delta-close,html body .icon-btn[onclick="reloadAll()"]{font-size:0!important;position:relative}
-html body .sd-close::before,html body .cm-delta-close::before,html body .icon-btn[onclick="reloadAll()"]::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ss-ic) center/contain no-repeat;mask:var(--ss-ic) center/contain no-repeat}
-html body .cm-delta-close{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
-html body .icon-btn[onclick="reloadAll()"]{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E")}
-html body .theme-pip{font-size:0!important;background:var(--ss-hd)!important}
-html body .theme-pip::before{content:"";width:12px;height:12px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E") center/contain no-repeat}
-html.light body .theme-pip::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E")}
-html body .sd-close{display:inline-flex;align-items:center;justify-content:center}
+html.ss-modern body .sd-close,html.ss-modern body .cm-delta-close,html.ss-modern body .icon-btn[onclick="reloadAll()"]{font-size:0!important;position:relative}
+html.ss-modern body .sd-close::before,html.ss-modern body .cm-delta-close::before,html.ss-modern body .icon-btn[onclick="reloadAll()"]::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ss-ic) center/contain no-repeat;mask:var(--ss-ic) center/contain no-repeat}
+html.ss-modern body .cm-delta-close{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+html.ss-modern body .icon-btn[onclick="reloadAll()"]{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E")}
+html.ss-modern body .theme-pip{font-size:0!important;background:var(--ss-hd)!important}
+html.ss-modern body .theme-pip::before{content:"";width:12px;height:12px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.ss-modern.light body .theme-pip::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E")}
+html.ss-modern body .sd-close{display:inline-flex;align-items:center;justify-content:center}
 
 /* scrollable time charts */
 html body .tl-canvas-wrap .tl-canvas{cursor:grab}
@@ -2460,13 +2474,13 @@ html body .retry-btn:hover{background:var(--ss-soft)}
 html body [data-ss-tip]{cursor:help;text-decoration:underline dotted rgba(var(--brand-rgb),.45);text-underline-offset:3px}
 
 /* sign-in / Plus lock card (added on main after the redesign started): same system */
-html body .sl-card{border-radius:6px;border-color:var(--bdr);box-shadow:0 18px 48px -24px rgba(0,0,0,.35)}
-html body .sl-ic{border-radius:5px;background:var(--ss-soft);color:var(--ss-hd)}
-html body .sl-ttl{font-family:var(--ss-serif);font-size:22px;font-weight:500;letter-spacing:0}
-html body .sl-sub{font-family:var(--body);font-size:14px}
-html body .sl-price{font-family:var(--ss-serif);font-size:26px;font-weight:400}
-html body .sl-price span{font-family:var(--body);font-size:13px;font-weight:400}
-html body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
+html.ss-modern body .sl-card{border-radius:6px;border-color:var(--bdr);box-shadow:0 18px 48px -24px rgba(0,0,0,.35)}
+html.ss-modern body .sl-ic{border-radius:5px;background:var(--ss-soft);color:var(--ss-hd)}
+html.ss-modern body .sl-ttl{font-family:var(--ss-serif);font-size:22px;font-weight:500;letter-spacing:0}
+html.ss-modern body .sl-sub{font-family:var(--body);font-size:14px}
+html.ss-modern body .sl-price{font-family:var(--ss-serif);font-size:26px;font-weight:400}
+html.ss-modern body .sl-price span{font-family:var(--body);font-size:13px;font-weight:400}
+html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
 </style>
 </head>
 <body>
@@ -2520,7 +2534,7 @@ html body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
         </div>
         <div class="user-menu-item" id="style-menu-item" onclick="toggleStyle();closeUserMenu()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-          <span id="style-menu-label">Clean style</span>
+          <span id="style-menu-label">Modern look</span>
         </div>
         <div class="user-menu-item" onclick="openMyAlerts();closeUserMenu()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -2580,7 +2594,7 @@ html body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
           <span id="nav-theme-icon" aria-hidden="true">🌙</span><span id="nav-theme-label">Dark mode</span>
         </div>
         <div class="nav-menu-item" role="menuitem" id="nav-style-item" onclick="toggleStyle();closeNavMenu()">
-          <span aria-hidden="true">Aa</span><span id="nav-style-label">Clean style</span>
+          <span aria-hidden="true">Aa</span><span id="nav-style-label">Modern look</span>
         </div>
         <div class="nav-menu-item ss-spec-btn" role="menuitem" id="nav-spectrum-item" onclick="ssToggleSpectrum();closeNavMenu()">
           <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="4" width="3.2" height="12" rx="1.2" fill="#2f9a5d"/><rect x="4.7" y="4" width="3.2" height="12" rx="1.2" fill="#8cc9a3"/><rect x="8.4" y="4" width="3.2" height="12" rx="1.2" fill="#6f95c9"/><rect x="12.1" y="4" width="3.2" height="12" rx="1.2" fill="#e39486"/><rect x="15.8" y="4" width="3.2" height="12" rx="1.2" fill="#c0392b"/></svg><span id="nav-spectrum-label">Card colours: on</span>
@@ -2603,6 +2617,17 @@ html body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
   <div class="dash-grid" id="grid"></div>
 </div>
 
+<div id="ss-look-prompt" role="dialog" aria-modal="true" aria-labelledby="lk-ttl">
+  <div class="lk-card">
+    <div class="lk-ttl" id="lk-ttl">SectorScope has changed</div>
+    <div class="lk-sub">Do you want to try the new look? You can switch back any time from the menu.</div>
+    <div class="lk-btns">
+      <button class="pp-btn-primary" type="button" onclick="ssLookPromptChoose('modern')">Try the new look</button>
+      <button class="lk-alt" type="button" onclick="ssLookPromptChoose('classic')">Keep Classic</button>
+    </div>
+    <label class="lk-chk"><input type="checkbox" id="lk-never"> Don&rsquo;t show this again</label>
+  </div>
+</div>
 <div id="ss-lock" role="dialog" aria-modal="true" aria-labelledby="sl-ttl">
   <div class="sl-card sl-anon">
     <div class="sl-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
@@ -4149,6 +4174,11 @@ var SECTORS=[
   {name:'Cons. Durables',color:'#8857ad',url:WORKER_BASE+'/sector/'+encodeURIComponent('Cons. Durables')}
 ];
 
+/* LOOKS_V1: each look has its own sector colours; ssApplySectorColours() picks one. */
+var SECTOR_COLS={classic:{"Infra": "#818cf8", "Realty": "#f472b6", "Bank": "#60a5fa", "PSU Bank": "#22d3ee", "IT": "#a78bfa", "Auto": "#fbbf24", "FMCG": "#34d399", "Energy": "#fb923c", "Metals": "#94a3b8", "Pharma": "#2dd4bf", "Fin Services": "#fde047", "Defence": "#10b981", "Healthcare": "#f9a8d4", "Oil & Gas": "#ef4444", "Cons. Durables": "#c084fc"},modern:{"Infra": "#5b6fb5", "Realty": "#b5527d", "Bank": "#3d78b5", "PSU Bank": "#23879a", "IT": "#7558b5", "Auto": "#b98422", "FMCG": "#3b8a55", "Energy": "#c4652a", "Metals": "#677585", "Pharma": "#2b9483", "Fin Services": "#9c7c1e", "Defence": "#56803a", "Healthcare": "#bf5a8c", "Oil & Gas": "#b4443a", "Cons. Durables": "#8857ad"}};
+function ssApplySectorColours(){ var m=SECTOR_COLS[ssIsModern()?'modern':'classic']; SECTORS.forEach(function(x){ if(m[x.name]) x.color=m[x.name]; }); }
+ssApplySectorColours();
+
 /* ── Live intraday feed (updates every 20 min) ── */
 var LIVE_FEED_URL=WORKER_BASE+'/live';
 /* Maps live feed sector names → our internal sector names */
@@ -4962,7 +4992,7 @@ function epsBox(st){
 function buildCard(sec,st){
   var sc=sec.color,ct=cardType(sec.name),fullName='Nifty '+sec.name;
   var isLight=document.documentElement.classList.contains('light');
-  var EC='#8f9895';
+  var EC=ssIsModern()?'#8f9895':'#38bdf8';
 
   function bkHead(pills){
     return'<div class="cb-head"><div class="cb-hl"><span class="cb-name">'+fullName+'</span></div>'
@@ -9877,7 +9907,7 @@ function cmExportPNG(){
   ctx.fillRect(padX, 22*dpr, 4*dpr, 44*dpr);
 
   ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
-  ctx.font = 'bold ' + (24*dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  ctx.font = 'bold ' + (24*dpr) + 'px '+ssSansFace();
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillText('Nifty ' + CM_STATE.sector, padX + 14*dpr, 22*dpr);
@@ -9889,7 +9919,7 @@ function cmExportPNG(){
   var cursorX = padX + 14*dpr;
   var lineY   = 52*dpr;
   var dotR    = 4*dpr;
-  ctx.font = (13*dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  ctx.font = (13*dpr) + 'px '+ssSansFace();
 
   CM_STATE.metrics.forEach(function(k){
     var m   = CM_METRICS[k];
@@ -9937,16 +9967,16 @@ function cmExportPNG(){
   /* ws: Weinstein stage line — current stage, band, colour key */
   if(wsOn){
     var wsX=padX + 14*dpr, wsY=76*dpr, wsR=wsStages(CM_STATE.sector), wsCol=wsColors();
-    ctx.font = 'bold ' + (13*dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.font = 'bold ' + (13*dpr) + 'px '+ssSansFace();
     ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
     var wsHead = 'Weinstein: ' + wsSummary(wsR);
     ctx.fillText(wsHead, wsX, wsY); wsX += ctx.measureText(wsHead).width;
-    ctx.font = (13*dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.font = (13*dpr) + 'px '+ssSansFace();
     ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
     var wsTail = (wsBandText(wsR) ? '  ·  ' + wsBandText(wsR) + ' (typical weekly move)' : '')
                + (wsR.rsOk || CM_STATE.sector==='Nifty 50' ? '' : '  ·  RS unavailable');
     ctx.fillText(wsTail, wsX, wsY); wsX += ctx.measureText(wsTail).width + 22*dpr;
-    ctx.font = (12*dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+    ctx.font = (12*dpr) + 'px '+ssSansFace();
     var wsKeysW = 0;
     [1,2,3,4].forEach(function(n){ wsKeysW += 28*dpr + ctx.measureText(n + ' ' + WS_NAMES[n]).width; });
     if(wsX + wsKeysW <= W - padX) [1,2,3,4].forEach(function(n){
@@ -9969,7 +9999,7 @@ function cmExportPNG(){
   ctx.save();
   ctx.globalAlpha = isLight ? 0.06 : 0.07;
   ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
-  ctx.font = 'bold ' + (Math.min(44, src.width / dpr * 0.07) * dpr) + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  ctx.font = 'bold ' + (Math.min(44, src.width / dpr * 0.07) * dpr) + 'px '+ssSansFace();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('sectorscope.in', padX + src.width / 2, headerH + src.height / 2);
@@ -10057,7 +10087,7 @@ function cmExportPNG(){
       }
 
       /* Dates header — small uppercase monospace, ghost color. */
-      ctx.font = (datesFontPx) + 'px Newsreader,Georgia,serif';
+      ctx.font = (datesFontPx) + 'px '+ssNumFace();
       ctx.fillStyle = isLight ? '#94a3b8' : '#64748b';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
@@ -10077,7 +10107,7 @@ function cmExportPNG(){
           ctx.fillRect(bx + padInnerX, ry + 5*dpr, 8*dpr, 8*dpr);
         }
         /* Label */
-        ctx.font = rowFontPx + 'px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+        ctx.font = rowFontPx + 'px '+ssSansFace();
         ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
         ctx.textAlign = 'left';
         ctx.fillText(row.label, bx + padInnerX + 14*dpr, ry);
@@ -10086,7 +10116,7 @@ function cmExportPNG(){
                     : row.tone === 'neg' ? (isLight ? '#dc2626' : '#f87171')
                     : (isLight ? '#94a3b8' : '#64748b');
         ctx.fillStyle = toneCol;
-        ctx.font = 'bold ' + rowFontPx + 'px Newsreader,Georgia,serif';
+        ctx.font = 'bold ' + rowFontPx + 'px '+ssNumFace();
         ctx.textAlign = 'right';
         ctx.fillText(row.value, bx + panelW - padInnerX, ry);
         ry += rowH;
@@ -10095,7 +10125,7 @@ function cmExportPNG(){
   }
 
   /* ── Footer — sectorscope.in (left) + Generated <date> (right) ── */
-  ctx.font = (11*dpr) + 'px Newsreader,Georgia,serif';
+  ctx.font = (11*dpr) + 'px '+ssNumFace();
   ctx.fillStyle = isLight ? '#94a3b8' : '#64748b';
   ctx.textBaseline = 'top';
   var footerY = headerH + src.height + 12*dpr;
@@ -10641,7 +10671,7 @@ function paAxisTag(ctx, g, y, txt, fill, stroke, textCol){
   if(ctx.roundRect) ctx.roundRect(x,y-h/2,w,h,4); else ctx.rect(x,y-h/2,w,h);
   ctx.fillStyle=fill; ctx.fill();
   if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
-  ctx.fillStyle=textCol; ctx.font='600 10.5px Newsreader,Georgia,serif';
+  ctx.fillStyle=textCol; ctx.font='600 10.5px '+ssNumFace();
   ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(txt,x+6,y+0.5);
   ctx.restore();
 }
@@ -10664,7 +10694,7 @@ function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
       ctx.setLineDash(l.kind==='hi'?[1,3]:[]);
       ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha=0.9;
-      ctx.fillStyle=col; ctx.font='9.5px Newsreader,Georgia,serif'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+      ctx.fillStyle=col; ctx.font='9.5px '+ssNumFace(); ctx.textAlign='left'; ctx.textBaseline='bottom';
       /* near the top edge the label goes under its line so it isn't clipped */
       if(y-g.mt<16){ ctx.textBaseline='top'; ctx.fillText(l.txt, g.ml+6, y+4); }
       else ctx.fillText(l.txt, g.ml+6, y-4);
@@ -10723,7 +10753,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
     var col=b.dir>0?up:dn;
     ctx.strokeStyle=col; ctx.globalAlpha=o.ch?0.9:0.6; ctx.setLineDash(o.ch?[4,3]:[]);
     ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=col; ctx.font=(o.ch?'700 ':'600 ')+'8.5px Newsreader,Georgia,serif';
+    ctx.fillStyle=col; ctx.font=(o.ch?'700 ':'600 ')+'8.5px '+ssNumFace();
     ctx.textAlign='center'; ctx.textBaseline=b.dir>0?'bottom':'top';
     var txt=o.ch?'TREND CHANGE':'BOS';
     if(x1-x0>ctx.measureText(txt).width+6) ctx.fillText(txt,(x0+x1)/2,b.dir>0?y-2:y+3);
@@ -10736,7 +10766,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
     ctx.beginPath(); ctx.moveTo(x-3,y-3); ctx.lineTo(x+3,y+3); ctx.moveTo(x+3,y-3); ctx.lineTo(x-3,y+3); ctx.stroke();
   });
   /* swing labels */
-  ctx.globalAlpha=0.95; ctx.font='700 9px Newsreader,Georgia,serif'; ctx.textAlign='center';
+  ctx.globalAlpha=0.95; ctx.font='700 9px '+ssNumFace(); ctx.textAlign='center';
   var lab=function(type,i,v,pending){
     var high=type==='HH'||type==='LH';
     ctx.fillStyle=(type==='HH'||type==='HL')?up:dn;
@@ -10759,7 +10789,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
       if(!(l.v>axisRng[0]&&l.v<axisRng[1])){
         /* off the visible range: a small marker at the edge it lies beyond */
         var above=l.v>=axisRng[1], ye=above?g.mt+4:g.mt+g.ph-4;
-        ctx.fillStyle=pc; ctx.globalAlpha=0.85; ctx.font='600 9.5px Newsreader,Georgia,serif';
+        ctx.fillStyle=pc; ctx.globalAlpha=0.85; ctx.font='600 9.5px '+ssNumFace();
         ctx.textAlign='right'; ctx.textBaseline=above?'top':'bottom';
         ctx.fillText((above?'▲ ':'▼ ')+l.txt+' '+paNum(l.v), g.ml+g.pw-6, ye);
         ctx.globalAlpha=1; return;
@@ -10767,7 +10797,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
       var y=Math.round(mapY(l.v))+0.5;
       ctx.strokeStyle=pc; ctx.globalAlpha=l.a; ctx.lineWidth=1.2; ctx.setLineDash(l.dash);
       ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=pc; ctx.font='600 9.5px Newsreader,Georgia,serif'; ctx.textAlign='right';
+      ctx.fillStyle=pc; ctx.font='600 9.5px '+ssNumFace(); ctx.textAlign='right';
       var below=(y-g.mt<16);
       ctx.textBaseline=below?'top':'bottom';
       ctx.fillText(l.txt, g.ml+g.pw-6, below?y+4:y-4);
@@ -11225,7 +11255,7 @@ function cmDrawCanvas(canvas, rows){
   var pctCol=isLight?'rgba(0,0,0,.42)':'rgba(255,255,255,.42)';
   var tkL=cmNiceTicks(leftRng[0],leftRng[1],W<560?4:5);
   var tagYs=cmPV?paAxisTagValues(rows).map(function(v){return yLeftPx(v);}):[];
-  ctx.font='10.5px Newsreader,Georgia,serif'; ctx.textBaseline='middle';
+  ctx.font='10.5px '+ssNumFace(); ctx.textBaseline='middle';
   tkL.vals.forEach(function(v){
     var y=Math.round(yLeftPx(v))+0.5;
     if(y<mt-1||y>mt+ph+1) return;
@@ -11236,8 +11266,8 @@ function cmDrawCanvas(canvas, rows){
     if(cmPV){ ctx.textAlign='left'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), W-mr+10, y); }
     else {
       ctx.textAlign='right'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), ml-6, y);
-      if(leftMaxEps){ ctx.font='9px Newsreader,Georgia,serif'; ctx.fillStyle=pctCol;
-        ctx.fillText(Math.round(v/leftMaxEps*100)+'%', ml-6, y+11); ctx.font='10.5px Newsreader,Georgia,serif'; }
+      if(leftMaxEps){ ctx.font='9px '+ssNumFace(); ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/leftMaxEps*100)+'%', ml-6, y+11); ctx.font='10.5px '+ssNumFace(); }
     }
   });
   if(rightRng){
@@ -11246,8 +11276,8 @@ function cmDrawCanvas(canvas, rows){
       var y=yRightPx(v); if(y<mt-1||y>mt+ph+1) return;
       ctx.textAlign='left'; ctx.fillStyle=txtCol;
       ctx.fillText(cmAxisFmt(rightKey,v,tkR.step), W-mr+6, y);
-      if(rightMaxEps){ ctx.font='9px Newsreader,Georgia,serif'; ctx.fillStyle=pctCol;
-        ctx.fillText(Math.round(v/rightMaxEps*100)+'%', W-mr+6, y+11); ctx.font='10.5px Newsreader,Georgia,serif'; }
+      if(rightMaxEps){ ctx.font='9px '+ssNumFace(); ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/rightMaxEps*100)+'%', W-mr+6, y+11); ctx.font='10.5px '+ssNumFace(); }
     });
   }
 
@@ -12152,7 +12182,7 @@ function tlRender(){
   var cZero=cs.getPropertyValue('--txt').trim();
 
   // y gridlines + labels (zero line emphasised = Nifty 50 baseline)
-  ctx.font="10px Newsreader,Georgia,serif"; ctx.textBaseline='middle';
+  ctx.font="10px "+ssNumFace(); ctx.textBaseline='middle';
   tlNiceTicks(yMin,yMax,5).forEach(function(t){
     var y=yOf(t), isZero=Math.abs(t)<1e-9;
     ctx.strokeStyle=isZero?cZero:cGrid; ctx.lineWidth=1;
@@ -12168,7 +12198,7 @@ function tlRender(){
 
   // baseline label
   ctx.fillStyle=cTxt; ctx.textAlign='left'; ctx.textBaseline='bottom';
-  ctx.font="9px Newsreader,Georgia,serif";
+  ctx.font="9px "+ssNumFace();
   ctx.fillText(TL.baseline==='nifty' ? 'Nifty 50 baseline' : (TL.baseline==='gold' && TL.metric==='price') ? 'Gold baseline' : 'Window start', PAD.l+4, yOf(0)-3);
 
   // lines
@@ -12401,9 +12431,10 @@ function smCellBg(delta){
   if(delta==null||isNaN(delta)) return '';
   var mag=Math.min(1, Math.abs(delta)/3);
   var a=(0.12+0.5*mag).toFixed(2);
-  if(delta>0.05)  return 'background:rgba(68,121,108,'+a+')';   /* --chp-c rgb */
-  if(delta<-0.05) return 'background:rgba(181,72,59,'+a+')';    /* --exp-c rgb */
-  return 'background:rgba(120,118,108,.07)';
+  var M=ssIsModern();
+  if(delta>0.05)  return 'background:rgba('+(M?'68,121,108':'105,240,174')+','+a+')';   /* --chp-c rgb */
+  if(delta<-0.05) return 'background:rgba('+(M?'181,72,59':'255,112,67')+','+a+')';    /* --exp-c rgb */
+  return M?'background:rgba(120,118,108,.07)':'background:rgba(122,143,176,.10)';
 }
 /* Stock-level movers: two tables (increased / decreased allocation)
    with their OWN FII|DII tab — independent of the heatmap toggle — and
@@ -12595,7 +12626,7 @@ function smRender(){
   +'</div></div>'
   +smMoversHTML();
 
-  if(legend) legend.innerHTML='<span style="color:#44796c">\u25a0</span> accumulating &nbsp; <span style="color:#b5483b">\u25a0</span> reducing &nbsp;\u00b7&nbsp; ranked by '+(smTab==='fii'?'FII':'DII')+' change this quarter';
+  if(legend) legend.innerHTML='<span style="color:'+(ssIsModern()?'#44796c':'var(--chp-c)')+'">\u25a0</span> accumulating &nbsp; <span style="color:'+(ssIsModern()?'#b5483b':'var(--exp-c)')+'">\u25a0</span> reducing &nbsp;\u00b7&nbsp; ranked by '+(smTab==='fii'?'FII':'DII')+' change this quarter';
   if(note) note.textContent='Ranked by the latest quarter-on-quarter change in weighted '+(smTab==='fii'?'FII':'DII')+' holding, biggest inflow first; the # column shows that rank and how it moved since the previous quarter. Cells are the holding level each quarter (weighted by NSE-rulebook-capped free-float), coloured by change; shown only when constituents covering \u226580% of sector weight have filed. Nifty 50 is the market benchmark. Same methodology as each sector\u2019s Shareholding Pattern view. The stock tables below have their own FII/DII toggle and list every constituent whose holding moved \u2265 0.25 percentage points in the latest filed quarter versus its previous filing (unweighted, straight from exchange filings); stocks that haven\u2019t filed for the latest quarter yet are excluded rather than shown with stale data. \u201cLatest filed\u201d sorts by the date each filing was picked up.';
 }
 /* Gold baseline only applies to the Price metric; grey it out otherwise.
@@ -12885,15 +12916,21 @@ function toggleTheme(){
    Saved per device in localStorage 'ss_style'; applied pre-paint in <head>.
    Menu labels name the style you switch TO, like the theme row. */
 function ssSyncStyleLabels(){
-  var clean=document.documentElement.classList.contains('clean');
-  var t=clean?'Classic style':'Clean style';
+  var clean=ssIsModern();
+  var t=clean?'Classic look':'Modern look';
   var a=document.getElementById('style-menu-label'); if(a) a.textContent=t;
   var b=document.getElementById('nav-style-label');  if(b) b.textContent=t;
 }
-function toggleStyle(){
-  var clean=document.documentElement.classList.toggle('clean');
-  if(clean) ssLoadInter();
-  try{ localStorage.setItem('ss_style', clean?'clean':'classic'); }catch(e){}
+function toggleStyle(){ ssSetLook(ssIsModern()?'classic':'modern'); }
+/* LOOKS_V1 — switch look and redraw everything that bakes colours or fonts in. */
+function ssSetLook(look){
+  var clean=(look==='modern');
+  document.documentElement.classList.toggle('ss-modern',clean);
+  try{ localStorage.setItem('ss_style', clean?'modern':'classic'); }catch(e){}
+  if(clean){ try{ localStorage.setItem('ss_lookprompt','never'); }catch(e){} var lp=document.getElementById('ss-look-prompt'); if(lp) lp.style.display='none'; }
+  ssApplySectorColours();
+  try{ if(typeof smRender==='function' && document.getElementById('page-sm') && document.getElementById('page-sm').style.display!=='none') smRender(); }catch(e){}
+  try{ if(document.getElementById('chart-modal') && document.getElementById('chart-modal').classList.contains('open') && typeof cmRenderChart==='function') cmRenderChart(); }catch(e){}
   var _tc=document.getElementById('ss-theme-color');
   if(_tc) _tc.setAttribute('content',ssChromeColor());
   ssSyncStyleLabels();
@@ -12906,6 +12943,29 @@ function toggleStyle(){
     if(flipped){var ci=el.querySelector('.card-inner');if(ci)ci.classList.add('flipped');}
   });
 }
+
+/* LOOKS_V1 — the "SectorScope has changed" prompt: once a day while on
+   Classic, until the person picks Modern or ticks "Don't show this again". */
+function ssLookToday(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function ssLookPromptMaybe(){
+  try{
+    if(ssIsModern()) return;
+    if(localStorage.getItem('ss_lookprompt')==='never') return;
+    if(localStorage.getItem('ss_lookprompt_day')===ssLookToday()) return;
+  }catch(e){ return; }
+  var el=document.getElementById('ss-look-prompt'); if(el) el.style.display='flex';
+}
+function ssLookPromptChoose(look){
+  var el=document.getElementById('ss-look-prompt');
+  try{
+    localStorage.setItem('ss_lookprompt_day',ssLookToday());
+    var nv=document.getElementById('lk-never');
+    if(nv&&nv.checked) localStorage.setItem('ss_lookprompt','never');
+  }catch(e){}
+  if(el) el.style.display='none';
+  if(look==='modern') ssSetLook('modern');
+}
+setTimeout(ssLookPromptMaybe,1200);
 
 /* ════════════════════════════════════════
    INIT
@@ -14088,9 +14148,10 @@ async function shareAISummary(sectorName){
      the screenshot ends up on. */
   /* Site faces, not the OS — see note in shareSummaryPdf. Barlow ships
      400-600, so bold headings use Barlow Condensed; numbers use JetBrains Mono. */
-  var SANS='"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  var COND='"Libre Caslon Text",Georgia,serif';
-  var MONO='"Inter",-apple-system,"Segoe UI",sans-serif';
+  var SSM=ssIsModern();
+  var SANS=SSM?'"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif':'"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  var COND=SSM?'"Libre Caslon Text",Georgia,serif':'"Barlow Condensed","Bebas Neue",sans-serif';
+  var MONO=SSM?'"Inter",-apple-system,"Segoe UI",sans-serif':'"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
   var brandFont   = '700 64px '+COND;
   var titleFont   = '700 60px '+COND;
   var chipFont    = '600 22px '+MONO;
@@ -14157,7 +14218,7 @@ async function shareAISummary(sectorName){
   var ctx = canvas.getContext('2d');
 
   /* Background — theme-driven so dark-mode users get dark cards. */
-  ctx.fillStyle = isLight ? '#f5f4f0' : '#0e1514';
+  ctx.fillStyle = SSM ? (isLight ? '#f5f4f0' : '#0e1514') : (isLight ? '#ffffff' : '#0b1220');
   ctx.fillRect(0, 0, W, H);
 
   var cy = PAD;
@@ -14168,7 +14229,7 @@ async function shareAISummary(sectorName){
      Mirrors the h-brandmark SVG in the page header (x=0..90 covers the
      first 90/175 ≈ 51% of the text width). */
   ctx.font = brandFont;
-  ctx.fillStyle = isLight ? '#1b1f1e' : '#e6ecea';
+  ctx.fillStyle = SSM ? (isLight ? '#1b1f1e' : '#e6ecea') : (isLight ? '#0f172a' : '#f1f5f9');
   ctx.fillText('SectorScope', PAD, cy);
   var brandTextW = ctx.measureText('SectorScope').width;
   cy += 64;
@@ -14186,14 +14247,14 @@ async function shareAISummary(sectorName){
   ctx.fillStyle = sec.color;
   ctx.fillRect(PAD, cy + 4, 6, 52);
   ctx.font = titleFont;
-  ctx.fillStyle = isLight ? '#1b1f1e' : '#e6ecea';
+  ctx.fillStyle = SSM ? (isLight ? '#1b1f1e' : '#e6ecea') : (isLight ? '#0f172a' : '#f1f5f9');
   ctx.fillText('Nifty ' + sec.name, PAD + 18, cy);
   cy += 60;
   cy += 24;
 
   /* ── Section chip + divider */
   ctx.font = chipFont;
-  ctx.fillStyle = isLight ? '#5d6664' : '#9aa7a4';
+  ctx.fillStyle = SSM ? (isLight ? '#5d6664' : '#9aa7a4') : (isLight ? '#475569' : '#94a3b8');
   ctx.fillText('AI Summary', PAD, cy);
   cy += 30;
   cy += 14;
@@ -14228,7 +14289,7 @@ async function shareAISummary(sectorName){
     ctx.fillStyle = '#6366f1';
     ctx.fillRect(PAD, cy, 4, vBoxH);
     ctx.font = verdictFont;
-    ctx.fillStyle = isLight ? '#1e293b' : '#e6ecea';
+    ctx.fillStyle = SSM ? (isLight ? '#1e293b' : '#e6ecea') : (isLight ? '#1e293b' : '#f1f5f9');
     var vy = cy + verdictPad;
     wrappedVerdict.forEach(function(line){
       ctx.fillText(line, PAD + verdictPad, vy);
@@ -14245,7 +14306,7 @@ async function shareAISummary(sectorName){
   cy += 20;
 
   ctx.font = footerFont;
-  ctx.fillStyle = isLight ? '#9aa7a4' : '#64748b';
+  ctx.fillStyle = SSM ? (isLight ? '#9aa7a4' : '#64748b') : (isLight ? '#94a3b8' : '#64748b');
   ctx.textAlign = 'left';
   ctx.fillText('✦  Powered by Claude', PAD, cy);
   ctx.textAlign = 'right';
