@@ -2309,6 +2309,20 @@ html [style*="font-size:.7"]{font-size:13px!important}
 html [style*="font-size:.8"]{font-size:14px!important}
 html [style*="font-size:.9"]{font-size:14px!important}
 
+/* ── Colour mode: tint only the top half of a card (name, price, metric
+   boxes); from the chart down stays plain so the lines read clearly.
+   The chart box paints a plain backdrop from just above itself to the
+   card's bottom edge (clipped by the card's rounded frame). ── */
+html:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart{
+  background:var(--bg2);box-shadow:0 0 0 100vmax var(--bg2);clip-path:inset(-10px -100vmax -100vmax -100vmax)}
+html:not(.ss-plain):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.025);pointer-events:none}
+html:not(.ss-plain):not(.light):not(.ss-list) .card-face:not(.card-back) .cf-chart::before{background:rgba(255,255,255,.02)}
+html:not(.ss-plain) .card-face:not(.card-back) .cf-foot{position:relative}
+/* two-metric cards: P/E colour on the left blending to P/B colour on the right */
+html:not(.ss-plain) .dual-split{background:linear-gradient(90deg,var(--ss-top,var(--bg2)) 0%,var(--ss-top,var(--bg2)) 35%,var(--ss-bot,var(--bg2)) 65%,var(--ss-bot,var(--bg2)) 100%)!important}
+/* list rows: keep the row tinted, give the chart a plain box */
+html.ss-list:not(.ss-plain) .cf-chart{background:var(--bg2)}
+
 /* ══ Type system (final word; overrides everything above) ══
    Fonts: Instrument Sans for all text and table figures; Newsreader only
    for headings and headline figures. Weights: 400, 500 for emphasis.
