@@ -35,6 +35,8 @@
     if(!ok) d.classList.add('ss-locked');
   }
 }catch(e){}})();</script>
+<!-- Card valuation colours on/off (UI preference only). Default on. -->
+<script>(function(){try{if(localStorage.getItem('ss_spectrum')==='off') document.documentElement.classList.add('ss-plain');}catch(e){}})();</script>
 <!-- Visual style (Classic / Clean), independent of light/dark. Inter is only fetched for Clean. -->
 <script>
 function ssLoadInter(){
@@ -2040,6 +2042,14 @@ html input,html select,html textarea{border-radius:8px}
 html input:focus-visible,html select:focus-visible,html textarea:focus-visible,html button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 html ::selection{background:rgba(var(--brand-rgb),.18)}
 
+/* ── Card colours off (html.ss-plain, set by the header colour button) ── */
+html.ss-plain .card-face.bvchp,html.ss-plain .card-face.bchp,html.ss-plain .card-face.bneu,
+html.ss-plain .card-face.bexp,html.ss-plain .card-face.bvexp,html.ss-plain .card-face.bna{background:var(--bg2);border-color:var(--bdr)}
+html.ss-plain .dual-split{background:var(--bg2)!important;border-color:var(--bdr)!important}
+html .ss-spec-btn svg rect{transition:fill .2s,opacity .2s}
+html.ss-plain .ss-spec-btn svg rect{fill:var(--ghost);opacity:.55}
+@media(max-width:680px){html #ss-spectrum-btn{display:none}}
+
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
 .ppm-ai-pwrd,.ppm-ticks{font-size:max(0.43rem,11px)}
@@ -2154,6 +2164,7 @@ html ::selection{background:rgba(var(--brand-rgb),.18)}
         </div>
       </div>
     </div>
+    <button class="icon-btn ss-spec-btn" id="ss-spectrum-btn" onclick="ssToggleSpectrum()" aria-label="Valuation colours on cards" aria-pressed="true" title="Card colours: on"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="4" width="3.2" height="12" rx="1.2" fill="#2f9a5d"/><rect x="4.7" y="4" width="3.2" height="12" rx="1.2" fill="#8cc9a3"/><rect x="8.4" y="4" width="3.2" height="12" rx="1.2" fill="#6f95c9"/><rect x="12.1" y="4" width="3.2" height="12" rx="1.2" fill="#e39486"/><rect x="15.8" y="4" width="3.2" height="12" rx="1.2" fill="#c0392b"/></svg></button>
     <button class="theme-pill" id="theme-pill-btn" onclick="toggleTheme()" aria-label="Toggle light/dark theme" aria-pressed="false">
       <div class="theme-pip" id="theme-pip">🌙</div>
     </button>
@@ -2178,6 +2189,9 @@ html ::selection{background:rgba(var(--brand-rgb),.18)}
         </div>
         <div class="nav-menu-item" role="menuitem" id="nav-style-item" onclick="toggleStyle();closeNavMenu()">
           <span aria-hidden="true">Aa</span><span id="nav-style-label">Clean style</span>
+        </div>
+        <div class="nav-menu-item ss-spec-btn" role="menuitem" id="nav-spectrum-item" onclick="ssToggleSpectrum();closeNavMenu()">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="4" width="3.2" height="12" rx="1.2" fill="#2f9a5d"/><rect x="4.7" y="4" width="3.2" height="12" rx="1.2" fill="#8cc9a3"/><rect x="8.4" y="4" width="3.2" height="12" rx="1.2" fill="#6f95c9"/><rect x="12.1" y="4" width="3.2" height="12" rx="1.2" fill="#e39486"/><rect x="15.8" y="4" width="3.2" height="12" rx="1.2" fill="#c0392b"/></svg><span id="nav-spectrum-label">Card colours: on</span>
         </div>
       </div>
     </div>
@@ -15549,6 +15563,23 @@ async function submitDeleteAccount(){
   if (document.body) dwShow();
   else document.addEventListener('DOMContentLoaded', dwShow);
 })();
+</script>
+<script id="ss-spectrum-toggle">
+/* Card valuation colours on/off. UI preference only: adds/removes the
+   html.ss-plain class and remembers the choice. Touches no data. */
+function ssSyncSpectrumUI(){
+  var off=document.documentElement.classList.contains('ss-plain');
+  var b=document.getElementById('ss-spectrum-btn');
+  if(b){b.setAttribute('aria-pressed',off?'false':'true');b.title='Card colours: '+(off?'off':'on');}
+  var l=document.getElementById('nav-spectrum-label');
+  if(l) l.textContent='Card colours: '+(off?'off':'on');
+}
+function ssToggleSpectrum(){
+  var off=document.documentElement.classList.toggle('ss-plain');
+  try{localStorage.setItem('ss_spectrum',off?'off':'on');}catch(e){}
+  ssSyncSpectrumUI();
+}
+ssSyncSpectrumUI();
 </script>
 </body>
 </html>
