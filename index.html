@@ -10000,7 +10000,7 @@ function cmExportPNG(){
       }
 
       /* Dates header — small uppercase monospace, ghost color. */
-      ctx.font = (datesFontPx) + 'px Inter,system-ui,-apple-system,sans-serif';
+      ctx.font = (datesFontPx) + 'px Newsreader,Georgia,serif';
       ctx.fillStyle = isLight ? '#94a3b8' : '#64748b';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
@@ -10029,7 +10029,7 @@ function cmExportPNG(){
                     : row.tone === 'neg' ? (isLight ? '#dc2626' : '#f87171')
                     : (isLight ? '#94a3b8' : '#64748b');
         ctx.fillStyle = toneCol;
-        ctx.font = 'bold ' + rowFontPx + 'px Inter,system-ui,-apple-system,sans-serif';
+        ctx.font = 'bold ' + rowFontPx + 'px Newsreader,Georgia,serif';
         ctx.textAlign = 'right';
         ctx.fillText(row.value, bx + panelW - padInnerX, ry);
         ry += rowH;
@@ -10038,7 +10038,7 @@ function cmExportPNG(){
   }
 
   /* ── Footer — sectorscope.in (left) + Generated <date> (right) ── */
-  ctx.font = (11*dpr) + 'px Inter,system-ui,-apple-system,sans-serif';
+  ctx.font = (11*dpr) + 'px Newsreader,Georgia,serif';
   ctx.fillStyle = isLight ? '#94a3b8' : '#64748b';
   ctx.textBaseline = 'top';
   var footerY = headerH + src.height + 12*dpr;
@@ -10584,7 +10584,7 @@ function paAxisTag(ctx, g, y, txt, fill, stroke, textCol){
   if(ctx.roundRect) ctx.roundRect(x,y-h/2,w,h,4); else ctx.rect(x,y-h/2,w,h);
   ctx.fillStyle=fill; ctx.fill();
   if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
-  ctx.fillStyle=textCol; ctx.font='600 10.5px Inter,system-ui,-apple-system,sans-serif';
+  ctx.fillStyle=textCol; ctx.font='600 10.5px Newsreader,Georgia,serif';
   ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(txt,x+6,y+0.5);
   ctx.restore();
 }
@@ -10607,7 +10607,7 @@ function paDrawOverlays(ctx, cd, xPx, mapY, axisRng, g){
       ctx.setLineDash(l.kind==='hi'?[1,3]:[]);
       ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha=0.9;
-      ctx.fillStyle=col; ctx.font='9.5px Inter,system-ui,-apple-system,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+      ctx.fillStyle=col; ctx.font='9.5px Newsreader,Georgia,serif'; ctx.textAlign='left'; ctx.textBaseline='bottom';
       /* near the top edge the label goes under its line so it isn't clipped */
       if(y-g.mt<16){ ctx.textBaseline='top'; ctx.fillText(l.txt, g.ml+6, y+4); }
       else ctx.fillText(l.txt, g.ml+6, y-4);
@@ -10666,7 +10666,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
     var col=b.dir>0?up:dn;
     ctx.strokeStyle=col; ctx.globalAlpha=o.ch?0.9:0.6; ctx.setLineDash(o.ch?[4,3]:[]);
     ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=col; ctx.font=(o.ch?'700 ':'600 ')+'8.5px Inter,system-ui,-apple-system,sans-serif';
+    ctx.fillStyle=col; ctx.font=(o.ch?'700 ':'600 ')+'8.5px Newsreader,Georgia,serif';
     ctx.textAlign='center'; ctx.textBaseline=b.dir>0?'bottom':'top';
     var txt=o.ch?'TREND CHANGE':'BOS';
     if(x1-x0>ctx.measureText(txt).width+6) ctx.fillText(txt,(x0+x1)/2,b.dir>0?y-2:y+3);
@@ -10679,7 +10679,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
     ctx.beginPath(); ctx.moveTo(x-3,y-3); ctx.lineTo(x+3,y+3); ctx.moveTo(x+3,y-3); ctx.lineTo(x-3,y+3); ctx.stroke();
   });
   /* swing labels */
-  ctx.globalAlpha=0.95; ctx.font='700 9px Inter,system-ui,-apple-system,sans-serif'; ctx.textAlign='center';
+  ctx.globalAlpha=0.95; ctx.font='700 9px Newsreader,Georgia,serif'; ctx.textAlign='center';
   var lab=function(type,i,v,pending){
     var high=type==='HH'||type==='LH';
     ctx.fillStyle=(type==='HH'||type==='HL')?up:dn;
@@ -10702,7 +10702,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
       if(!(l.v>axisRng[0]&&l.v<axisRng[1])){
         /* off the visible range: a small marker at the edge it lies beyond */
         var above=l.v>=axisRng[1], ye=above?g.mt+4:g.mt+g.ph-4;
-        ctx.fillStyle=pc; ctx.globalAlpha=0.85; ctx.font='600 9.5px Inter,system-ui,-apple-system,sans-serif';
+        ctx.fillStyle=pc; ctx.globalAlpha=0.85; ctx.font='600 9.5px Newsreader,Georgia,serif';
         ctx.textAlign='right'; ctx.textBaseline=above?'top':'bottom';
         ctx.fillText((above?'▲ ':'▼ ')+l.txt+' '+paNum(l.v), g.ml+g.pw-6, ye);
         ctx.globalAlpha=1; return;
@@ -10710,7 +10710,7 @@ function msDrawStructure(ctx, cd, xPx, mapY, axisRng, g, r, tags, bgCol){
       var y=Math.round(mapY(l.v))+0.5;
       ctx.strokeStyle=pc; ctx.globalAlpha=l.a; ctx.lineWidth=1.2; ctx.setLineDash(l.dash);
       ctx.beginPath(); ctx.moveTo(g.ml,y); ctx.lineTo(g.ml+g.pw,y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=pc; ctx.font='600 9.5px Inter,system-ui,-apple-system,sans-serif'; ctx.textAlign='right';
+      ctx.fillStyle=pc; ctx.font='600 9.5px Newsreader,Georgia,serif'; ctx.textAlign='right';
       var below=(y-g.mt<16);
       ctx.textBaseline=below?'top':'bottom';
       ctx.fillText(l.txt, g.ml+g.pw-6, below?y+4:y-4);
@@ -11168,7 +11168,7 @@ function cmDrawCanvas(canvas, rows){
   var pctCol=isLight?'rgba(0,0,0,.42)':'rgba(255,255,255,.42)';
   var tkL=cmNiceTicks(leftRng[0],leftRng[1],W<560?4:5);
   var tagYs=cmPV?paAxisTagValues(rows).map(function(v){return yLeftPx(v);}):[];
-  ctx.font='10.5px Inter,system-ui,-apple-system,sans-serif'; ctx.textBaseline='middle';
+  ctx.font='10.5px Newsreader,Georgia,serif'; ctx.textBaseline='middle';
   tkL.vals.forEach(function(v){
     var y=Math.round(yLeftPx(v))+0.5;
     if(y<mt-1||y>mt+ph+1) return;
@@ -11179,8 +11179,8 @@ function cmDrawCanvas(canvas, rows){
     if(cmPV){ ctx.textAlign='left'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), W-mr+10, y); }
     else {
       ctx.textAlign='right'; ctx.fillText(cmAxisFmt(leftKey,v,tkL.step), ml-6, y);
-      if(leftMaxEps){ ctx.font='9px Inter,system-ui,-apple-system,sans-serif'; ctx.fillStyle=pctCol;
-        ctx.fillText(Math.round(v/leftMaxEps*100)+'%', ml-6, y+11); ctx.font='10.5px Inter,system-ui,-apple-system,sans-serif'; }
+      if(leftMaxEps){ ctx.font='9px Newsreader,Georgia,serif'; ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/leftMaxEps*100)+'%', ml-6, y+11); ctx.font='10.5px Newsreader,Georgia,serif'; }
     }
   });
   if(rightRng){
@@ -11189,8 +11189,8 @@ function cmDrawCanvas(canvas, rows){
       var y=yRightPx(v); if(y<mt-1||y>mt+ph+1) return;
       ctx.textAlign='left'; ctx.fillStyle=txtCol;
       ctx.fillText(cmAxisFmt(rightKey,v,tkR.step), W-mr+6, y);
-      if(rightMaxEps){ ctx.font='9px Inter,system-ui,-apple-system,sans-serif'; ctx.fillStyle=pctCol;
-        ctx.fillText(Math.round(v/rightMaxEps*100)+'%', W-mr+6, y+11); ctx.font='10.5px Inter,system-ui,-apple-system,sans-serif'; }
+      if(rightMaxEps){ ctx.font='9px Newsreader,Georgia,serif'; ctx.fillStyle=pctCol;
+        ctx.fillText(Math.round(v/rightMaxEps*100)+'%', W-mr+6, y+11); ctx.font='10.5px Newsreader,Georgia,serif'; }
     });
   }
 
@@ -12095,7 +12095,7 @@ function tlRender(){
   var cZero=cs.getPropertyValue('--txt').trim();
 
   // y gridlines + labels (zero line emphasised = Nifty 50 baseline)
-  ctx.font="10px Inter,system-ui,-apple-system,sans-serif"; ctx.textBaseline='middle';
+  ctx.font="10px Newsreader,Georgia,serif"; ctx.textBaseline='middle';
   tlNiceTicks(yMin,yMax,5).forEach(function(t){
     var y=yOf(t), isZero=Math.abs(t)<1e-9;
     ctx.strokeStyle=isZero?cZero:cGrid; ctx.lineWidth=1;
@@ -12111,7 +12111,7 @@ function tlRender(){
 
   // baseline label
   ctx.fillStyle=cTxt; ctx.textAlign='left'; ctx.textBaseline='bottom';
-  ctx.font="9px Inter,system-ui,-apple-system,sans-serif";
+  ctx.font="9px Newsreader,Georgia,serif";
   ctx.fillText(TL.baseline==='nifty' ? 'Nifty 50 baseline' : (TL.baseline==='gold' && TL.metric==='price') ? 'Gold baseline' : 'Window start', PAD.l+4, yOf(0)-3);
 
   // lines
