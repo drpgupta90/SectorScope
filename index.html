@@ -2287,6 +2287,16 @@ html .ss-bars .ss-val{font-weight:500}
 html b,html strong{font-weight:600}
 html .plus-badge,html .plus-tag,html .pp-plus-badge{font-weight:600;letter-spacing:.04em}
 
+/* ── Table figures in Newsreader (like the journal's numbers); names,
+   labels, links and buttons stay in the interface sans ── */
+html table td{font-family:var(--ss-serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums;font-size:1.04em}
+html .sd-cons-sym,html .sm-namecol,html .sm-rankcol,html .sd-shp-tbl td:nth-child(-n+2),html .sd-q-lbl,html td.td-sep,
+html .sd-cons-col-ar,html .sd-cons-col-tx,html td a,html td button,html td .bpill,html td [class*="tag"],html td [class*="badge"],
+html .bt-tbl td:first-child,html .tx-xtbl td:first-child,html .sd-drv-tbl td:first-child,html .adm-tbl td,
+html .sd-drv-tag-m,html .sd-drv-tag-f,html td.vc{font-family:var(--body);font-size:1em}
+html .sd-cons-sym,html .sm-namecol,html .sd-shp-tbl td:nth-child(2){font-weight:500}
+html [style*="font-family:var(--cond);font-weight:700"]{font-weight:500!important}
+
 /* ── Minimum readable size for tiny labels (auto-generated list) ── */
 .hp-mock-pill-sub{font-size:max(0.42rem,11px)}
 .ppm-ai-pwrd,.ppm-ticks{font-size:max(0.43rem,11px)}
@@ -7658,8 +7668,8 @@ var shpActiveTab='fii';
 var SHP_TAB_NOTES={
   fii:'% of total shares held by foreign institutions, as filed. Latest quarter bold.',
   dii:'% of total shares held by domestic institutions (mutual funds, insurance, banks, pensions), as filed.',
-  pro:'Promoter & promoter group holding, as filed. Near-constant by nature \u2014 changes mark stake sales, QIPs or offers-for-sale.',
-  ret:'Others \u2014 derived: 100 \u2212 promoter \u2212 FII \u2212 DII \u2248 retail investors + employee trusts + depository receipts. Not a filed figure.'
+  pro:'Promoter & promoter group holding, as filed. Near-constant by nature, changes mark stake sales, QIPs or offers-for-sale.',
+  ret:'Others, derived: 100 \u2212 promoter \u2212 FII \u2212 DII \u2248 retail investors + employee trusts + depository receipts. Not a filed figure.'
 };
 function shpSeriesOf(r,metric,quarters){
   /* Value per visible quarter column for one stock. 'ret' is derived and
@@ -7741,18 +7751,18 @@ function renderShpBlock(sector,d){
   function pledgeMark(pledge){
     if(pledge==null||isNaN(pledge)) return '';
     if(pledge<30) return '';
-    return ' <span class="shp-pledge-badge" title="'+pledge.toFixed(1)+'% of shares pledged by promoters \u2014 elevated risk">\u26a0 '+Math.round(pledge)+'%</span>';
+    return ' <span class="shp-pledge-badge" title="'+pledge.toFixed(1)+'% of shares pledged by promoters, elevated risk">\u26a0 '+Math.round(pledge)+'%</span>';
   }
   function rowHtml(label,wtxt,vals,isTotal,rankMark,pledge){
     var tds='';
     for(var i=0;i<vals.length;i++){
       var v=vals[i];
       tds+='<td'+qoqStyle(v,i>0?vals[i-1]:null,i===vals.length-1)+'>'
-        +((v==null||isNaN(v))?'<span style="color:var(--ghost)">\u2014</span>':v.toFixed(1))
+        +((v==null||isNaN(v))?'<span style="color:var(--ghost)">-</span>':v.toFixed(1))
       +'</td>';
     }
     var nameTitle=(!isTotal&&pledge!=null&&!isNaN(pledge))
-      ? ' title="Promoter pledge: '+pledge.toFixed(1)+'% of total shares'+(pledge>=30?' \u2014 elevated risk':'')+'"' : '';
+      ? ' title="Promoter pledge: '+pledge.toFixed(1)+'% of total shares'+(pledge>=30?', elevated risk':'')+'"' : '';
     return '<tr'+(isTotal?' class="sd-shp-total"':'')+'>'
       +'<td style="text-align:center;padding-left:10px;padding-right:4px">'+(rankMark||'')+'</td>'
       +'<td'+nameTitle+'>'+label+pledgeMark(pledge)+'</td>'
@@ -7770,7 +7780,7 @@ function renderShpBlock(sector,d){
       if(vals[q2]!=null&&r.weightPct!=null){ wSum[q2]+=r.weightPct; vSum[q2]+=r.weightPct*vals[q2]; }
     }
     rows+=rowHtml(escapeHtml(r.symbol),
-      (r.weightPct==null||isNaN(r.weightPct))?'\u2014':r.weightPct.toFixed(1)+'%',
+      (r.weightPct==null||isNaN(r.weightPct))?'-':r.weightPct.toFixed(1)+'%',
       vals,false,shpRankMark(r.rankDelta),(r.pledgePct!=null?r.pledgePct:null));
   }
   if(!rows){ wrap.style.display='none'; return; }
@@ -7791,9 +7801,9 @@ function renderShpBlock(sector,d){
     ? ' Weights are anchored to NSE\u2019s official constituent weightages'
       +(d.weightAsof?' (factsheet of '+escapeHtml(shpMonthLabel(d.weightAsof))+')':'')
       +', drifting with prices exactly as the index does.'
-    : ' Weight is a derived free-float share (total shares \u00d7 price, excluding promoter and identifiable strategic holdings \u2014 banks, employee trusts, DR shares), capped per the NSE index rulebook \u2014 close to, but not exactly, official index weights.';
+    : ' Weight is a derived free-float share (total shares \u00d7 price, excluding promoter and identifiable strategic holdings, banks, employee trusts, DR shares), capped per the NSE index rulebook, close to, but not exactly, official index weights.';
   body.innerHTML='<div class="sd-cons-wrap">'
-    +'<div class="sd-shp-title">Shareholding Pattern <small>\u2014 % of shares, by quarter</small></div>'
+    +'<div class="sd-shp-title">Shareholding Pattern <small>% of shares, by quarter</small></div>'
     +seg
     +'<div class="sd-shp-scroll">'
       +'<table class="sd-cons-table sd-shp-tbl"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>'
@@ -8008,7 +8018,7 @@ async function runTxSummary(symbol){
     var finalText=await txStream(symbol,'condense',function(){});
     txSumSet(symbol,{running:false,status:'',text:finalText,done:true});
   }catch(e){
-    txSumSet(symbol,{running:false,status:'Failed: '+e.message+' \u2014 click Concall summary to retry.'});
+    txSumSet(symbol,{running:false,status:'Failed: '+e.message+', click Concall summary to retry.'});
   }
 }
 
@@ -8028,7 +8038,7 @@ function txRowHtml(symbol){
     if(sum.running){
       inner+='<div class="sd-ar-anim"><span class="dots"><span></span><span></span><span></span></span>'
         +escapeHtml(sum.stage||'Analysing earnings calls\u2026')
-        +' <span style="color:var(--bdr)">|</span> ~2 min \u2014 free to browse meanwhile</div>';
+        +' <span style="color:var(--bdr)">|</span> ~2 min, free to browse meanwhile</div>';
     } else if(sum.status){
       inner+='<div class="sd-ar-status">'+escapeHtml(sum.status)+'</div>';
     }
@@ -8208,12 +8218,12 @@ function txSecToggle(ev){
     for(var i=0;i<secs.length;i++){
       var sec=map[secs[i]];
       if(!sec) continue;
-      html+='<div class="xs">'+escapeHtml(secs[i]+' \u2014 '+sec.title)+'</div>'+txExtFormat(sec.body);
+      html+='<div class="xs">'+escapeHtml(secs[i]+', '+sec.title)+'</div>'+txExtFormat(sec.body);
     }
     bodyEl.innerHTML=html||'<span class="xnf">No matching section in the extraction.</span>';
     bodyEl.setAttribute('data-filled','1');
   }).catch(function(){
-    bodyEl.innerHTML='<span class="xnf">Couldn\'t load the full extraction \u2014 tap to retry.</span>';
+    bodyEl.innerHTML='<span class="xnf">Couldn\'t load the full extraction, tap to retry.</span>';
   });
 }
 
@@ -8379,7 +8389,7 @@ var SSTx=(function(){
       ovl.setAttribute('role','dialog');
       ovl.setAttribute('aria-modal','true');
       ovl.innerHTML='<div id="ss-tx-card">'
-        +'<div id="ss-tx-head"><div><h3 id="ss-tx-ttl">\u2014</h3><p id="ss-tx-sub"></p></div>'
+        +'<div id="ss-tx-head"><div><h3 id="ss-tx-ttl">-</h3><p id="ss-tx-sub"></p></div>'
         +'<button id="ss-tx-x" aria-label="Close">\u00d7</button></div>'
         +'<div id="ss-tx-body"></div></div>';
       document.body.appendChild(ovl);
@@ -8442,7 +8452,7 @@ var SSTx=(function(){
     curKind=(kind==='ar')?'ar':'tx';
     var sym=String(symbol||'').trim().toUpperCase();
     curSym=sym;
-    ttl.textContent=sym||'\u2014'; sub.textContent='';
+    ttl.textContent=sym||'-'; sub.textContent='';
     body.innerHTML='<div class="ss-tx-msg"><div class="ss-tx-spin"></div>Loading\u2026</div>';
     ovl.classList.add('open');
     if(!sym){ body.innerHTML='<div class="ss-tx-msg">No symbol.</div>'; return; }
@@ -8550,7 +8560,7 @@ function arRowHtml(symbol){
     if(sum.running){
       inner+='<div class="sd-ar-anim"><span class="dots"><span></span><span></span><span></span></span>'
         +escapeHtml(sum.stage||'Analysing Annual Report\u2026')
-        +' <span style="color:var(--bdr)">|</span> ~2 min \u2014 free to browse meanwhile, result saved under your menu \u2192 AI Summaries</div>';
+        +' <span style="color:var(--bdr)">|</span> ~2 min, free to browse meanwhile, result saved under your menu \u2192 AI Summaries</div>';
     } else if(sum.status){
       inner+='<div class="sd-ar-status">'+escapeHtml(sum.status)+'</div>';
     }
@@ -8729,7 +8739,7 @@ function arCardToggle(ev){
     bodyEl.innerHTML=html||'<span class="xnf">No matching section in the extraction.</span>';
     bodyEl.setAttribute('data-filled','1');
   }).catch(function(){
-    bodyEl.innerHTML='<span class="xnf">Couldn\'t load the full extraction \u2014 tap to retry.</span>';
+    bodyEl.innerHTML='<span class="xnf">Couldn\'t load the full extraction, tap to retry.</span>';
   });
 }
 
@@ -8817,7 +8827,7 @@ async function runArSummary(symbol){
     var finalText=await arStream(symbol,'condense',function(){});
     arSumSet(symbol,{running:false,status:'',text:finalText,done:true});
   }catch(e){
-    arSumSet(symbol,{running:false,status:'Failed: '+e.message+' \u2014 click AI Summary to retry.'});
+    arSumSet(symbol,{running:false,status:'Failed: '+e.message+', click AI Summary to retry.'});
   }
 }
 
@@ -8909,15 +8919,15 @@ function openArSumPane(){
               .then(function(r){return r.json();})
               .then(function(gg){
                 var out=(gg&&gg.final)?((kind==='tx')?txSumFormat(gg.final,sym):arSumFormat(gg.final,sym)):'';
-                b.innerHTML=out||'<span class="xnf">Couldn\'t load \u2014 tap to retry.</span>';
+                b.innerHTML=out||'<span class="xnf">Couldn\'t load, tap to retry.</span>';
                 if(gg&&gg.final) b.setAttribute('data-loaded','1');
               })
-              .catch(function(){ b.innerHTML='<span class="xnf">Couldn\'t load \u2014 tap to retry.</span>'; });
+              .catch(function(){ b.innerHTML='<span class="xnf">Couldn\'t load, tap to retry.</span>'; });
           }
         });
       }
     })
-    .catch(function(){ list.innerHTML='<div class="arsum-empty">Could not load \u2014 try again.</div>'; });
+    .catch(function(){ list.innerHTML='<div class="arsum-empty">Could not load, try again.</div>'; });
 }
 function closeArSumPane(){
   var ovl=document.getElementById('arsum-ovl');
@@ -11617,7 +11627,7 @@ function cmAttachDragMeasure(){
     return (v1-v0)/v0*100;
   }
   function fmtPct(p){
-    if(p==null) return {label:'\u2014', cls:'na'};
+    if(p==null) return {label:'-', cls:'na'};
     var sign = p>=0 ? '+' : '\u2212'; /* U+2212 minus, visually paired with + */
     return {label: sign + Math.abs(p).toFixed(1) + '%', cls: p>=0 ? 'pos' : 'neg'};
   }
@@ -12226,7 +12236,7 @@ function smRenderGate(){
   body.innerHTML='<div class="sd-cons-gate">'
     +'<div class="sd-cons-gate-icon">\ud83d\udd12</div>'
     +'<div class="sd-cons-gate-title">Smart Money <span class="plus-tag">PLUS</span></div>'
-    +'<div class="sd-cons-gate-desc">See where foreign and domestic institutions are moving \u2014 FII and DII holdings across all 15 sectors, quarter by quarter, in one heatmap.</div>'
+    +'<div class="sd-cons-gate-desc">See where foreign and domestic institutions are moving · FII and DII holdings across all 15 sectors, quarter by quarter, in one heatmap.</div>'
     +'<button class="sd-cons-gate-btn" onclick="'+ctaCall+'">'+ctaLabel+'</button>'
   +'</div>';
 }
@@ -12408,16 +12418,16 @@ function smRender(){
       var bg=r.benchmark?(smCellBg(d)||'background:var(--bg3)'):smCellBg(d);
       var title=r.sector+' '+smQLabel(quarters[c])+(v!=null?': '+v.toFixed(1)+'%'+(d!=null?' ('+(d>=0?'+':'')+d.toFixed(2)+'pp)':''):'');
       tds+='<td style="text-align:right;padding:7px 9px;white-space:nowrap;'+bg+(c===r.vals.length-1?';font-weight:700':'')+'" title="'+title.replace(/"/g,'&quot;')+'">'
-        +((v==null||isNaN(v))?'<span style="color:var(--ghost)">\u2014</span>':v.toFixed(1))
+        +((v==null||isNaN(v))?'<span style="color:var(--ghost)">-</span>':v.toFixed(1))
       +'</td>';
     }
-    var dCell=r.lastD==null?'<span style="color:var(--ghost)">\u2014</span>'
+    var dCell=r.lastD==null?'<span style="color:var(--ghost)">-</span>'
       :'<span style="color:'+(r.lastD>0.05?'var(--chp-c)':r.lastD<-0.05?'var(--exp-c)':'var(--sub)')+'">'+(r.lastD>=0?'\u25b2':'\u25bc')+' '+Math.abs(r.lastD).toFixed(2)+'</span>';
 
     var isB=r.benchmark;
     var lblBg=isB?'var(--bg3)':'var(--bg2)';
     var rankCell='<td class="sm-rankcol" style="text-align:center;padding:7px 4px;background:'+lblBg+'">'
-      +'<span style="font-family:var(--mono);font-weight:700;font-size:.72rem">'+(r.rank!=null?r.rank:'\u2014')+'</span> '
+      +'<span style="font-family:var(--mono);font-weight:700;font-size:.72rem">'+(r.rank!=null?r.rank:'-')+'</span> '
       +rankChangeMark(r.rankDelta)
     +'</td>';
     var nameCell='<td class="sm-namecol" style="text-align:left;padding:7px 10px 7px 12px;font-family:var(--cond);font-weight:700;font-size:.86rem;background:'+lblBg+(isB?';color:var(--sub)':'')+'">'
@@ -12436,7 +12446,7 @@ function smRender(){
   +smMoversHTML();
 
   if(legend) legend.innerHTML='<span style="color:var(--chp-c)">\u25a0</span> accumulating &nbsp; <span style="color:var(--exp-c)">\u25a0</span> reducing &nbsp;\u00b7&nbsp; ranked by '+(smTab==='fii'?'FII':'DII')+' change this quarter';
-  if(note) note.textContent='Ranked by the latest quarter-on-quarter change in weighted '+(smTab==='fii'?'FII':'DII')+' holding \u2014 biggest inflow first; the # column shows that rank and how it moved since the previous quarter. Cells are the holding level each quarter (weighted by NSE-rulebook-capped free-float), coloured by change; shown only when constituents covering \u226580% of sector weight have filed. Nifty 50 is the market benchmark. Same methodology as each sector\u2019s Shareholding Pattern view. The stock tables below have their own FII/DII toggle and list every constituent whose holding moved \u2265 0.25 percentage points in the latest filed quarter versus its previous filing (unweighted, straight from exchange filings); stocks that haven\u2019t filed for the latest quarter yet are excluded rather than shown with stale data. \u201cLatest filed\u201d sorts by the date each filing was picked up.';
+  if(note) note.textContent='Ranked by the latest quarter-on-quarter change in weighted '+(smTab==='fii'?'FII':'DII')+' holding, biggest inflow first; the # column shows that rank and how it moved since the previous quarter. Cells are the holding level each quarter (weighted by NSE-rulebook-capped free-float), coloured by change; shown only when constituents covering \u226580% of sector weight have filed. Nifty 50 is the market benchmark. Same methodology as each sector\u2019s Shareholding Pattern view. The stock tables below have their own FII/DII toggle and list every constituent whose holding moved \u2265 0.25 percentage points in the latest filed quarter versus its previous filing (unweighted, straight from exchange filings); stocks that haven\u2019t filed for the latest quarter yet are excluded rather than shown with stale data. \u201cLatest filed\u201d sorts by the date each filing was picked up.';
 }
 /* Gold baseline only applies to the Price metric; grey it out otherwise.
    If gold is active when the user switches away from Price, fall back to
@@ -12574,7 +12584,7 @@ function vdRender(list){
   if(!grid) return;
   if(!list.length){
     grid.innerHTML='';
-    if(st){ st.style.display=''; st.textContent='No videos published yet \u2014 check back soon.'; }
+    if(st){ st.style.display=''; st.textContent='No videos published yet, check back soon.'; }
     return;
   }
   if(st) st.style.display='none';
@@ -13354,7 +13364,7 @@ function ssPlusHowHTML(){
   var who=currentUser&&currentUser.email ? '<strong>'+escapeHtml(currentUser.email)+'</strong>' : 'your Google account (sign in first)';
   var h="<div style='margin-top:12px;font-size:.78rem;line-height:1.5;color:var(--ghost)'>";
   if(subscriptionState==='expired') h+="Your Plus has expired. ";
-  h+="Pay by UPI &#8212; tap the button and we&#39;ll send payment details on WhatsApp. Plus is switched on for "+who+" once the payment is confirmed.</div>";
+  h+="Pay by UPI, tap the button and we&#39;ll send payment details on WhatsApp. Plus is switched on for "+who+" once the payment is confirmed.</div>";
   return h;
 }
 /* SS-PLUS-FEATURES-v1 — the complete list of what Plus unlocks, shown on
@@ -13366,7 +13376,7 @@ var SS_PLUS_FEATURES = [
     ['Sector detail page', 'tap any card: current snapshot, historical medians, EPS growth and 5-year quarterly averages'],
     ['Expanded charts', 'P/E, P/B, EPS and price on dual axes, 1W to All, drag to measure, rolling weighted median, valuation bands'],
     ['Macro overlays', 'EPS in USD for IT &amp; Pharma, 10Y G-Sec yield and RBI repo rate on the chart'],
-    ['AI sector summary', 'Claude explains valuation, earnings and the two signals in plain English, with share-as-image &#8212; 30 a day'],
+    ['AI sector summary', 'Claude explains valuation, earnings and the two signals in plain English, with share-as-image, 30 a day'],
     ['Index constituents', 'every stock with its official index weight'],
     ['Shareholding pattern', 'FII, DII, promoter and pledge for the sector and each stock']
   ]],
@@ -13392,7 +13402,7 @@ function ssPlusAllFeaturesHTML(){
   SS_PLUS_FEATURES.forEach(function(g){
     h+="<div style='font-family:var(--mono);font-size:.56rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand-hi);margin:16px 0 8px'>"+g[0]+"</div>";
     h+="<ul class='pp-price-feats' style='margin:0'>";
-    g[1].forEach(function(f){ h+="<li><strong>"+f[0]+"</strong> &#8212; "+f[1]+"</li>"; });
+    g[1].forEach(function(f){ h+="<li><strong>"+f[0]+"</strong>, "+f[1]+"</li>"; });
     h+="</ul>";
   });
   h+="<div style='margin-top:14px;font-size:.76rem;color:var(--ghost);line-height:1.5'>Plus all future Plus features, automatically. <strong style='color:var(--txt)'>Free without Plus:</strong> the dashboard of sector cards, the Help guide and the weekly digest email.</div>";
@@ -14867,7 +14877,7 @@ function buildPlusFreeHTML(){
   h += "<div class='pp-particles' id='pp-particles'></div>";
   h += "<div class='pp-hero-eyebrow'>Unlock the full toolkit</div>";
   h += "<div class='pp-hero-title'>SECTORSCOPE<br><span class='pp-word'>PLUS</span></div>";
-  h += "<div class='pp-hero-sub'>The dashboard is free. Everything behind it &#8212; charts, sector pages, alerts, AI research and every tool &#8212; is Plus, for "+SS_PLUS_PRICE_HTML+" a year.</div>";
+  h += "<div class='pp-hero-sub'>The dashboard is free. Everything behind it, charts, sector pages, alerts, AI research and every tool, is Plus, for "+SS_PLUS_PRICE_HTML+" a year.</div>";
   h += "<div class='pp-cta-row'>";
   h += ssPlusCtaHTML('');
   h += "<button class='pp-btn-secondary' onclick=\"document.getElementById('pp-feat-1').scrollIntoView({behavior:'smooth'})\">See what&#39;s included</button>";
@@ -14878,10 +14888,10 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>01 &middot; Email Alerts</div>";
   h += "<div class='pp-feat-title'>Never miss a signal</div>";
-  h += "<div class='pp-feat-desc'>Set a threshold on any sector. Get an email when the day&#39;s closing P/E or P/B crosses it &#8212; no refreshing required.</div>";
+  h += "<div class='pp-feat-desc'>Set a threshold on any sector. Get an email when the day&#39;s closing P/E or P/B crosses it, no refreshing required.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li>Tied directly to the <strong>% of reference</strong> framework</li>";
-  h += "<li><strong>At or below / At or above</strong> &#8212; trigger when valuation crosses your level</li>";
+  h += "<li><strong>At or below / At or above</strong>, trigger when valuation crosses your level</li>";
   h += "<li>Checked at <strong>every daily close</strong>, once NSE publishes the day&#39;s P/E and P/B</li>";
   h += "<li>Up to <strong>2 alerts per sector</strong></li>";
   h += "</ul></div>";
@@ -14903,7 +14913,7 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>02 &middot; AI Summaries</div>";
   h += "<div class='pp-feat-title'>Instant plain-language reads</div>";
-  h += "<div class='pp-feat-desc'>Tap Generate on any sector. Claude reads the data and explains the valuation in plain language &#8212; no jargon, no buy/sell calls.</div>";
+  h += "<div class='pp-feat-desc'>Tap Generate on any sector. Claude reads the data and explains the valuation in plain language, no jargon, no buy/sell calls.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li>Powered by <strong>Claude</strong> (Anthropic)</li>";
   h += "<li>Covers valuation band, <strong>EPS trend</strong>, and PE/PB divergence</li>";
@@ -14917,14 +14927,14 @@ function buildPlusFreeHTML(){
   h += "<div style='font-family:var(--mono);font-size:.43rem;color:var(--ghost);margin-bottom:10px'>28 of 30 remaining today</div>";
   h += "<div class='ppm-line' style='width:100%'></div><div class='ppm-line' style='width:88%'></div><div class='ppm-line' style='width:68%'></div>";
   h += "<div class='ppm-line' style='width:100%;margin-top:8px'></div><div class='ppm-line' style='width:82%'></div>";
-  h += "<div class='ppm-verdict'><strong>In short:</strong> Nifty IT at 91% of 5yr median P/E &#8212; Neutral. EPS at peak and rising.</div>";
+  h += "<div class='ppm-verdict'><strong>In short:</strong> Nifty IT at 91% of 5yr median P/E · Neutral. EPS at peak and rising.</div>";
   h += "</div></div></div>";
   /* FEATURE 3 — ALPHA */
   h += "<div class='pp-feature' id='pp-feat-3'>";
   h += "<div>";
   h += "<div class='pp-feat-num'>03 &middot; Alpha vs Nifty 50</div>";
   h += "<div class='pp-feat-title'>Did it beat the market?</div>";
-  h += "<div class='pp-feat-desc'>Raw CAGR tells you what the sector returned. Alpha shows how much it beat &#8212; or lagged &#8212; the Nifty 50 over the exact same window.</div>";
+  h += "<div class='pp-feat-desc'>Raw CAGR tells you what the sector returned. Alpha shows how much it beat, or lagged, the Nifty 50 over the exact same window.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li>Anchored to the <strong>same buy date</strong> as the signal</li>";
   h += "<li><strong>Green = outperformed</strong>, red = lagged Nifty</li>";
@@ -14948,11 +14958,11 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>04 &middot; Expanded Charts</div>";
   h += "<div class='pp-feat-title'>Full-screen, full history</div>";
-  h += "<div class='pp-feat-desc'>Click any sector&#39;s sparkline to open a full-window chart. Overlay any two of P/E, P/B, EPS, or Price on dual axes &#8212; pick your time window with one tap, then drag any range to measure how much each metric moved between those dates.</div>";
+  h += "<div class='pp-feat-desc'>Click any sector&#39;s sparkline to open a full-window chart. Overlay any two of P/E, P/B, EPS, or Price on dual axes, pick your time window with one tap, then drag any range to measure how much each metric moved between those dates.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li><strong>Hover for exact values</strong> on any date</li>";
   h += "<li><strong>Drag to zoom</strong> into a custom date range</li>";
-  h += "<li><strong>Rolling weighted median</strong> overlay &#8212; not a flat line, the actual reference at every historical date</li>";
+  h += "<li><strong>Rolling weighted median</strong> overlay, not a flat line, the actual reference at every historical date</li>";
   h += "<li>Ranges from <strong>1W to All</strong>, plus custom date pickers</li>";
   h += "</ul></div>";
   h += "<div class='pp-mock'>";
@@ -14988,11 +14998,11 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>05 &middot; Macro Overlays</div>";
   h += "<div class='pp-feat-title'>See the macro behind the valuation</div>";
-  h += "<div class='pp-feat-desc'>Strip out rupee noise on export-heavy sectors. Anchor rate-sensitive sectors to the bond market and the RBI&#39;s policy rate. One-tap toggles on the expanded chart &#8212; each metric on its own scale, colour-coded.</div>";
+  h += "<div class='pp-feat-desc'>Strip out rupee noise on export-heavy sectors. Anchor rate-sensitive sectors to the bond market and the RBI&#39;s policy rate. One-tap toggles on the expanded chart, each metric on its own scale, colour-coded.</div>";
   h += "<ul class='pp-bullets'>";
-  h += "<li><strong>EPS (USD)</strong> for IT and Pharma &#8212; the earnings story without the rupee&#39;s drift baked in</li>";
+  h += "<li><strong>EPS (USD)</strong> for IT and Pharma, the earnings story without the rupee&#39;s drift baked in</li>";
   h += "<li><strong>10Y G-Sec yield</strong> overlay for rate-sensitive sectors (Bank, PSU Bank, Fin Services, Realty)</li>";
-  h += "<li><strong>RBI repo rate</strong> &#8212; step-function path of every MPC decision, 20+ years</li>";
+  h += "<li><strong>RBI repo rate</strong>, step-function path of every MPC decision, 20+ years</li>";
   h += "<li>Up to <strong>two metrics at once</strong> on the same dual-axis chart</li>";
   h += "</ul></div>";
   h += "<div class='pp-mock'>";
@@ -15025,7 +15035,7 @@ function buildPlusFreeHTML(){
   h += "<div>";
   h += "<div class='pp-feat-num'>06 &middot; Index Constituents</div>";
   h += "<div class='pp-feat-title'>See what&#39;s moving inside</div>";
-  h += "<div class='pp-feat-desc'>When a sector is cheap or expensive, see which stocks carry the most index weight &#8212; and jump straight to each one&#39;s latest annual report and an AI summary of it.</div>";
+  h += "<div class='pp-feat-desc'>When a sector is cheap or expensive, see which stocks carry the most index weight, and jump straight to each one&#39;s latest annual report and an AI summary of it.</div>";
   h += "<ul class='pp-bullets'>";
   h += "<li>Every stock with its <strong>official index weight</strong></li>";
   h += "<li>One tap to the <strong>latest annual report</strong> PDF</li>";
@@ -15084,7 +15094,7 @@ function buildPlusPaidHTML(){
   h += "</div>";
   h += "<div class='pp-feature rev' id='pp-feat-2' style='margin-top:8px'>";
   h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>AI Summaries</div><div class='pp-feat-desc'>Tap Generate on any sector's detail page for an instant Claude-powered valuation read.</div></div>";
-  h += "<div class='pp-mock'><div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div><div class='pp-mock-body'><div class='ppm-ai-head'><div class='ppm-ai-title'>&#10024; AI Summary <span style='font-family:var(--mono);font-size:.42rem;font-weight:700;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:2px 5px;border-radius:4px'>PLUS</span></div><div class='ppm-ai-pwrd'>"+claudeLogo+" Powered by Claude</div></div><div class='ppm-line' style='width:100%'></div><div class='ppm-line' style='width:85%'></div><div class='ppm-line' style='width:65%'></div><div class='ppm-verdict'><strong>In short:</strong> Nifty IT at 91% of 5yr median P/E &#8212; Neutral. EPS at peak and rising.</div></div></div>";
+  h += "<div class='pp-mock'><div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div><div class='pp-mock-body'><div class='ppm-ai-head'><div class='ppm-ai-title'>&#10024; AI Summary <span style='font-family:var(--mono);font-size:.42rem;font-weight:700;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:2px 5px;border-radius:4px'>PLUS</span></div><div class='ppm-ai-pwrd'>"+claudeLogo+" Powered by Claude</div></div><div class='ppm-line' style='width:100%'></div><div class='ppm-line' style='width:85%'></div><div class='ppm-line' style='width:65%'></div><div class='ppm-verdict'><strong>In short:</strong> Nifty IT at 91% of 5yr median P/E · Neutral. EPS at peak and rising.</div></div></div>";
   h += "</div>";
   h += "<div class='pp-feature' id='pp-feat-3' style='margin-top:8px'>";
   h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Alpha vs Nifty 50</div><div class='pp-feat-desc'>Every backtest row shows how much the sector beat or lagged the Nifty 50 over the same window.</div></div>";
@@ -15113,7 +15123,7 @@ function buildPlusPaidHTML(){
   h += "</div></div></div>";
   /* FEATURE 5 — MACRO OVERLAYS (active) */
   h += "<div class='pp-feature' id='pp-feat-5' style='margin-top:8px'>";
-  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Macro Overlays</div><div class='pp-feat-desc'>On the expanded chart, toggle USD-denominated EPS, the 10Y G-Sec yield, or the RBI repo rate alongside any sector&#39;s P/E or P/B &#8212; up to two metrics on the same dual-axis chart.</div></div>";
+  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Macro Overlays</div><div class='pp-feat-desc'>On the expanded chart, toggle USD-denominated EPS, the 10Y G-Sec yield, or the RBI repo rate alongside any sector&#39;s P/E or P/B, up to two metrics on the same dual-axis chart.</div></div>";
   h += "<div class='pp-mock'><div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div><div class='pp-mock-body' style='padding:10px 9px'>";
   h += "<div style='display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap'>";
   h += "<span style='padding:3px 7px;border-radius:5px;background:rgba(56,189,248,.15);color:#38bdf8;font-family:var(--mono);font-size:.46rem;font-weight:700'>&#9679; P/E</span>";
@@ -15131,7 +15141,7 @@ function buildPlusPaidHTML(){
   h += "</div></div></div>";
   /* FEATURE 6 — INDEX CONSTITUENTS (active) */
   h += "<div class='pp-feature rev' id='pp-feat-6' style='margin-top:8px'>";
-  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Index Constituents</div><div class='pp-feat-desc'>Inside every sector&#39;s detail page, the constituents table shows every stock in the underlying NSE index with its official index weight &#8212; each linking to the latest annual report and an AI summary, sortable by weight or symbol.</div></div>";
+  h += "<div><div class='pp-feat-num' style='color:var(--vchp-c)'>&#10003; Active</div><div class='pp-feat-title'>Index Constituents</div><div class='pp-feat-desc'>Inside every sector&#39;s detail page, the constituents table shows every stock in the underlying NSE index with its official index weight, each linking to the latest annual report and an AI summary, sortable by weight or symbol.</div></div>";
   h += "<div class='pp-mock'><div class='pp-mock-bar'><div class='pp-dot' style='background:#ff5f57'></div><div class='pp-dot' style='background:#febc2e'></div><div class='pp-dot' style='background:#28c840'></div></div><div class='pp-mock-body' style='padding:10px 9px'>";
   h += "<div style='display:flex;justify-content:space-between;font-family:var(--mono);font-size:.46rem;margin-bottom:6px;color:var(--ghost)'>";
   h += "<span>NIFTY IT &middot; 10 CONSTITUENTS</span>";
