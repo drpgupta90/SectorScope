@@ -15791,6 +15791,52 @@ function ssSetView(v){
   ssSyncViewUI();
 }
 ssSyncViewUI();
+/* Browser Back closes full-screen overlays (sector detail, full chart,
+   annual-report / transcript / AI panes, My Alerts) instead of leaving
+   the site. Each overlay that opens adds one history entry (same URL);
+   Back closes the top one. Closing with the X button or Escape removes
+   that entry again so history stays in step. Works by watching the
+   overlays' open state; the existing open/close functions are reused. */
+(function(){
+  var O=[ /* top-most first */
+    {id:'ss-tx-ovl',      open:function(e){return e.classList.contains('open');}, close:function(e){e.classList.remove('open');}},
+    {id:'arsum-ovl',      open:function(e){return e.style.display!=='none'&&e.style.display!=='';}, close:function(){closeArSumPane();}},
+    {id:'chart-modal',    open:function(e){return e.classList.contains('open');}, close:function(){closeChartModal();}},
+    {id:'my-alerts-overlay',open:function(e){return e.classList.contains('open');}, close:function(){closeMyAlerts();}},
+    {id:'sector-detail',  open:function(e){return e.classList.contains('open');}, close:function(){closeSectorDetail();}}
+  ];
+  var was={}, byPop={}, skipPops=0;
+  function isOpen(o){var e=document.getElementById(o.id);return !!(e&&o.open(e));}
+  try{ if(history.state&&history.state.ssOverlay) history.replaceState(null,'',location.href); }catch(e){}
+  function check(){
+    O.slice().reverse().forEach(function(o){
+      var now=isOpen(o);
+      if(now&&!was[o.id]){
+        try{ history.pushState({ssOverlay:o.id},'',location.href); }catch(e){}
+      } else if(!now&&was[o.id]){
+        if(byPop[o.id]){ delete byPop[o.id]; }
+        else if(history.state&&history.state.ssOverlay===o.id){ skipPops++; history.back(); }
+      }
+      was[o.id]=now;
+    });
+  }
+  var queued=false;
+  new MutationObserver(function(){
+    if(queued) return; queued=true;
+    requestAnimationFrame(function(){ queued=false; check(); });
+  }).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style']});
+  window.addEventListener('popstate',function(){
+    if(skipPops>0){ skipPops--; return; }
+    for(var i=0;i<O.length;i++){
+      if(isOpen(O[i])){
+        byPop[O[i].id]=true;
+        var e=document.getElementById(O[i].id);
+        try{ O[i].close(e); }catch(err){}
+        return;
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
