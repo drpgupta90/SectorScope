@@ -2428,6 +2428,24 @@ html body .tl-canvas-wrap .tl-canvas{cursor:grab}
 html body .tl-canvas-wrap.ss-panning .tl-canvas{cursor:grabbing}
 html body .tl-canvas-wrap{touch-action:pan-y}
 html body .ss-pan-hint{font-size:12px;color:var(--sub);margin-top:6px;text-align:right}
+
+/* sector detail: "← Back" at the top left instead of a close cross */
+html body #sector-detail .sd-header{gap:14px}
+html body #sd-close{order:-1;width:auto;height:34px;padding:0 14px 0 10px;gap:6px;background:var(--bg2);border-color:var(--bdr);color:var(--txt)}
+html body #sd-close{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E")}
+html body #sd-close::after{content:"Back";font-family:var(--body);font-size:14px;font-weight:500}
+html body #sd-close:hover{background:var(--ss-soft)}
+
+/* loading placeholders + calm error state */
+html body .skel-wrap{padding:14px 16px;gap:10px}
+html body .sk-row{display:flex;justify-content:space-between;gap:10px}
+html body .sk{border-radius:5px;background:linear-gradient(90deg,rgba(var(--brand-rgb),.05) 0%,rgba(var(--brand-rgb),.11) 50%,rgba(var(--brand-rgb),.05) 100%)!important;background-size:400% 100%!important}
+html body .card-err{color:var(--sub);font-family:var(--body);font-size:13px;gap:12px}
+html body .card-err>span:first-child{color:var(--txt);font-weight:500;font-size:14px}
+html body .retry-btn{border-color:var(--bdr);background:var(--bg2);color:var(--txt);font-family:var(--body);font-size:13px;font-weight:500;border-radius:5px;padding:6px 14px}
+html body .retry-btn:hover{background:var(--ss-soft)}
+/* hover explanations on percentile codes (set by the helper script) */
+html body [data-ss-tip]{cursor:help;text-decoration:underline dotted rgba(var(--brand-rgb),.45);text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -4085,21 +4103,21 @@ var WORKER_BASE='https://sectorscope.prashant-06f.workers.dev';
 })();
 
 var SECTORS=[
-  {name:'Infra',         color:'#818cf8',url:WORKER_BASE+'/sector/Infra'},
-  {name:'Realty',        color:'#f472b6',url:WORKER_BASE+'/sector/Realty'},
-  {name:'Bank',          color:'#60a5fa',url:WORKER_BASE+'/sector/Bank'},
-  {name:'PSU Bank',      color:'#22d3ee',url:WORKER_BASE+'/sector/'+encodeURIComponent('PSU Bank')},
-  {name:'IT',            color:'#a78bfa',url:WORKER_BASE+'/sector/IT'},
-  {name:'Auto',          color:'#fbbf24',url:WORKER_BASE+'/sector/Auto'},
-  {name:'FMCG',          color:'#34d399',url:WORKER_BASE+'/sector/FMCG'},
-  {name:'Energy',        color:'#fb923c',url:WORKER_BASE+'/sector/Energy'},
-  {name:'Metals',        color:'#94a3b8',url:WORKER_BASE+'/sector/Metals'},
-  {name:'Pharma',        color:'#2dd4bf',url:WORKER_BASE+'/sector/Pharma'},
-  {name:'Fin Services',  color:'#fde047',url:WORKER_BASE+'/sector/'+encodeURIComponent('Fin Services')},
-  {name:'Defence',       color:'#10b981',url:WORKER_BASE+'/sector/Defence'},
-  {name:'Healthcare',    color:'#f9a8d4',url:WORKER_BASE+'/sector/Healthcare'},
-  {name:'Oil & Gas',     color:'#ef4444',url:WORKER_BASE+'/sector/'+encodeURIComponent('Oil & Gas')},
-  {name:'Cons. Durables',color:'#c084fc',url:WORKER_BASE+'/sector/'+encodeURIComponent('Cons. Durables')}
+  {name:'Infra',         color:'#5b6fb5',url:WORKER_BASE+'/sector/Infra'},
+  {name:'Realty',        color:'#b5527d',url:WORKER_BASE+'/sector/Realty'},
+  {name:'Bank',          color:'#3d78b5',url:WORKER_BASE+'/sector/Bank'},
+  {name:'PSU Bank',      color:'#23879a',url:WORKER_BASE+'/sector/'+encodeURIComponent('PSU Bank')},
+  {name:'IT',            color:'#7558b5',url:WORKER_BASE+'/sector/IT'},
+  {name:'Auto',          color:'#b98422',url:WORKER_BASE+'/sector/Auto'},
+  {name:'FMCG',          color:'#3b8a55',url:WORKER_BASE+'/sector/FMCG'},
+  {name:'Energy',        color:'#c4652a',url:WORKER_BASE+'/sector/Energy'},
+  {name:'Metals',        color:'#677585',url:WORKER_BASE+'/sector/Metals'},
+  {name:'Pharma',        color:'#2b9483',url:WORKER_BASE+'/sector/Pharma'},
+  {name:'Fin Services',  color:'#9c7c1e',url:WORKER_BASE+'/sector/'+encodeURIComponent('Fin Services')},
+  {name:'Defence',       color:'#56803a',url:WORKER_BASE+'/sector/Defence'},
+  {name:'Healthcare',    color:'#bf5a8c',url:WORKER_BASE+'/sector/Healthcare'},
+  {name:'Oil & Gas',     color:'#b4443a',url:WORKER_BASE+'/sector/'+encodeURIComponent('Oil & Gas')},
+  {name:'Cons. Durables',color:'#8857ad',url:WORKER_BASE+'/sector/'+encodeURIComponent('Cons. Durables')}
 ];
 
 /* ── Live intraday feed (updates every 20 min) ── */
@@ -4915,7 +4933,7 @@ function epsBox(st){
 function buildCard(sec,st){
   var sc=sec.color,ct=cardType(sec.name),fullName='Nifty '+sec.name;
   var isLight=document.documentElement.classList.contains('light');
-  var EC='#38bdf8';
+  var EC='#8f9895';
 
   function bkHead(pills){
     return'<div class="cb-head"><div class="cb-hl"><span class="cb-name">'+fullName+'</span></div>'
@@ -5215,11 +5233,14 @@ function showErr(sec,msg){
   el.innerHTML='<div class="card-face bna" style="--acc:'+sec.color+'"><div class="card-err"><span>⚠ Nifty '+sec.name+'<br><span style="opacity:.7;font-size:.56rem">'+escapeHtml(msg)+'</span></span><button class="retry-btn" data-action="retry" data-sector="'+sec.name+'">↻ Retry</button></div></div>';
 }
 function skelHTML(sec){
+  /* Placeholder shaped like the finished card: title + label, price line,
+     two metric boxes, chart, footer. */
   return'<div class="card-inner"><div class="card-face bna" style="--acc:'+sec.color+'"><div class="skel-wrap">'
-    +'<div style="display:flex;justify-content:space-between;gap:9px"><div class="sk" style="height:19px;width:52%"></div><div class="sk" style="height:19px;width:22%;border-radius:12px"></div></div>'
-    +'<div class="sk" style="height:52px;border-radius:8px;margin-top:8px"></div>'
-    +'<div class="sk" style="height:110px;border-radius:8px;margin-top:7px"></div>'
-    +'<div class="sk" style="height:7px;width:26%;margin-top:8px;margin-left:auto"></div>'
+    +'<div class="sk-row"><div class="sk" style="height:20px;width:48%"></div><div class="sk" style="height:20px;width:24%"></div></div>'
+    +'<div class="sk" style="height:14px;width:34%;margin-top:6px"></div>'
+    +'<div class="sk-row" style="margin-top:6px"><div class="sk" style="height:84px;flex:1"></div><div class="sk" style="height:84px;flex:1"></div></div>'
+    +'<div class="sk" style="flex:1;min-height:120px;margin-top:4px"></div>'
+    +'<div class="sk-row"><div class="sk" style="height:30px;width:42%"></div><div class="sk" style="height:30px;width:30%"></div></div>'
     +'</div></div></div>';
 }
 function setStatus(msg,cls){
@@ -7338,7 +7359,7 @@ function cyEnsureNifty(after){
 var SD_DRV={sector:null,idx:null,tab:'3M',cFrom:null,cTo:null,cOn:false};
 var SD_DRV_TABS=[['3M','3 months',3],['6M','6 months',6],['1Y','1 year',12],['CU','Custom',0],['WS','Weinstein stages',0]];
 var CY_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function cyMonLabel(iso){ return CY_MON[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(2,4); }
+function cyMonLabel(iso){ return CY_MON[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(0,4); }
 function sdDrvPct(v,dp){ return (v>=0?'+':'')+(v*100).toFixed(dp==null?1:dp)+'%'; }
 function cyStageClr(n){ return 'rgb('+wsColors()[n]+')'; }
 function cyLen(q){ return q.months>=2?q.months+' months':q.weeks+' weeks'; }
@@ -10162,7 +10183,7 @@ function wsColors(){
 function wsSummary(ws){
   if(!ws.cur) return ws.weeks.length<35?'Not enough weekly history':'No confirmed stage yet';
   var d=new Date(ws.since);
-  return 'Stage '+ws.cur+' · '+WS_NAMES[ws.cur]+' since '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+String(d.getFullYear()).slice(2);
+  return 'Stage '+ws.cur+' · '+WS_NAMES[ws.cur]+' since '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();
 }
 function wsBandText(ws){ return isFinite(ws.band)?'band ±'+(ws.band*100).toFixed(1)+'%':''; }
 function wsRenderLegend(){
@@ -15910,7 +15931,17 @@ ssSyncViewUI();
     seen.forEach(function(e){e.classList.add('ss-num');});
   }
   var q=false;
-  function run(){ q=false; tag(document.body); }
+  function ord(n){ n=+n; var s=['th','st','nd','rd'],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+  var PCT=/^P(\d{1,3})\s*·\s*(\d{1,3})%(\s*of ref)?$/;
+  function tips(root){
+    root.querySelectorAll('span,div,small').forEach(function(e){
+      if(e.dataset.ssTip!==undefined||e.children.length) return;
+      var m=PCT.exec(e.textContent.trim()); if(!m) return;
+      var t=ord(m[1])+' percentile of its own history (lower = cheaper than usual) · at '+m[2]+'% of its weighted historical median (below 100% = cheaper)';
+      e.dataset.ssTip=''; e.title=t; e.setAttribute('aria-label',e.textContent.trim()+': '+t);
+    });
+  }
+  function run(){ q=false; tag(document.body); tips(document.body); }
   new MutationObserver(function(){ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
   run();
 })();
