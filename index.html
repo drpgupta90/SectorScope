@@ -2473,13 +2473,15 @@ html body .tl-canvas-wrap.ss-panning .tl-canvas{cursor:grabbing}
 html body .tl-canvas-wrap{touch-action:pan-y}
 html body .ss-pan-hint{font-size:12px;color:var(--sub);margin-top:6px;text-align:right}
 
-/* sector detail: "← Back" at the top left instead of a close cross */
+/* overlays: "← Back" at the top right instead of a close cross (BACK_RIGHT_V1) */
 html body #sector-detail .sd-header,html body .cm-header{gap:14px}
-html body .sd-close{order:-1;width:auto!important;height:34px;padding:0 14px 0 10px;gap:6px;background:var(--bg2);border-color:var(--bdr);color:var(--txt);flex-shrink:0}
+html body .sd-close{order:99;margin-left:auto;width:auto!important;height:34px;padding:0 14px 0 10px;gap:6px;background:var(--bg2);border-color:var(--bdr);color:var(--txt);flex-shrink:0}
 html body .sd-close{--ss-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E")}
 html body .sd-close::after{content:"Back";font-family:var(--body);font-size:14px;font-weight:500}
 html body .sd-close:hover{background:var(--ss-soft)}
-html body .ma-header,html body .pp-header,html body .adv-header{justify-content:flex-start;gap:14px}
+/* chart header on phones: title, Valuation/Price, download and Back don't fit, so Back shows just its arrow */
+@media(max-width:480px){html.ss-modern body .cm-header .sd-close{padding:0 9px}html.ss-modern body .cm-header .sd-close::after{content:none}}
+html body .ma-header,html body .pp-header,html body .adv-header{gap:14px}
 
 /* loading placeholders + calm error state */
 html body .skel-wrap{padding:14px 16px;gap:10px}
@@ -2712,9 +2714,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
         <div class="bt-field">
           <div class="bt-lbl">Signal Cooldown</div>
           <select class="bt-select" id="bt-cooldown">
-            <optgroup label="Until sold">
-              <option value="trade">Trade duration</option>
-            </optgroup>
+            <option value="trade">Trade duration</option>
             <optgroup label="Days">
               <option value="1">1 day</option>
               <option value="2">2 days</option>
