@@ -2743,6 +2743,10 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
         </div>
         <div class="bt-field">
           <div class="bt-lbl">Buy Trigger</div>
+          <div class="bt-trig-row" style="margin-bottom:10px">
+            <label class="bt-trig-opt"><input type="radio" name="bt-buy-mode" value="near" checked onchange="btUpdateBuyMode()"><span>Only near it (&plusmn;1%)</span></label>
+            <label class="bt-trig-opt"><input type="radio" name="bt-buy-mode" value="below" onchange="btUpdateBuyMode()"><span>At or below</span></label>
+          </div>
           <div class="bt-metric-row">
             <!-- PE -->
             <div class="bt-metric-block" id="bt-pe-block">
@@ -2755,7 +2759,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
                   <input type="range" class="bt-slider" id="bt-sl-pe" min="50" max="150" value="90" oninput="btSlideLbl('pe',this.value)"/>
                   <span class="bt-slider-val" id="bt-lbl-pe">90%</span>
                 </div>
-                <div class="bt-slider-note">Fires at <span id="bt-note-pe">90%</span> of weighted ref or below</div>
+                <div class="bt-slider-note">Fires at <span id="bt-note-pe">90%</span> of weighted ref <span class="bt-buy-suffix">(&plusmn;1%)</span></div>
               </div>
             </div>
             <!-- PB -->
@@ -2769,7 +2773,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
                   <input type="range" class="bt-slider" id="bt-sl-pb" min="50" max="150" value="90" oninput="btSlideLbl('pb',this.value)"/>
                   <span class="bt-slider-val" id="bt-lbl-pb">90%</span>
                 </div>
-                <div class="bt-slider-note">Fires at <span id="bt-note-pb">90%</span> of weighted ref or below</div>
+                <div class="bt-slider-note">Fires at <span id="bt-note-pb">90%</span> of weighted ref <span class="bt-buy-suffix">(&plusmn;1%)</span></div>
               </div>
             </div>
           </div>
@@ -3764,7 +3768,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
       <dt>Price at Buy</dt><dd>The index level of the sector on the signal date. Useful as a reference point when comparing to current levels.</dd>
       <dt>Value at Buy</dt><dd>The P/E or P/B ratio on the signal date. For dual-metric sectors this shows both PE and PB side by side.</dd>
       <dt>Weighted Ref</dt><dd>The weighted historical reference on that date, computed from data available up to that point only (no look-ahead). Confirms what the signal was comparing against.</dd>
-      <dt>% of Ref</dt><dd>Value at Buy divided by the Weighted Ref on the signal date, the same <code class="hp-c">% of ref</code> number the dashboard card shows. A signal fires whenever the ratio is at or below your threshold, so this is at or under the threshold you set; for dual-metric runs it shows both PE and PB.</dd>
+      <dt>% of Ref</dt><dd>Value at Buy divided by the Weighted Ref on the signal date, the same <code class="hp-c">% of ref</code> number the dashboard card shows. With <em>Only near it (±1%)</em> (the default) a signal fires only within ±1% of your threshold, so this sits close to it; with <em>At or below</em> it fires whenever the ratio is at or under your threshold; for dual-metric runs it shows both PE and PB.</dd>
       <dt>EPS %</dt><dd>EPS as a % of the sector's max-ever EPS at that signal date. Low values (below 50%) flag potential value traps, the sector was cheap because earnings had collapsed. High values (above 85%) mean the cheapness was price-driven, not earnings-driven, usually higher quality signals.</dd>
       <dt>Duration <em>(valuation-mode only)</em></dt><dd>Months from buy to sell. Closed trades reached the recovery threshold within the data window; trades labelled <em>(open)</em> never crossed the threshold, their CAGR is extrapolated from the latest available price over the elapsed time, so treat them as estimates, not realised outcomes.</dd>
       <dt>Outcome</dt><dd>Five sub-columns reflecting your chosen sell trigger: <strong>Price at Sell</strong> (the index level when the trade closed), <strong>% of Ref</strong> (the P/E or P/B on the sell date as a % of that date's weighted ref, compare it with the buy-side % of Ref: a big rise means the return came from re-rating, little change means it came from earnings growth; for open trades it's today's reading), <strong>Absolute Return</strong> (total price change, not annualised), <strong>CAGR</strong> (annualised return), and <strong>vs Nifty 50</strong> (sector CAGR minus Nifty 50 CAGR over the same period, positive means the sector beat the index). The vs Nifty 50 column requires <strong>SectorScope Plus</strong>.</dd>
@@ -5610,6 +5614,16 @@ function initGridEvents(){
 ════════════════════════════════════════ */
 var btData=null,btResults=null;
 
+/* BT_BUY_MODE_V1: "near" = ratio within ±1% of the slider value (default);
+   "below" = ratio at or below it. */
+function btBuyMode(){
+  var el=document.querySelector('input[name="bt-buy-mode"]:checked');
+  return el&&el.value==='below'?'below':'near';
+}
+function btUpdateBuyMode(){
+  var below=btBuyMode()==='below';
+  document.querySelectorAll('.bt-buy-suffix').forEach(function(e){ e.textContent=below?'or below':'(\u00b11%)'; });
+}
 function btSlideLbl(f,v){
   document.getElementById('bt-lbl-'+f).textContent=v+'%';
   document.getElementById('bt-note-'+f).textContent=v+'%';
@@ -6574,9 +6588,14 @@ function _btCompute(){
   const ts=new Array(data.length);
   for(let ii=0;ii<data.length;ii++){ts[ii]=new Date(data[ii].date).getTime();}
   const startMs=startDate.getTime(), endMs=endDate.getTime();
-  /* BT_AT_OR_BELOW_V1: a buy fires on any row where ratio ≤ the user
-     threshold (no ±1% band), then waits out the cooldown. */
-  const EPS=1e-9;
+  /* BT_BUY_MODE_V1: buyMode "near" fires when the ratio is within ±1% of
+     the user threshold; "below" fires on any row at or below it. Either
+     way the cooldown applies between buys. */
+  const EPS=1e-9, TOL=0.01;
+  const buyMode=btBuyMode();
+  const atThr=function(ratio,thr){
+    return buyMode==='below' ? ratio<=thr+EPS : Math.abs(ratio-thr)<=TOL+EPS;
+  };
 
   /* running max EPS — tracked point-in-time across the whole series so each
      signal records its maxEPSToDate without look-ahead. */
@@ -6658,8 +6677,8 @@ function _btCompute(){
 
       /* buy when BOTH ratios are at or below their thresholds */
       const peRatio=curPE/peRef, pbRatio=curPB/pbRef;
-      const peAtThr=peRatio<=thrPE+EPS;
-      const pbAtThr=pbRatio<=thrPB+EPS;
+      const peAtThr=atThr(peRatio,thrPE);
+      const pbAtThr=atThr(pbRatio,thrPB);
 
       if(peAtThr&&pbAtThr){
         if(!lastBuy||(tMs-lastBuy)>=COOLDOWN){
@@ -6692,7 +6711,7 @@ function _btCompute(){
       const sRatio=cur/sRef;
 
       /* buy when the ratio is at or below the threshold */
-      if(sRatio<=sThr+EPS){
+      if(atThr(sRatio,sThr)){
         if(!lastBuy||(tMs-lastBuy)>=COOLDOWN){
           lastBuy=tMs;
           /* Single-metric val exit: predicate fires when the SAME metric used
@@ -6717,7 +6736,8 @@ function _btCompute(){
   btResults={
     trades:res, usePE:usePE, usePB:usePB, both:bothMode,
     endRef:endRefInfo, thrPE:thrPE, thrPB:thrPB, cooldownDays:cdDays,
-    sellMode:sellMode, sellTimeMonths:sellTimeMonths, sellValPct:sellValPct, valMaxYears:valMaxYears
+    sellMode:sellMode, sellTimeMonths:sellTimeMonths, sellValPct:sellValPct, valMaxYears:valMaxYears,
+    buyMode:buyMode
   };
   document.getElementById('bt-results-card').style.display='';
   btShow();
@@ -6860,7 +6880,7 @@ function btRenderRefInfo(){
   }
   var cdLbl=fmtCd(btResults.cooldownDays||180);
   parts.push('<span class="bt-ref-item"><strong>Weighted ref</strong> · 30% 3yr + 60% 5yr + 10% 10yr</span>');
-  parts.push('<span class="bt-ref-item"><strong>Buy</strong> · ratio at or below threshold · '+cdLbl+' cooldown</span>');
+  parts.push('<span class="bt-ref-item"><strong>Buy</strong> · '+(btResults.buyMode==='below'?'ratio at or below threshold':'ratio within \u00b11% of threshold')+' · '+cdLbl+' cooldown</span>');
   /* Sell-trigger description matches the active mode. For val mode we
      show the target as a percentage of ref; for time mode the fixed
      holding period. Both share the "Sell" prefix so they read naturally
