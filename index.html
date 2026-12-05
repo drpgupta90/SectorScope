@@ -2712,6 +2712,9 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
         <div class="bt-field">
           <div class="bt-lbl">Signal Cooldown</div>
           <select class="bt-select" id="bt-cooldown">
+            <optgroup label="Until sold">
+              <option value="trade">Trade duration</option>
+            </optgroup>
             <optgroup label="Days">
               <option value="1">1 day</option>
               <option value="2">2 days</option>
@@ -3738,7 +3741,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
       </div>
       <div class="hp-step">
         <div class="hp-step-num">4</div>
-        <div class="hp-step-body"><strong>Pick a cooldown.</strong> The minimum gap between consecutive signal dates. Defaults to <strong>6 months</strong>. Without a cooldown, a single multi-week dip below threshold would fire dozens of near-duplicate signals and inflate your sample with correlated trades. See the "Choosing a cooldown" card below for when to change it.</div>
+        <div class="hp-step-body"><strong>Pick a cooldown.</strong> The minimum gap between consecutive signal dates. Defaults to <strong>6 months</strong>; pick <strong>Trade duration</strong> to wait until the previous trade is sold. Without a cooldown, a single multi-week dip below threshold would fire dozens of near-duplicate signals and inflate your sample with correlated trades. See the "Choosing a cooldown" card below for when to change it.</div>
       </div>
       <div class="hp-step">
         <div class="hp-step-num">5</div>
@@ -3754,6 +3757,7 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
       <div class="hp-card-ttl">Choosing a cooldown</div>
       <div class="hp-p">Cooldown trades <strong>sample size</strong> against <strong>sample independence</strong>. A sector can spend weeks or months hovering near your threshold, treating every one of those days as a separate "signal" isn't really 30 independent bets, it's one bet measured 30 times.</div>
       <ul class="hp-list" style="margin:0">
+        <li><strong>Trade duration · one trade at a time.</strong> No new buy until the previous trade has been sold, so trades never overlap, just like a real investor with one position in the sector. A trade still open at the end blocks any later buys.</li>
         <li><strong>Long (3–12 months) · default for investing.</strong> Each signal is a genuinely distinct episode of cheapness. The hit rate and average CAGR you see are close to what a real buyer holding for 6–12 months would have experienced. This is the right setting for the "should I buy this sector today?" question.</li>
         <li><strong>Medium (2–8 weeks) · balanced.</strong> Useful when the backtest window is short and a 6-month cooldown leaves you with only 2–3 signals. You trade some independence for enough data points to draw any conclusion at all.</li>
         <li><strong>Short (1–14 days) · diagnostic only.</strong> Shows you every single day the ratio touched your threshold. Hit rates from this setting overstate reliability because consecutive daily signals share almost identical forward returns. Use it to inspect <em>when</em> the sector was cheap, not to judge whether cheap-signals work.</li>
@@ -6484,8 +6488,12 @@ function _btCompute(){
   /* Cooldown: user-selectable from dropdown (1-6 days, 1-2 weeks, 1-12 months).
      Stored in days; converted to ms for the date-diff comparison. */
   var cdEl=document.getElementById('bt-cooldown');
-  var cdDays=cdEl?parseInt(cdEl.value,10):180;
+  /* BT_CD_TRADE_V1: "trade" = no new buy until the previous trade has been
+     sold (one trade at a time; an open trade blocks further buys). */
+  var cdTrade=!!(cdEl&&cdEl.value==='trade');
+  var cdDays=cdEl&&!cdTrade?parseInt(cdEl.value,10):180;
   if(isNaN(cdDays)||cdDays<1) cdDays=180;
+  var nextBuyMs=-Infinity;   /* trade-duration mode: earliest time a new buy may fire */
   var COOLDOWN=cdDays*MS_DAY;
 
   /* ── Sell trigger config ──
@@ -6593,6 +6601,10 @@ function _btCompute(){
      way the cooldown applies between buys. */
   const EPS=1e-9, TOL=0.01;
   const buyMode=btBuyMode();
+  /* sell time of a trade; an open (or unpriced) trade never ends inside the data */
+  const btTradeEndMs=function(r){
+    return (r && !r.open && r.sellIdx!=null && ts[r.sellIdx]!=null) ? ts[r.sellIdx] : Infinity;
+  };
   const atThr=function(ratio,thr){
     return buyMode==='below' ? ratio<=thr+EPS : Math.abs(ratio-thr)<=TOL+EPS;
   };
@@ -6681,12 +6693,13 @@ function _btCompute(){
       const pbAtThr=atThr(pbRatio,thrPB);
 
       if(peAtThr&&pbAtThr){
-        if(!lastBuy||(tMs-lastBuy)>=COOLDOWN){
+        if(cdTrade ? tMs>nextBuyMs : (!lastBuy||(tMs-lastBuy)>=COOLDOWN)){
           lastBuy=tMs;
           /* Both-mode val exit: predicate fires on EITHER metric crossing.
              Inverse of the AND used at entry — we entered when both signal
              agreed cheap, we exit defensively as soon as either turns rich. */
           const out=outcomeAt(i, row.date, _valPredicateBoth(sellValPct));
+          if(cdTrade) nextBuyMs=btTradeEndMs(out.r);
           res.push({
             date:row.date,field:'both',
             val:curPE,val2:curPB,
@@ -6712,13 +6725,14 @@ function _btCompute(){
 
       /* buy when the ratio is at or below the threshold */
       if(atThr(sRatio,sThr)){
-        if(!lastBuy||(tMs-lastBuy)>=COOLDOWN){
+        if(cdTrade ? tMs>nextBuyMs : (!lastBuy||(tMs-lastBuy)>=COOLDOWN)){
           lastBuy=tMs;
           /* Single-metric val exit: predicate fires when the SAME metric used
              at entry crosses the target. Opposite direction of the entry
              check — we entered when the metric was low (cheap), we exit
              when it rises back to/past the target % of ref. */
           const out=outcomeAt(i, row.date, _valPredicateSingle(sField, sellValPct));
+          if(cdTrade) nextBuyMs=btTradeEndMs(out.r);
           res.push({
             date:row.date,field:sField,val:cur,med:sRef,
             pct:sRatio*100,
@@ -6735,7 +6749,7 @@ function _btCompute(){
   res.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
   btResults={
     trades:res, usePE:usePE, usePB:usePB, both:bothMode,
-    endRef:endRefInfo, thrPE:thrPE, thrPB:thrPB, cooldownDays:cdDays,
+    endRef:endRefInfo, thrPE:thrPE, thrPB:thrPB, cooldownDays:cdDays, cooldownTrade:cdTrade,
     sellMode:sellMode, sellTimeMonths:sellTimeMonths, sellValPct:sellValPct, valMaxYears:valMaxYears,
     buyMode:buyMode
   };
@@ -6878,7 +6892,7 @@ function btRenderRefInfo(){
     if(d>=7 &&d%7 ===0){var w=d/7; return w+(w===1?' week' :' weeks');}
     return d+(d===1?' day':' days');
   }
-  var cdLbl=fmtCd(btResults.cooldownDays||180);
+  var cdLbl=btResults.cooldownTrade?'trade-duration':fmtCd(btResults.cooldownDays||180);
   parts.push('<span class="bt-ref-item"><strong>Weighted ref</strong> · 30% 3yr + 60% 5yr + 10% 10yr</span>');
   parts.push('<span class="bt-ref-item"><strong>Buy</strong> · '+(btResults.buyMode==='below'?'ratio at or below threshold':'ratio within \u00b11% of threshold')+' · '+cdLbl+' cooldown</span>');
   /* Sell-trigger description matches the active mode. For val mode we
