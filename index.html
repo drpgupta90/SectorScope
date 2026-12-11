@@ -48,6 +48,7 @@ function ssLoadInter(){
 }
 function ssChromeColor(){
   var c=document.documentElement.classList;
+  if(c.contains('ss-flat')) return '#ffffff';
   if(c.contains('ss-modern')) return c.contains('light')?'#f5f4f0':'#0e1514';
   return c.contains('light')?'#eef1f8':'#080b12';
 }
@@ -55,9 +56,12 @@ function ssChromeColor(){
    redesign: html.ss-modern). Saved per device in localStorage 'ss_style';
    the retired 'clean' style maps to Modern. */
 (function(){try{var v=localStorage.getItem('ss_style');if(v==='clean'){v='modern';localStorage.setItem('ss_style','modern');}
-  if(v==='modern') document.documentElement.classList.add('ss-modern');}catch(e){}})();
+  if(v==='modern') document.documentElement.classList.add('ss-modern');
+  /* FLAT_V1: Flat rides on Modern's structure and is light-only for now. */
+  if(v==='flat'){var _c=document.documentElement.classList;_c.add('ss-modern');_c.add('ss-flat');_c.add('light');}}catch(e){}})();
+function ssIsFlat(){ return document.documentElement.classList.contains('ss-flat'); }
 function ssIsModern(){ return document.documentElement.classList.contains('ss-modern'); }
-function ssNumFace(){ return ssIsModern()?'Newsreader,Georgia,serif':'ui-monospace,Menlo,monospace'; }
+function ssNumFace(){ if(ssIsFlat()) return 'Sora,Inter,sans-serif'; return ssIsModern()?'Newsreader,Georgia,serif':'ui-monospace,Menlo,monospace'; }
 function ssSansFace(){ return (ssIsModern()?'Inter,':'')+'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; }
 </script>
 <!-- ── SS-PWA: installable app metadata ── -->
@@ -76,7 +80,7 @@ if(m) m.setAttribute('content',ssChromeColor());}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://accounts.google.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600&family=Libre+Caslon+Text:wght@400;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54b7012add694a9f98e8e37d89605df2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
@@ -2503,6 +2507,301 @@ html.ss-modern body .sl-price{font-family:var(--ss-serif);font-size:26px;font-we
 html.ss-modern body .sl-price span{font-family:var(--body);font-size:13px;font-weight:400}
 html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--ss-hd)}
 </style>
+<style id="ss-flat-theme">
+/* ════════════════════════════════════════════════════════════════
+   FLAT_V1 — "Flat" look. Visual layer only, on top of Modern.
+   Flat and tonal: no shadows, gradients or glows. White tiles on a
+   cool grey page, one accent, a fixed semantic scale for meaning.
+   Active when <html> has .ss-flat (with .ss-modern and .light).
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Tokens: the single source for this look ── */
+html.ss-flat.ss-modern.light,html.ss-flat.ss-modern{
+  --bg:#F2F4F7; --surface:#FFFFFF; --ink:#101828; --ink-2:#475467;
+  --line:#E4E7EC; --accent:#2643D9; --accent-tint:#EEF1FD;
+  /* semantic scale: strong / tint / text-on-tint */
+  --pos:#0B6E69; --pos-t:#BDE3DC; --pos-i:#0A4A46;
+  --neu:#D5DAE1; --neu-t:#E4E7EC; --neu-i:#344054;
+  --cau:#F2B84B; --cau-t:#FAD9A1; --cau-i:#6B3F00;
+  --neg:#C2341C; --neg-t:#F6D5CE; --neg-i:#7A2414;
+
+  /* map onto the tokens the rest of the app already reads */
+  --bg2:var(--surface); --bg3:var(--bg); --sur:var(--line);
+  --bg-rgb:242,244,247; --lbg-rgb:242,244,247;
+  --bdr:var(--line); --bdr2:var(--line);
+  --txt:var(--ink); --sub:var(--ink-2); --ghost:var(--ink-2);
+  --brand:var(--accent); --brand-rgb:38,67,217; --brand-hi:var(--accent); --brand-hi-rgb:38,67,217;
+  --brand-2:var(--accent); --brand-2-rgb:38,67,217; --brand-3:var(--accent); --brand-3-rgb:38,67,217; --brand-4:var(--accent);
+  --ss-hd:var(--ink); --ss-hd-ink:#FFFFFF; --ss-soft:var(--accent-tint);
+
+  /* valuation bands -> semantic scale
+     very cheap = positive strong · cheap = positive tint · neutral = neutral
+     expensive = caution tint · very expensive = negative strong            */
+  --vchp-c:var(--pos); --vchp-tl:var(--pos-t); --vchp-bg:var(--surface); --vchp-bd:transparent;
+  --chp-c:var(--pos-i);--chp-tl:#E3F2EF;--chp-bg:var(--surface); --chp-bd:transparent;
+  --neu-c:var(--neu-i);--neu-tl:var(--neu-t);--neu-bg:var(--surface); --neu-bd:transparent;
+  --exp-c:var(--cau-i);--exp-tl:var(--cau-t);--exp-bg:var(--surface); --exp-bd:transparent;
+  --vexp-c:var(--neg); --vexp-tl:var(--neg-t); --vexp-bg:var(--surface);--vexp-bd:transparent;
+  --na-c:var(--ink-2); --na-tl:var(--bg);    --na-bg:var(--surface); --na-bd:transparent;
+
+  /* type */
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --cond:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ttl:'Sora','Inter',system-ui,sans-serif;
+  --ss-serif:'Sora','Inter',system-ui,sans-serif;
+  --ss-display:'Sora','Inter',system-ui,sans-serif;
+}
+
+/* ── 2. Global: flat, tabular, quiet ── */
+html.ss-flat body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;letter-spacing:0;font-variant-numeric:tabular-nums}
+html.ss-flat body::before,html.ss-flat body::after{display:none!important}
+html.ss-flat *,html.ss-flat *::before,html.ss-flat *::after{box-shadow:none!important;text-shadow:none!important}
+html.ss-flat :focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important}
+html.ss-flat a{color:var(--accent)}
+/* sentence case: drop the all-caps / letter-spaced label treatment */
+html.ss-flat .h-sub,html.ss-flat .sort-label,html.ss-flat .tlbl,html.ss-flat .tpct,html.ss-flat .eps-pct,html.ss-flat .bpill,html.ss-flat .plus-badge,html.ss-flat .user-name,html.ss-flat .set-alert-btn,html.ss-flat .cl-item span{text-transform:none!important;letter-spacing:0!important}
+/* Flat is a light look; the light/dark switch is hidden while it is on */
+html.ss-flat #theme-pill-btn,html.ss-flat #nav-theme-item{display:none!important}
+
+/* ── 3. Header: white bar, bottom hairline, pill nav ── */
+html.ss-flat header{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid var(--line)!important;padding:10px 24px!important;gap:8px 16px}
+html.ss-flat header{padding-left:max(24px,calc((100% - 1280px)/2 + 24px))!important;padding-right:max(24px,calc((100% - 1280px)/2 + 24px))!important}
+html.ss-flat #ss-spectrum-btn rect:nth-of-type(1),html.ss-flat #nav-spectrum-item rect:nth-of-type(1){fill:var(--pos)}
+html.ss-flat #ss-spectrum-btn rect:nth-of-type(2),html.ss-flat #nav-spectrum-item rect:nth-of-type(2){fill:var(--pos-t)}
+html.ss-flat #ss-spectrum-btn rect:nth-of-type(3),html.ss-flat #nav-spectrum-item rect:nth-of-type(3){fill:var(--neu)}
+html.ss-flat #ss-spectrum-btn rect:nth-of-type(4),html.ss-flat #nav-spectrum-item rect:nth-of-type(4){fill:var(--cau)}
+html.ss-flat #ss-spectrum-btn rect:nth-of-type(5),html.ss-flat #nav-spectrum-item rect:nth-of-type(5){fill:var(--neg)}
+/* logo: keep the original SectorScope mark exactly (Bebas Neue, original
+   colour bars), undoing Modern's serif logo */
+html.ss-flat .h-brandmark{height:1.7rem!important}
+html.ss-flat .h-brandmark text{font-family:'Bebas Neue','Barlow Condensed',sans-serif!important;font-size:28px!important;font-weight:400!important;letter-spacing:2.5px!important}
+html.ss-flat .h-brandmark .ss-logo-accent{fill:currentColor!important}
+@media (max-width:680px){html.ss-flat .h-brandmark{height:1.5rem!important}}
+html.ss-flat .h-sub{color:var(--ink-2)!important;font:400 13px/1.3 var(--body)!important}
+html.ss-flat .page-tabs{background:transparent!important;border:0!important;padding:0!important;gap:4px!important}
+html.ss-flat .ptab{min-height:44px;padding:0 16px!important;border-radius:999px!important;border:0!important;background:transparent!important;color:var(--ink-2)!important;font:500 15px/1 var(--body)!important}
+html.ss-flat .ptab:not(.active):hover{background:var(--bg)!important;color:var(--ink)!important}
+html.ss-flat .ptab.active{background:var(--ink)!important;color:#FFFFFF!important;font-weight:500!important}
+/* header buttons = tertiary (no outline) */
+html.ss-flat .icon-btn,html.ss-flat .user-pill{background:var(--surface)!important;border:0!important;color:var(--ink)!important;min-height:44px;min-width:44px;border-radius:10px!important}
+html.ss-flat .user-pill{border-radius:999px!important;padding:0 10px 0 4px}
+html.ss-flat .icon-btn:hover,html.ss-flat .user-pill:hover{background:var(--bg)!important}
+html.ss-flat .auth-btn{background:var(--accent)!important;color:#FFFFFF!important;border:0!important;border-radius:10px!important;min-height:44px;font:600 15px/1 var(--body)!important;padding:0 16px!important}
+html.ss-flat .user-avatar-placeholder,html.ss-flat .plus-badge{background:var(--accent-tint)!important;color:var(--accent)!important}
+html.ss-flat #live-chip{background:var(--pos-t)!important;color:var(--pos-i)!important;border:0!important;border-radius:999px!important;font:600 12px/1 var(--body)!important;padding:6px 10px!important}
+html.ss-flat .user-menu,html.ss-flat .nav-menu{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:6px!important}
+html.ss-flat .user-menu-item,html.ss-flat .nav-menu-item{min-height:44px;border-radius:10px!important;display:flex;align-items:center;gap:10px;color:var(--ink)!important;font:500 15px/1.2 var(--body)!important}
+html.ss-flat .user-menu-item:hover,html.ss-flat .nav-menu-item:hover{background:var(--bg)!important}
+html.ss-flat .nav-menu-item.active{background:var(--ink)!important;color:#FFFFFF!important}
+html.ss-flat .nav-menu-item.active::before{display:none!important}
+
+/* ── 4. Dashboard toolbar: segmented control with a sliding selection ── */
+html.ss-flat .dash-toolbar{max-width:1280px!important;padding:24px 24px 0!important;gap:12px!important}
+html.ss-flat .sort-label{color:var(--ink-2)!important;font:500 13px/1 var(--body)!important}
+html.ss-flat .sort-control{position:relative;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line)!important;border:0!important;border-radius:12px!important;padding:4px!important;gap:0!important}
+html.ss-flat .sort-control::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:9px;background:var(--surface);transition:transform .3s cubic-bezier(.3,1.2,.5,1)}
+html.ss-flat .sort-control:has(.sort-btn:nth-child(2).active)::before{transform:translateX(100%)}
+html.ss-flat .sort-control:has(.sort-btn:nth-child(3).active)::before{transform:translateX(200%)}
+html.ss-flat .sort-btn{position:relative;min-height:40px;padding:0 16px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--ink-2)!important;font:500 14px/1 var(--body)!important;white-space:nowrap}
+html.ss-flat .sort-btn.active{color:var(--ink)!important;font-weight:600!important}
+@supports not selector(:has(*)){html.ss-flat .sort-control::before{display:none}html.ss-flat .sort-btn.active{background:var(--surface)!important}}
+html.ss-flat .ss-view-toggle{background:var(--surface)!important}
+
+/* ── 5. Card grid ── */
+html.ss-flat .dash-grid{max-width:1280px!important;margin:0 auto!important;padding:16px 24px 40px!important;gap:16px!important}
+html.ss-flat .card-face,html.ss-flat .card-face.bvchp,html.ss-flat .card-face.bchp,html.ss-flat .card-face.bneu,html.ss-flat .card-face.bexp,html.ss-flat .card-face.bvexp,html.ss-flat .card-face.bna{background:var(--surface)!important;border:0!important;border-radius:16px!important}
+html.ss-flat .card-face::before,html.ss-flat .card-face::after{display:none!important}
+html.ss-flat .dual-split{background:var(--surface)!important;border:0!important;border-radius:16px!important}
+html.ss-flat .cf{padding:20px 20px 14px!important}
+html.ss-flat .cf-name{font:600 17px/1.15 var(--ss-display)!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+html.ss-flat .cf-price{font:500 15px/1.3 var(--body)!important;color:var(--ink-2)!important;letter-spacing:0!important;margin-top:4px!important}
+html.ss-flat .price-chg{font:600 12px/1 var(--body)!important;letter-spacing:0!important;padding:4px 8px;border-radius:999px}
+html.ss-flat .price-chg.up{background:var(--pos-t);color:var(--pos-i)!important}
+html.ss-flat .price-chg.down{background:var(--neg-t);color:var(--neg-i)!important}
+html.ss-flat .price-chg.flat{background:var(--neu-t);color:var(--neu-i)!important}
+html.ss-flat .div-cap,html.ss-flat .hist-cap{background:var(--cau-t)!important;color:var(--cau-i)!important;border:0!important;border-radius:999px!important;font:600 12px/1 var(--body)!important;padding:4px 8px!important;letter-spacing:0!important}
+html.ss-flat .hist-cap{background:var(--neu-t)!important;color:var(--neu-i)!important}
+
+/* status pills: tint + dark text; the two extremes use the strong colour */
+html.ss-flat .bpill{background:var(--neu-t)!important;color:var(--neu-i)!important;border:0!important;border-radius:999px!important;font:600 12px/1 var(--body)!important;padding:5px 10px!important}
+html.ss-flat .bpill[style*="--vchp-c"]{background:var(--pos)!important;color:#FFFFFF!important}
+html.ss-flat .bpill[style*="--chp-c"]{background:var(--pos-t)!important;color:var(--pos-i)!important}
+html.ss-flat .bpill[style*="--exp-c"]{background:var(--cau-t)!important;color:var(--cau-i)!important}
+html.ss-flat .bpill[style*="--vexp-c"]{background:var(--neg)!important;color:#FFFFFF!important}
+html.ss-flat .pill-row>span:not(.bpill){font:500 12px/1 var(--body)!important;color:var(--ink-2)!important}
+
+/* stat tiles: label, big Sora number, one line of context */
+html.ss-flat .tiles{gap:8px!important;margin-top:12px!important}
+html.ss-flat .tile{background:var(--bg)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;gap:2px!important}
+html.ss-flat .tlbl{font:500 13px/1.2 var(--body)!important;color:var(--ink-2)!important}
+html.ss-flat .tval{font:600 26px/1.15 var(--ss-display)!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+html.ss-flat .tpct,html.ss-flat .eps-pct{font:400 12px/1.4 var(--body)!important;color:var(--ink-2)!important}
+/* the valuation tile carries the band as a coloured line across its top;
+   the tile stays grey and the number takes the band's dark text colour */
+html.ss-flat .tile[style*="-tl"]{background:var(--bg)!important;position:relative;overflow:hidden}
+html.ss-flat .tile[style*="-tl"]::before{content:"";position:absolute;left:0;right:0;top:0;height:5px}
+html.ss-flat .tile[style*="--vchp-tl"]::before{background:var(--pos)}
+html.ss-flat .tile[style*="--chp-tl"]::before{background:#6FB8AD}
+html.ss-flat .tile[style*="--neu-tl"]::before{background:var(--neu)}
+html.ss-flat .tile[style*="--exp-tl"]::before{background:var(--cau)}
+html.ss-flat .tile[style*="--vexp-tl"]::before{background:var(--neg)}
+html.ss-flat .tile[style*="--vchp-tl"] .tval,html.ss-flat .tile[style*="--chp-tl"] .tval{color:var(--pos-i)!important}
+html.ss-flat .tile[style*="--exp-tl"] .tval{color:var(--cau-i)!important}
+html.ss-flat .tile[style*="--vexp-tl"] .tval{color:var(--neg-i)!important}
+html.ss-flat .eps-pill{background:var(--neu-t)!important;color:var(--neu-i)!important;border:0!important;border-radius:999px!important;font:600 12px/1 var(--body)!important;padding:4px 8px!important;letter-spacing:0!important}
+html.ss-flat .eps-pill.rising{background:var(--pos-t)!important;color:var(--pos-i)!important}
+html.ss-flat .eps-pill.falling{background:var(--neg-t)!important;color:var(--neg-i)!important}
+html.ss-flat .eps-pill.mixed{background:var(--cau-t)!important;color:var(--cau-i)!important}
+
+/* chart: flat, one ink line, EPS as a quiet dashed line, no frame */
+html.ss-flat .cf-chart{background:transparent!important;border:0!important;border-radius:0!important;margin-top:12px!important}
+html.ss-flat .cf-chart::before,html.ss-flat .cf-chart::after{display:none!important}
+html.ss-flat .cf-chart svg path:nth-of-type(1){fill:var(--accent-tint)!important;opacity:1!important}
+html.ss-flat .cf-chart svg path:nth-of-type(2){stroke:var(--ink)!important;stroke-width:1.6!important}
+html.ss-flat .cf-chart svg path:nth-of-type(3){stroke:var(--ink-2)!important;stroke-dasharray:3 3;opacity:.8!important}
+html.ss-flat .chart-legend{background:transparent!important;font:500 12px/1 var(--body)!important;color:var(--ink-2)!important}
+html.ss-flat .cl-item:nth-child(1) .cl-line{background:var(--ink)!important}
+html.ss-flat .cl-item:nth-child(2) .cl-line{background:repeating-linear-gradient(90deg,var(--ink-2) 0 3px,transparent 3px 6px)!important}
+html.ss-flat .cf-chart-hint{background:var(--surface)!important;color:var(--ink-2)!important;border:0!important;border-radius:999px!important;font:500 12px/1 var(--body)!important}
+
+/* footer: price-action line quiet, Set alert = secondary button */
+html.ss-flat .cf-foot{margin-top:10px!important;gap:8px}
+html.ss-flat .set-alert-btn{min-height:44px;background:var(--accent-tint)!important;color:var(--accent)!important;border:0!important;border-radius:10px!important;font:600 14px/1 var(--body)!important;padding:0 14px!important}
+html.ss-flat .set-alert-btn:hover{background:var(--accent)!important;color:#FFFFFF!important}
+html.ss-flat .s-card:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important;border-radius:16px}
+
+html.ss-flat .pa-line{min-height:44px;background:var(--bg)!important;border:0!important;border-radius:10px!important;font:500 13px/1 var(--body)!important;color:var(--ink)!important;padding:0 12px!important;letter-spacing:0!important}
+html.ss-flat .pa-line-pos{color:var(--ink-2)!important}
+html.ss-flat .pa-line:hover{background:var(--line)!important}
+/* skeletons: tonal, no shimmer glow */
+html.ss-flat .sk{background:var(--bg)!important}
+html.ss-flat .retry-btn{background:var(--accent-tint)!important;color:var(--accent)!important;border:0!important;border-radius:10px!important;min-height:44px}
+
+/* ── 6. Phone: logo + avatar header, bottom tab bar, single column ── */
+.ss-tabbar{display:none}
+@media (max-width:680px){
+  html.ss-flat header{padding:8px 16px!important}
+  html.ss-flat .h-sub,html.ss-flat #live-chip,html.ss-flat #ss-spectrum-btn,html.ss-flat #nav-burger{display:none!important}
+  html.ss-flat .user-name{display:none!important}
+  html.ss-flat .nav-menu{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:70vh;overflow:auto;z-index:310}
+  html.ss-flat .ss-tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:300;background:var(--surface);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  html.ss-flat .ss-tabbar button{min-height:56px;border:0;background:transparent;color:var(--ink-2);font:500 12px/1.2 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;cursor:pointer;padding:0}
+  html.ss-flat .ss-tabbar button span{text-align:center;line-height:1.1;max-width:100%}
+  html.ss-flat .ss-tabbar button[aria-current="page"],html.ss-flat .ss-tabbar button.on{color:var(--ink)}
+  html.ss-flat .ss-tabbar button[aria-current="page"] svg,html.ss-flat .ss-tabbar button.on svg{background:var(--ink);color:#FFFFFF;border-radius:999px;padding:4px 14px;box-sizing:content-box}
+  html.ss-flat body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  html.ss-flat .dash-toolbar{padding:16px 16px 0!important;justify-content:stretch!important}
+  html.ss-flat .sort-control{flex:1}
+  html.ss-flat .dash-grid{grid-template-columns:minmax(0,1fr)!important;padding:12px 16px 24px!important;gap:12px!important}
+}
+@media (prefers-reduced-motion:reduce){html.ss-flat .sort-control::before{transition:none}}
+
+/* ════════ FLAT_V1 · part 2 — every other page and overlay ════════ */
+
+/* sentence case and plain tracking everywhere (logo and big numbers keep their own) */
+html.ss-flat body *{text-transform:none!important;letter-spacing:0!important}
+html.ss-flat ::selection{background:var(--accent-tint)}
+html.ss-flat input[type=checkbox],html.ss-flat input[type=radio],html.ss-flat input[type=range]{accent-color:var(--accent)}
+html.ss-flat.ss-plain .tile[style*="-tl"]::before{display:none}
+html.ss-flat.ss-plain .tile[style*="-tl"] .tval{color:var(--ink)!important}
+
+/* titles: Sora 600, 34 page / 22 section / 17 card */
+html.ss-flat .page-hero-ttl,html.ss-flat .pp-hero-title,html.ss-flat .pp-member-title,html.ss-flat .tl-title{font:600 34px/1.15 var(--ss-display)!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+html.ss-flat .sd-title,html.ss-flat .cm-title,html.ss-flat .adv-title,html.ss-flat .ma-title,html.ss-flat .pp-title,html.ss-flat .ct-title,html.ss-flat .da-title,html.ss-flat .sd-section-title,html.ss-flat .hp-sec-h,html.ss-flat .vd-ttl,html.ss-flat .lk-ttl,html.ss-flat .sl-ttl,html.ss-flat .arsum-pane h3{font:600 22px/1.15 var(--ss-display)!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+html.ss-flat .hp-card-ttl,html.ss-flat .bt-card-title,html.ss-flat .sd-shp-title,html.ss-flat .ai-summary-title,html.ss-flat .pp-feat-title,html.ss-flat .sm-mv-ttl,html.ss-flat .tl-gate-title,html.ss-flat .ab-gate-ttl,html.ss-flat .cm-paywall-title,html.ss-flat .sd-cons-gate-title,html.ss-flat .sd-med-head,html.ss-flat .pp-manage-title,html.ss-flat .ppm-ai-title,html.ss-flat .ppm-notif-ttl,html.ss-flat .hp-toc-ttl,html.ss-flat .pp-hero-eyebrow{font:600 17px/1.15 var(--ss-display)!important;color:var(--ink)!important}
+html.ss-flat .page-hero-sub,html.ss-flat .pp-hero-sub{font:400 15px/1.5 var(--body)!important;color:var(--ink-2)!important}
+html.ss-flat .sd-section-title{border:0!important;padding-bottom:0!important}
+
+/* panels: white tiles on the grey page, no borders */
+html.ss-flat .page-hero,html.ss-flat .bt-card,html.ss-flat .hp-card,html.ss-flat .hp-toc,html.ss-flat .hp-ov-section,html.ss-flat .hp-2sig-panel,html.ss-flat .adm-card,html.ss-flat .adm-tile,html.ss-flat .vd-card,html.ss-flat .tl-gate-card,html.ss-flat .cm-paywall-card,html.ss-flat .arsum-slot,html.ss-flat .ma-item,html.ss-flat .sd-stat,html.ss-flat .sd-med-block,html.ss-flat .sd-drv,html.ss-flat .sd-cons-wrap,html.ss-flat .ai-summary-wrap,html.ss-flat .bt-stat,html.ss-flat .pj-result,html.ss-flat .pj-result-blk,html.ss-flat .sm-mv-card,html.ss-flat .tl-canvas-wrap,html.ss-flat .ar-card,html.ss-flat #ss-tx-card,html.ss-flat .pwa-ios-card,html.ss-flat .lk-card,html.ss-flat .sl-card,html.ss-flat .arsum-pane,html.ss-flat .pp-feature,html.ss-flat .ppm-card,html.ss-flat .sd-qtbl-wrap,html.ss-flat .cb-eps-panel{background:var(--surface)!important;border:0!important;border-radius:16px!important}
+html.ss-flat .page-hero{padding:24px!important}
+html.ss-flat #sector-detail,html.ss-flat #my-alerts-overlay,html.ss-flat #plus-pane,html.ss-flat #adv-pane,html.ss-flat #chart-modal,html.ss-flat .arsum-ovl{background:var(--bg)!important}
+html.ss-flat .sd-header,html.ss-flat .ma-header,html.ss-flat .pp-header,html.ss-flat .adv-header,html.ss-flat .cm-header{background:var(--surface)!important;border-bottom:1px solid var(--line)!important}
+html.ss-flat .sd-color-bar{display:none!important}
+/* help callouts: tonal tint instead of a side stripe */
+html.ss-flat .hp-card.info,html.ss-flat .hp-card.tip,html.ss-flat .hp-card.warn,html.ss-flat .ai-verdict,html.ss-flat .tx-flag{border-left:0!important;border-radius:16px!important}
+html.ss-flat .hp-card.info{background:var(--accent-tint)!important}
+html.ss-flat .hp-card.tip{background:var(--pos-t)!important;color:var(--pos-i)}
+html.ss-flat .hp-card.warn{background:var(--cau-t)!important;color:var(--cau-i)}
+html.ss-flat .hp-shade-row{border-left:0!important}
+
+/* buttons: primary / secondary / tertiary / danger, no outlines, 44px */
+html.ss-flat .pp-btn-primary,html.ss-flat .bt-run,html.ss-flat .ai-generate-btn,html.ss-flat .ct-send-btn,html.ss-flat .adv-btn-apply,html.ss-flat .ab-set-btn,html.ss-flat .tl-gate-btn,html.ss-flat .ab-gate-btn,html.ss-flat .ai-gate-btn,html.ss-flat .cm-paywall-btn,html.ss-flat .sd-cons-gate-btn{background:var(--accent)!important;color:#FFFFFF!important;border:0!important;border-radius:10px!important;min-height:44px;padding:0 18px!important;font:600 15px/1 var(--body)!important;background-image:none!important}
+html.ss-flat .pp-btn-secondary,html.ss-flat .ai-regenerate-btn,html.ss-flat .ai-share-btn,html.ss-flat .cm-readings-btn,html.ss-flat .sd-ar-btn,html.ss-flat .adm-btn,html.ss-flat .lk-alt{background:var(--accent-tint)!important;color:var(--accent)!important;border:0!important;border-radius:10px!important;min-height:44px;padding:0 16px!important;font:600 15px/1 var(--body)!important}
+html.ss-flat .adv-btn-reset,html.ss-flat .ct-dismiss-btn,html.ss-flat .da-cancel-btn,html.ss-flat .sd-close,html.ss-flat .cm-icon-btn{background:var(--surface)!important;color:var(--ink)!important;border:0!important;border-radius:10px!important;min-height:44px;min-width:44px;font:500 15px/1 var(--body)!important}
+html.ss-flat .sd-header .sd-close,html.ss-flat .ma-header .sd-close,html.ss-flat .pp-header .sd-close,html.ss-flat .adv-header .sd-close,html.ss-flat .cm-header .cm-icon-btn{background:var(--bg)!important}
+html.ss-flat .pp-btn-danger,html.ss-flat .da-delete-btn{background:var(--neg)!important;color:#FFFFFF!important;border:0!important;border-radius:10px!important;min-height:44px;font:600 15px/1 var(--body)!important}
+html.ss-flat .pp-btn-primary:hover,html.ss-flat .bt-run:hover,html.ss-flat .ai-generate-btn:hover,html.ss-flat .ct-send-btn:hover,html.ss-flat .adv-btn-apply:hover{background:#1C34B0!important}
+html.ss-flat button:disabled{opacity:.45}
+
+/* inputs: tonal wells, no borders */
+html.ss-flat input[type=text],html.ss-flat input[type=email],html.ss-flat input[type=number],html.ss-flat input[type=date],html.ss-flat input[type=search],html.ss-flat select,html.ss-flat textarea,html.ss-flat .bt-select,html.ss-flat .bt-date-inp,html.ss-flat .cm-date-input,html.ss-flat .cm-range-sel,html.ss-flat .adv-input,html.ss-flat .ct-input,html.ss-flat .ct-textarea,html.ss-flat .da-input{background:var(--bg)!important;border:0!important;border-radius:10px!important;min-height:44px;color:var(--ink)!important;font:400 15px/1.3 var(--body)!important;padding:0 12px!important}
+html.ss-flat textarea,html.ss-flat .ct-textarea{padding:10px 12px!important}
+html.ss-flat #page-tl .tl-dates input{background:var(--surface)!important}
+
+/* segmented controls: grey track, white selected segment (a sliding indicator is added by script) */
+html.ss-flat .cm-seg,html.ss-flat .tl-seg,html.ss-flat .adv-seg,html.ss-flat .sd-shp-seg,html.ss-flat .cm-viewtabs,html.ss-flat .pj-mode-tabs,html.ss-flat .hp-spec-seg,html.ss-flat :is(div,nav):has(>.sd-drv-pill){position:relative;display:inline-flex!important;flex-wrap:wrap;gap:0!important;background:var(--line)!important;border:0!important;border-radius:12px!important;padding:4px!important}
+html.ss-flat :is(.cm-seg,.tl-seg,.adv-seg,.sd-shp-seg,.cm-viewtabs,.hp-spec-seg)>button,html.ss-flat .pj-mode-btn,html.ss-flat .sd-drv-pill{position:relative;z-index:1;min-height:36px;padding:0 14px!important;border:0!important;border-left:0!important;border-radius:9px!important;background:transparent!important;color:var(--ink-2)!important;font:500 14px/1 var(--body)!important;background-image:none!important}
+html.ss-flat :is(.cm-seg,.adv-seg,.sd-shp-seg,.cm-viewtabs)>button.on,html.ss-flat .tl-seg>button.active,html.ss-flat .pj-mode-btn.active,html.ss-flat .sd-drv-pill.on{background:var(--surface)!important;color:var(--ink)!important;font-weight:600!important}
+html.ss-flat .ss-ind-on>button.on,html.ss-flat .ss-ind-on>button.active,html.ss-flat .ss-ind-on>.sd-drv-pill.on,html.ss-flat .ss-ind-on>.ptab.active,html.ss-flat .ss-ind-on>.sort-btn.active{background:transparent!important}
+html.ss-flat .ss-seg-ind{position:absolute;left:0;top:0;border-radius:9px;background:var(--surface);pointer-events:none;z-index:0}
+html.ss-flat .page-tabs .ss-seg-ind{background:var(--ink);border-radius:999px}
+html.ss-flat .page-tabs{position:relative}
+html.ss-flat .page-tabs>.ptab{position:relative;z-index:1;transition:color .2s}
+html.ss-flat .sort-control.ss-ind-on::before{display:none}
+
+/* tables: no outer border, hairlines between rows, quiet headers */
+html.ss-flat :is(.adm-tbl,.bt-tbl,.pj-mtx,.ppm-tbl,.sd-cons-table table,.sd-drv-tbl,.sd-q-tbl,.sd-qtbl,.sd-shp-tbl,.sd-sm-tbl,.sm-mv-tbl,.tx-xtbl){border:0!important;border-collapse:collapse}
+html.ss-flat :is(.adm-tbl,.bt-tbl,.pj-mtx,.ppm-tbl,.sd-cons-table,.sd-drv-tbl,.sd-q-tbl,.sd-qtbl,.sd-shp-tbl,.sd-sm-tbl,.sm-mv-tbl,.tx-xtbl) thead th{background:var(--surface)!important;color:var(--ink-2)!important;font:500 13px/1.3 var(--body)!important;border:0!important;border-bottom:1px solid var(--line)!important}
+html.ss-flat :is(.adm-tbl,.bt-tbl,.pj-mtx,.ppm-tbl,.sd-cons-table,.sd-drv-tbl,.sd-q-tbl,.sd-qtbl,.sd-shp-tbl,.sd-sm-tbl,.sm-mv-tbl,.tx-xtbl) td{border-left:0!important;border-right:0!important;border-top:0!important;border-bottom:1px solid var(--line)!important}
+html.ss-flat :is(.bt-tbl,.ppm-tbl,.sd-cons-table,.sd-shp-tbl,.adm-tbl) tbody tr:hover td{background:var(--bg)}
+html.ss-flat .bt-tbl .th-group{border-left:0!important}
+
+/* pills and badges */
+html.ss-flat .plus-tag,html.ss-flat .pp-plus-badge,html.ss-flat .pp-member-badge,html.ss-flat .ct-badge,html.ss-flat .da-badge,html.ss-flat .tl-pills .tl-pill{background:var(--accent-tint)!important;color:var(--accent)!important;border:0!important;border-radius:999px!important;font:600 12px/1 var(--body)!important;padding:4px 8px!important}
+html.ss-flat .da-badge{background:var(--neg-t)!important;color:var(--neg-i)!important}
+html.ss-flat .tl-legend>*{border-radius:999px!important}
+
+/* detail page bits */
+html.ss-flat .sd-med-bar-wrap{background:var(--bg)!important;border-radius:999px!important;border:0!important}
+html.ss-flat .sd-med-bar{background:var(--ink-2)!important;border-radius:999px!important}
+html.ss-flat .sd-med-row{border-color:var(--line)!important}
+html.ss-flat .sd-stat-val,html.ss-flat .bt-stat-val,html.ss-flat .adm-tile-num,html.ss-flat .pj-result-price,html.ss-flat .sd-med-num{font-family:var(--ss-display)!important;font-weight:600!important;letter-spacing:-.02em!important}
+html.ss-flat .sd-stat-lbl,html.ss-flat .bt-stat-lbl,html.ss-flat .adm-tile-lbl,html.ss-flat .pj-result-lbl,html.ss-flat .sd-stat-sub{color:var(--ink-2)!important;font:500 13px/1.3 var(--body)!important}
+
+/* motion helpers (the script does the moving; these keep it calm) */
+html.ss-flat .s-card{transition:translate .2s ease}
+html.ss-flat .s-card:hover{translate:0 -3px}
+html.ss-flat button,html.ss-flat .pa-line,html.ss-flat a.pp-btn-primary{transition:transform .12s ease,background-color .15s ease,color .15s ease}
+html.ss-flat button:active:not(:disabled){transform:scale(.97)}
+html.ss-flat .s-card button:active{transform:scale(.97)}
+html.ss-flat .sk{animation:ssFlatPulse 1.2s ease-in-out infinite}
+html.ss-flat .sd-cons-state,html.ss-flat .tl-loading,html.ss-flat .ma-loading,html.ss-flat .sd-ar-status{animation:ssFlatPulse 1.4s ease-in-out infinite}
+@keyframes ssFlatPulse{0%,100%{opacity:1}50%{opacity:.45}}
+html.ss-flat .ss-tabbar button svg{transition:background-color .25s ease,color .25s ease,padding .25s ease}
+html.ss-flat .ss-scroll-bar{position:fixed;left:0;right:0;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:250;pointer-events:none}
+html.ss-flat .ss-bars rect{transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){
+  html.ss-flat .s-card:hover{translate:none}
+  html.ss-flat button:active:not(:disabled){transform:none}
+  html.ss-flat .sk,html.ss-flat .sd-cons-state,html.ss-flat .tl-loading,html.ss-flat .ma-loading,html.ss-flat .sd-ar-status{animation:none}
+  html.ss-flat .ss-scroll-bar{display:none}
+}
+/* advanced settings blend bars and Plus hero word: flat blues instead of purple/cyan gradients */
+html.ss-flat #adv-pane :is([style*="#6366f1"],[style*="rgb(99, 102, 241)"]){background:var(--accent)!important}
+html.ss-flat #adv-pane :is([style*="#8b5cf6"],[style*="rgb(139, 92, 246)"]){background:#7488E6!important}
+html.ss-flat #adv-pane :is([style*="#06b6d4"],[style*="rgb(6, 182, 212)"]){background:#B9C3F2!important}
+html.ss-flat .pp-hero-title .pp-word{background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
+html.ss-flat .adv-warn{background:var(--cau-t)!important;border:0!important;border-radius:16px!important;color:var(--cau-i)}
+html.ss-flat .adv-warn svg{color:var(--cau-i)!important}
+html.ss-flat .adv-sl-handle{background:var(--ink)!important;border-color:var(--surface)!important}
+/* Plus feature list: keep the name and its description on one flowing line */
+html.ss-flat .pp-price-feats li{display:block!important;position:relative;padding-left:20px!important;line-height:1.5;color:var(--ink-2)}
+html.ss-flat .pp-price-feats li::before{position:absolute;left:0;top:0;color:var(--accent)!important}
+html.ss-flat .pp-price-feats li strong{color:var(--ink);font-weight:600}
+
+</style>
 </head>
 <body>
 <header>
@@ -2624,6 +2923,14 @@ html.ss-modern body .sl-link{font-family:var(--body);font-size:13px;color:var(--
     </div>
   </div>
 </header>
+<!-- FLAT_V1: phone tab bar. Hidden unless html.ss-flat at <=680px. -->
+<nav class="ss-tabbar" id="ss-tabbar" aria-label="Main">
+  <button type="button" data-page="dashboard" onclick="navGo('dashboard')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></button>
+  <button type="button" data-page="timeline" onclick="navGo('timeline')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Timeline</span></button>
+  <button type="button" data-page="smartmoney" onclick="navGo('smartmoney')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg><span>Smart money</span></button>
+  <button type="button" data-page="backtest" onclick="navGo('backtest')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Backtest</span></button>
+  <button type="button" id="ss-tabbar-more" aria-haspopup="true" onclick="toggleNavMenu(event)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>More</span></button>
+</nav>
 
 <div id="page-dashboard">
   <div class="dash-toolbar" role="toolbar" aria-label="Dashboard controls">
@@ -12972,17 +13279,24 @@ function toggleTheme(){
    Saved per device in localStorage 'ss_style'; applied pre-paint in <head>.
    Menu labels name the style you switch TO, like the theme row. */
 function ssSyncStyleLabels(){
-  var clean=ssIsModern();
-  var t=clean?'Classic look':'Modern look';
+  var t=ssIsFlat()?'Classic look':(ssIsModern()?'Flat look':'Modern look');
   var a=document.getElementById('style-menu-label'); if(a) a.textContent=t;
   var b=document.getElementById('nav-style-label');  if(b) b.textContent=t;
 }
-function toggleStyle(){ ssSetLook(ssIsModern()?'classic':'modern'); }
+function toggleStyle(){ ssSetLook(ssIsFlat()?'classic':(ssIsModern()?'flat':'modern')); }
 /* LOOKS_V1 — switch look and redraw everything that bakes colours or fonts in. */
 function ssSetLook(look){
-  var clean=(look==='modern');
-  document.documentElement.classList.toggle('ss-modern',clean);
-  try{ localStorage.setItem('ss_style', clean?'modern':'classic'); }catch(e){}
+  var flat=(look==='flat');
+  var clean=(look==='modern'||flat);
+  var _hc=document.documentElement.classList;
+  _hc.toggle('ss-modern',clean);
+  _hc.toggle('ss-flat',flat);
+  /* FLAT_V1: Flat is light-only; leaving it restores the saved light/dark choice. */
+  if(flat) _hc.add('light');
+  else { var _th=null; try{ _th=localStorage.getItem('theme'); }catch(e){} _hc.toggle('light',_th!=='dark'); }
+  try{ localStorage.setItem('ss_style', flat?'flat':(clean?'modern':'classic')); }catch(e){}
+  if(flat){ if(window.ssFlatLoadMotion) ssFlatLoadMotion(); if(window.ssFlatSyncSegs) setTimeout(ssFlatSyncSegs,60); }
+  else { document.querySelectorAll('.ss-seg-ind').forEach(function(n){ n.remove(); }); document.querySelectorAll('.ss-ind-on').forEach(function(n){ n.classList.remove('ss-ind-on'); }); }
   if(clean){ try{ localStorage.setItem('ss_lookprompt','never'); }catch(e){} var lp=document.getElementById('ss-look-prompt'); if(lp) lp.style.display='none'; }
   ssApplySectorColours();
   try{ if(typeof smRender==='function' && document.getElementById('page-sm') && document.getElementById('page-sm').style.display!=='none') smRender(); }catch(e){}
@@ -16213,6 +16527,210 @@ ssSyncViewUI();
     }
   });
 })();
+</script>
+<script>
+/* FLAT_V1 — Flat look behaviour (visual only; nothing here changes data or logic).
+   Animations use Motion (motion.dev), self-hosted at /assets/vendor/motion-flat.min.js
+   and loaded only while the Flat look is on. Every effect is skipped when the
+   phone or computer asks for reduced motion.
+
+   Borrowed ideas, rebuilt in plain JS:
+   - Number ticker (Magic UI)            -> stat numbers count up
+   - Blur fade + stagger (Magic UI)      -> pages, overlays and table rows fade in
+   - Sliding tabs (Motion Primitives)    -> nav pills and segmented controls
+   - Line draw-in (Anime.js style)       -> card sparklines wipe in; bars grow
+   - Scroll progress (Magic UI)          -> thin accent bar on long reading screens */
+(function(){
+  var reduce=false;
+  try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  function on(){ return ssIsFlat() && !reduce; }
+  function M(){ return window.Motion||null; }
+
+  /* ── load Motion once, only for Flat ── */
+  var motionReq=false;
+  window.ssFlatLoadMotion=function(){
+    if(motionReq||window.Motion||!ssIsFlat()) return; motionReq=true;
+    var s=document.createElement('script'); s.src='/assets/vendor/motion-flat.min.js'; s.async=true;
+    s.onload=function(){ syncSegs(); }; document.head.appendChild(s);
+  };
+  ssFlatLoadMotion();
+
+  /* ── number ticker ── */
+  var NUM_SEL='.tval,.sd-stat-val,.bt-stat-val,.adm-tile-num,.pj-result-price,.sd-med-num,.sd-drv-big';
+  var NUM_RE=/^([^\d-]*?)(-?[\d,]+(?:\.\d+)?)([^\d]*)$/;
+  function countUp(el){
+    if(el.dataset.ssCounted) return; el.dataset.ssCounted='1';
+    if(el.children.length) return;
+    var txt=(el.textContent||'').trim(), m=txt.match(NUM_RE); if(!m) return;
+    var dec=(m[2].split('.')[1]||'').length, grouped=m[2].indexOf(',')>=0;
+    var target=parseFloat(m[2].replace(/,/g,'')); if(!isFinite(target)) return;
+    function fmt(v){ return m[1]+(grouped?v.toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec))+m[3]; }
+    var mo=M();
+    if(mo){ mo.animate(0,target,{duration:.8,ease:[.22,1,.36,1],onUpdate:function(v){ if(el.isConnected) el.textContent=fmt(v); },onComplete:function(){ if(el.isConnected) el.textContent=txt; }}); }
+    else{
+      var t0=null; (function step(ts){ if(!el.isConnected) return; if(t0===null) t0=ts;
+        var p=Math.min((ts-t0)/700,1), e=1-Math.pow(1-p,3); el.textContent=p<1?fmt(target*e):txt; if(p<1) requestAnimationFrame(step); })(performance.now());
+    }
+  }
+
+  /* ── reveal helpers ── */
+  function fadeIn(els,opts){
+    var mo=M(); if(!mo||!els.length) return;
+    opts=opts||{};
+    mo.animate(els,{opacity:[0,1],y:[opts.y||10,0],filter:opts.blur?['blur(4px)','blur(0px)']:undefined},
+      {duration:opts.d||.4,ease:[.22,1,.36,1],delay:mo.stagger(opts.gap||.04,{startDelay:opts.start||0})});
+  }
+  function drawSpark(svg){
+    var mo=M(); if(!mo) return;
+    mo.animate(svg,{clipPath:['inset(0 100% 0 0)','inset(0 0% 0 0)']},{duration:.9,ease:[.33,1,.68,1]});
+  }
+  function growBars(root){
+    var mo=M(); if(!mo) return;
+    var pos=root.querySelectorAll('.ss-bars rect.ss-pos'), neg=root.querySelectorAll('.ss-bars rect.ss-neg');
+    pos.forEach(function(r){ r.style.transformOrigin='50% 100%'; });
+    neg.forEach(function(r){ r.style.transformOrigin='50% 0%'; });
+    var all=Array.prototype.slice.call(root.querySelectorAll('.ss-bars rect.ss-pos,.ss-bars rect.ss-neg'));
+    if(all.length) mo.animate(all,{scaleY:[0,1]},{duration:.5,ease:[.22,1,.36,1],delay:mo.stagger(.03)});
+    var meds=root.querySelectorAll('.sd-med-bar');
+    meds.forEach(function(b){ b.style.transformOrigin='0 50%'; });
+    if(meds.length) mo.animate(meds,{scaleX:[0,1]},{duration:.6,ease:[.22,1,.36,1],delay:mo.stagger(.06)});
+  }
+  function rows(root){
+    var trs=root.querySelectorAll('table tbody tr');
+    if(trs.length) fadeIn(Array.prototype.slice.call(trs,0,25),{y:6,gap:.02,d:.3});
+  }
+
+  /* ── dashboard cards: numbers tick, sparkline wipes in (once per card) ── */
+  function onCard(card){
+    if(!on()||card.dataset.rendered!=='1'||card.dataset.ssAnim==='1') return;
+    card.dataset.ssAnim='1';
+    var face=card.querySelector('.card-face:not(.card-back)'); if(!face) return;
+    face.querySelectorAll('.tval').forEach(countUp);
+    var svg=face.querySelector('.cf-chart svg'); if(svg) drawSpark(svg);
+  }
+  var grid=document.getElementById('grid');
+  if(grid&&window.MutationObserver){
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){ var c=m.target.closest?m.target.closest('.s-card'):null; if(c) onCard(c); });
+    }).observe(grid,{childList:true,subtree:true});
+  }
+
+  /* ── anything new elsewhere: numbers, bars, table rows ── */
+  var pending=new Set(), queued=false;
+  function flush(){
+    queued=false; if(!on()){ pending.clear(); return; }
+    pending.forEach(function(n){
+      if(!n.isConnected||(grid&&grid.contains(n))) return;
+      if(n.matches&&n.matches(NUM_SEL)) countUp(n);
+      n.querySelectorAll&&n.querySelectorAll(NUM_SEL).forEach(countUp);
+      if(n.querySelector&&(n.querySelector('.ss-bars')||n.querySelector('.sd-med-bar'))) growBars(n);
+      if(n.querySelector&&n.querySelector('table tbody tr')) rows(n);
+    });
+    pending.clear(); syncSegs();
+  }
+  if(window.MutationObserver){
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1&&!n.classList.contains('ss-seg-ind')&&!n.classList.contains('ss-scroll-bar')) pending.add(n); }); });
+      if(pending.size&&!queued){ queued=true; requestAnimationFrame(flush); }
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+
+  /* ── pages and overlays fade in when they open ── */
+  function watchShow(el,isOpen,targets){
+    if(!el||!window.MutationObserver) return;
+    var was=isOpen(el);
+    new MutationObserver(function(){
+      var now=isOpen(el);
+      if(now&&!was&&on()) requestAnimationFrame(function(){ fadeIn(targets(el),{blur:true,gap:.05,y:12}); });
+      was=now;
+    }).observe(el,{attributes:true,attributeFilter:['style','class']});
+  }
+  function kids(sel,max){ return function(el){ var r=[]; var box=sel?el.querySelector(sel):el; if(!box) return r;
+    for(var i=0;i<box.children.length&&r.length<(max||8);i++){ var c=box.children[i]; if(c.offsetParent!==null||getComputedStyle(c).position==='fixed') r.push(c); } return r; }; }
+  ['page-dashboard','page-sm','page-bt','page-pj','page-tl','page-vd','page-admin','page-help'].forEach(function(id){
+    watchShow(document.getElementById(id),function(e){ return e.style.display!=='none'; },kids(null,8));
+  });
+  watchShow(document.getElementById('sector-detail'),function(e){ return e.classList.contains('open'); },kids('#sd-body',10));
+  watchShow(document.getElementById('plus-pane'),function(e){ return e.classList.contains('open'); },kids('.pp-body-inner',10));
+  watchShow(document.getElementById('adv-pane'),function(e){ return e.classList.contains('open'); },kids('.adv-inner',10));
+  watchShow(document.getElementById('my-alerts-overlay'),function(e){ return e.classList.contains('open'); },kids('#ma-body',10));
+  watchShow(document.getElementById('chart-modal'),function(e){ return e.classList.contains('open'); },function(e){ return Array.prototype.slice.call(e.children,0,6); });
+
+  /* ── sliding selection for nav pills and segmented controls ── */
+  var SEG='.page-tabs,.sort-control,.cm-seg,.tl-seg,.adv-seg,.sd-shp-seg,.cm-viewtabs,.pj-mode-tabs';
+  var ACT=':scope>button.on,:scope>button.active,:scope>.sd-drv-pill.on';
+  var last={};
+  function keyOf(c){ return (c.getAttribute('data-ss-seg')||c.id||'')+'|'+c.className.replace(/\s*ss-ind-on/,''); }
+  function segSync(c){
+    var a=c.querySelector(ACT); var ind=c.querySelector(':scope>.ss-seg-ind');
+    if(!a||!a.offsetWidth){ if(ind&&ind.style.opacity!=='0') ind.style.opacity='0'; return; }
+    if(!ind){ ind=document.createElement('span'); ind.className='ss-seg-ind'; ind.setAttribute('aria-hidden','true'); c.insertBefore(ind,c.firstChild); }
+    if(!c.classList.contains('ss-ind-on')) c.classList.add('ss-ind-on'); if(ind.style.opacity!=='1') ind.style.opacity='1';
+    var x=a.offsetLeft, y=a.offsetTop, w=a.offsetWidth, h=a.offsetHeight, k=keyOf(c), p=last[k], mo=M();
+    if(p&&p.x===x&&p.w===w&&p.y===y&&p.h===h&&ind.style.width) return;
+    ind.style.top=y+'px'; ind.style.height=h+'px';
+    if(mo&&p&&(p.x!==x||p.w!==w)&&!reduce){
+      mo.animate(ind,{x:[p.x,x],width:[p.w+'px',w+'px']},{type:'spring',bounce:.18,duration:.45});
+    } else { ind.style.width=w+'px'; ind.style.transform='translateX('+x+'px)'; }
+    last[k]={x:x,w:w,y:y,h:h};
+  }
+  function syncSegs(){
+    if(!ssIsFlat()) return;
+    document.querySelectorAll(SEG).forEach(segSync);
+    document.querySelectorAll('.sd-drv-pill').forEach(function(b){ var c=b.parentElement; if(c&&!c.hasAttribute('data-ss-seg')) c.setAttribute('data-ss-seg','drv'); });
+    document.querySelectorAll('[data-ss-seg]').forEach(segSync);
+  }
+  window.ssFlatSyncSegs=syncSegs;
+  document.addEventListener('click',function(){ requestAnimationFrame(syncSegs); setTimeout(syncSegs,120); },true);
+  window.addEventListener('resize',function(){ last={}; syncSegs(); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ last={}; syncSegs(); });
+  setTimeout(syncSegs,300);
+
+  /* ── scroll progress on long reading screens ── */
+  var bar=document.createElement('div'); bar.className='ss-scroll-bar'; bar.setAttribute('aria-hidden','true'); document.body.appendChild(bar);
+  function placeBar(){ var h=document.querySelector('header'); bar.style.top=(h?h.getBoundingClientRect().bottom:0)+'px'; }
+  function progress(scroller){
+    var st, sh, ch;
+    if(scroller===window){ st=window.scrollY; sh=document.documentElement.scrollHeight; ch=window.innerHeight; }
+    else { st=scroller.scrollTop; sh=scroller.scrollHeight; ch=scroller.clientHeight; }
+    return sh>ch?Math.min(Math.max(st/(sh-ch),0),1):0;
+  }
+  function activeScroller(){
+    var sd=document.getElementById('sector-detail'); if(sd&&sd.classList.contains('open')) return document.getElementById('sd-body')||sd;
+    var help=document.getElementById('page-help'); if(help&&help.style.display!=='none') return window;
+    return null;
+  }
+  function updBar(){
+    var s=activeScroller();
+    if(!ssIsFlat()||reduce||!s){ bar.style.transform='scaleX(0)'; return; }
+    if(s===window) placeBar(); else bar.style.top=(document.querySelector('#sector-detail .sd-header')||{getBoundingClientRect:function(){return{bottom:0};}}).getBoundingClientRect().bottom+'px';
+    bar.style.transform='scaleX('+progress(s)+')';
+  }
+  window.addEventListener('scroll',updBar,{passive:true});
+  document.addEventListener('scroll',updBar,{passive:true,capture:true});
+  document.addEventListener('click',function(){ setTimeout(updBar,50); },true);
+
+  /* ── phone tab bar mirrors the active header tab ── */
+  var map={'tab-dash':'dashboard','tab-tl':'timeline','tab-sm':'smartmoney','tab-bt':'backtest'};
+  function syncTabbar(){
+    var tb=document.getElementById('ss-tabbar'); if(!tb) return;
+    var active=document.querySelector('.page-tabs .ptab.active');
+    var page=active?map[active.id]:null;
+    tb.querySelectorAll('button[data-page]').forEach(function(b){
+      if(b.dataset.page===page) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    });
+    var more=document.getElementById('ss-tabbar-more');
+    if(more) more.classList.toggle('on',!!active&&!page);
+  }
+  var tabs=document.querySelector('.page-tabs');
+  if(tabs&&window.MutationObserver){
+    new MutationObserver(function(muts){
+      if(muts.some(function(m){ return m.target!==tabs&&m.target.classList&&m.target.classList.contains('ptab'); })){ syncTabbar(); syncSegs(); }
+    }).observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});
+  }
+  syncTabbar();
+})();
+
 </script>
 </body>
 </html>
