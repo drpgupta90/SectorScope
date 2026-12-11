@@ -10998,7 +10998,7 @@ function msTile(s, C){
 }
 /* ════════════════════════════════════════
    RETURNS_VIEW_V1 — trailing returns score
-   score(t) = 1Y + 3Y + 5Y + 10Y total price return, each in %, summed (RETURNS_SUM_V1),
+   score(t) = ( 1Y return + 3Y CAGR + 5Y CAGR + 10Y CAGR ) / 4, in % a year,
    from the index close (price only, no dividends). Each look-back takes the
    last close on or before the same calendar date n years earlier. A point
    exists only once 10 years of closes are available.
@@ -11016,7 +11016,6 @@ function rtYearsBack(t, n){
   if(d.getMonth()!==m) d.setDate(0);   /* 29 Feb → 28 Feb */
   return d.getTime();
 }
-function rtOrd(n){ var t=n%100, u=n%10; return n+((t>10&&t<14)?'th':u===1?'st':u===2?'nd':u===3?'rd':'th'); }
 function rtDay(t){ var d=new Date(t); return d.getDate()+' '+PA_MON[d.getMonth()]+' '+d.getFullYear(); }
 function rtMonth(t){ var d=new Date(t); return PA_MON[d.getMonth()]+' '+d.getFullYear(); }
 function rtBuild(sector){
@@ -11042,7 +11041,7 @@ function rtBuild(sector){
       var tb=rtYearsBack(T[i], n);
       if(tb<T[0]){ out.push(null); return; }
       var q=at(tb);
-      out.push(q>0 ? (P[i]/q-1)*100 : null);   /* total return over n years, % */
+      out.push(q>0 ? (Math.pow(P[i]/q, 1/n)-1)*100 : null);
     });
     return out;
   }
@@ -11051,14 +11050,13 @@ function rtBuild(sector){
     if(rtYearsBack(T[j],10)<T[0]) continue;
     var L=legsAt(j);
     if(L[0]==null||L[1]==null||L[2]==null||L[3]==null) continue;
-    pts.push({d:T[j], v:L[0]+L[1]+L[2]+L[3]});
+    pts.push({d:T[j], v:(L[0]+L[1]+L[2]+L[3])/4});
   }
   var first=T.length?T[0]:null, from=null;
   if(first!=null){ var fd=new Date(first); fd.setFullYear(fd.getFullYear()+10); from=fd.getTime(); }
   c={src:rows, n:rows.length, lastD:lastD, pts:pts, first:first, last:T.length?T[T.length-1]:null,
      scoreFrom:from, legsNow:T.length?legsAt(T.length-1):[null,null,null,null], sorted:null};
   if(pts.length) c.sorted=pts.map(function(x){return x.v;}).sort(function(a,b){return a-b;});
-  c.refs=rtRollingRefs(pts);
   RT_CACHE[sector]=c;
   return c;
 }
@@ -11072,53 +11070,16 @@ function rtQ(sorted, p){
   var i=(p/100)*(sorted.length-1), lo=Math.floor(i), hi=Math.ceil(i);
   return lo===hi?sorted[lo]:sorted[lo]+(i-lo)*(sorted[hi]-sorted[lo]);
 }
-/* RETURNS_ROLLING_V1 — rolling reference, same idea as the P/E median line.
-   At each sampled date T, using only score values up to T:
-     median line = 30% × 3yr + 60% × 5yr + 10% × 10yr median of the score
-                   (ADV.wStd), or 60% × 3yr + 40% × all-time while the score
-                   has < 5 years of history (ADV.wAlt) — the weightedRef blend,
-                   without its >0 guard because the score can be negative.
-     zone cut-offs = ADV.bandPctile percentiles (default 10/30/70/90) of the
-                   score over the trailing 10 years (all of it if shorter).
-   Needs one year of score before the first point, like cmRollingRef. */
-function rtBlend(m3,m5,m10,mAll,full){
-  var n=0,d=0;
-  function add(w,m){ if(!isNaN(m)){ n+=w*m; d+=w; } }
-  if(!full){ var WA=(ADV&&ADV.wAlt)||{w3:0.60,wAll:0.40}; add(WA.w3,m3); add(WA.wAll,mAll); }
-  else { var WS=(ADV&&ADV.wStd)||{w3:0.30,w5:0.60,w10:0.10}; add(WS.w3,m3); add(WS.w5,m5); add(WS.w10,m10); }
-  return d>0?n/d:NaN;
-}
-function rtRollingRefs(pts){
-  var out=[]; if(pts.length<RT_MIN_PTS) return out;
-  var B=(ADV&&ADV.bandPctile)||[10,30,70,90];
-  var stride=Math.max(1, Math.floor(pts.length/400));
-  var h3=0,h5=0,h10=0, t0=pts[0].d;
-  function srt(lo,hi){ var a=[]; for(var k=lo;k<=hi;k++) a.push(pts[k].v); return a.sort(function(x,y){return x-y;}); }
-  for(var i=0;i<pts.length;i++){
-    var T=pts[i].d;
-    while(pts[h3].d <T-3*MS_YEAR)  h3++;
-    while(pts[h5].d <T-5*MS_YEAR)  h5++;
-    while(pts[h10].d<T-10*MS_YEAR) h10++;
-    if((i%stride)!==0 && i!==pts.length-1) continue;
-    if(T-t0<365*MS_DAY) continue;
-    var full=(T-t0)/MS_YEAR>=5;
-    var s3=srt(h3,i), s5=srt(h5,i), s10=srt(h10,i), sAll=full?null:srt(0,i);
-    out.push({d:T, med:rtBlend(rtQ(s3,50), rtQ(s5,50), rtQ(s10,50), sAll?rtQ(sAll,50):NaN, full),
-              cuts:B.map(function(p){ return rtQ(s10,p); }), win:s10});
-  }
-  /* keep only the last window's values (for today's percentile); drop the rest */
-  for(var j=0;j<out.length-1;j++) delete out[j].win;
-  return out;
-}
 function rtStats(sector){
   var b=rtBuild(sector);
-  if(!b.refs || !b.refs.length) return null;
-  var r=b.refs[b.refs.length-1], W=r.win, cur=b.pts[b.pts.length-1].v;
-  var below=0; for(var i=0;i<W.length;i++){ if(W[i]<=cur) below++; else break; }
-  var pct=below/W.length*100;
+  if(b.pts.length<RT_MIN_PTS) return null;
+  var S=b.sorted, cur=b.pts[b.pts.length-1].v;
+  var B=(ADV&&ADV.bandPctile)||[10,30,70,90];
+  var below=0; for(var i=0;i<S.length;i++){ if(S[i]<=cur) below++; else break; }
+  var pct=below/S.length*100;
   var years=(b.pts[b.pts.length-1].d-b.pts[0].d)/MS_YEAR;
-  return {cur:cur, median:r.med, pct:pct, zone:bandOfPctile(pct), cuts:r.cuts,
-          winYears:Math.min(10, years), years:years, short:years<RT_SHORT_YRS,
+  return {cur:cur, median:rtQ(S,50), pct:pct, zone:bandOfPctile(pct),
+          cuts:B.map(function(p){return rtQ(S,p);}), years:years, short:years<RT_SHORT_YRS,
           from:b.pts[0].d, to:b.pts[b.pts.length-1].d, legs:b.legsNow};
 }
 /* Most recent date, more than a year back, when the score was at/below (low side)
@@ -11137,54 +11098,48 @@ function rtZoneRgb(isLight){
   return isLight ? { vchp:'0,150,60', chp:'5,150,105', neu:'180,130,20', exp:'194,65,12', vexp:'185,28,28' }
                  : { vchp:'0,200,83', chp:'105,240,174', neu:'255,215,64', exp:'255,112,67', vexp:'255,23,68' };
 }
-function rtDrawBands(ctx, sector, g, mapY, rng, xPx, xMin, xMax){
-  var b=rtBuild(sector), R=(b.refs||[]).filter(function(r){ return r.d>=xMin && r.d<=xMax; });
-  if(R.length<2) return;
+function rtDrawBands(ctx, sector, g, mapY, rng){
+  var s=rtStats(sector); if(!s) return;
   var rgb=rtZoneRgb(g.isLight), keys=['vchp','chp','neu','exp','vexp'];
-  var top=rng[1]+(rng[1]-rng[0]), bot=rng[0]-(rng[1]-rng[0]);
-  function edge(k,r){ return k<0?bot:(k>3?top:r.cuts[k]); }
+  var edges=[-Infinity].concat(s.cuts).concat([Infinity]);
   ctx.save();
   ctx.beginPath(); ctx.rect(g.ml,g.mt,g.pw,g.ph); ctx.clip();
-  for(var z=0;z<5;z++){
-    ctx.beginPath();
-    R.forEach(function(r,i){ var x=xPx(r.d), y=mapY(edge(z,r)); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-    for(var i=R.length-1;i>=0;i--) ctx.lineTo(xPx(R[i].d), mapY(edge(z-1,R[i])));
-    ctx.closePath();
-    ctx.fillStyle='rgba('+rgb[keys[z]]+','+(g.isLight?0.10:0.09)+')'; ctx.fill();
-    if(z<4){
-      ctx.beginPath();
-      R.forEach(function(r,i){ var x=xPx(r.d), y=mapY(r.cuts[z]); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-      ctx.strokeStyle='rgba('+rgb[keys[z+1]]+',0.35)'; ctx.lineWidth=1; ctx.stroke();
+  var labels=[];
+  for(var i=0;i<5;i++){
+    var lo=Math.max(edges[i], rng[0]), hi=Math.min(edges[i+1], rng[1]);
+    if(!(hi>lo)) continue;
+    var yTop=mapY(hi), yBot=mapY(lo);
+    ctx.fillStyle='rgba('+rgb[keys[i]]+','+(g.isLight?0.10:0.09)+')';
+    ctx.fillRect(g.ml, yTop, g.pw, yBot-yTop);
+    if(i>0 && edges[i]>rng[0] && edges[i]<rng[1]){
+      ctx.strokeStyle='rgba('+rgb[keys[i]]+',0.35)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(g.ml, Math.round(yBot)+0.5); ctx.lineTo(g.ml+g.pw, Math.round(yBot)+0.5); ctx.stroke();
     }
+    if(yBot-yTop>=14) labels.push({t:RT_ZONE[keys[i]], y:(yTop+yBot)/2, c:'rgba('+rgb[keys[i]]+','+(g.isLight?0.95:0.9)+')'});
   }
+  /* zero line */
   if(rng[0]<0 && rng[1]>0){
     var y0=Math.round(mapY(0))+0.5;
     ctx.strokeStyle=g.isLight?'rgba(15,23,42,.35)':'rgba(255,255,255,.28)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(g.ml,y0); ctx.lineTo(g.ml+g.pw,y0); ctx.stroke();
   }
-  /* rolling median (weighted 3/5/10-year blend) */
-  ctx.beginPath(); var started=false;
-  R.forEach(function(r){ if(isNaN(r.med)) return; var x=xPx(r.d), y=mapY(r.med); if(!started){ ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y); });
-  ctx.strokeStyle=g.isLight?'rgba(15,23,42,.7)':'rgba(226,232,240,.75)'; ctx.lineWidth=1.3; ctx.setLineDash([6,4]); ctx.stroke(); ctx.setLineDash([]);
+  /* full-history median */
+  var ym=Math.round(mapY(s.median))+0.5;
+  ctx.strokeStyle=g.isLight?'rgba(15,23,42,.7)':'rgba(226,232,240,.75)'; ctx.lineWidth=1.2; ctx.setLineDash([6,4]);
+  ctx.beginPath(); ctx.moveTo(g.ml,ym); ctx.lineTo(g.ml+g.pw,ym); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
-  /* zone names in the right margin, at the latest visible cut-offs */
-  var L=R[R.length-1], names=[];
-  for(var k=0;k<5;k++){
-    var lo=Math.max(edge(k-1,L), rng[0]), hi=Math.min(edge(k,L), rng[1]);
-    if(!(hi>lo)) continue;
-    var yT=mapY(hi), yB=mapY(lo);
-    if(yB-yT>=14) names.push({t:RT_ZONE[keys[k]], y:(yT+yB)/2, c:'rgba('+rgb[keys[k]]+','+(g.isLight?0.95:0.9)+')'});
-  }
+  /* zone names sit in the right margin (no right axis in this view) */
+  ctx.save(); ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.font='600 '+(g.mr<50?9:10)+'px '+ssSansFace();
   var shortNames={'Very high':'V. high','Very low':'V. low'};
-  ctx.save(); ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='600 '+(g.mr<50?9:10)+'px '+ssSansFace();
-  names.forEach(function(n){ ctx.fillStyle=n.c; ctx.fillText(g.mr<50?(shortNames[n.t]||n.t):n.t, g.ml+g.pw+5, n.y); });
+  labels.forEach(function(L){ ctx.fillStyle=L.c; ctx.fillText(g.mr<50?(shortNames[L.t]||L.t):L.t, g.ml+g.pw+5, L.y); });
   ctx.restore();
 }
 function rtDrawNow(ctx, pts, xPx, mapY, isLight, ml, mt){
-  /* label the rolling median at its latest value, on a pill, after the score line */
+  /* median label on a pill, drawn after the score line so it stays readable */
   var s=rtStats(CM_STATE.sector);
-  if(s && userIsSubscribed() && !isNaN(s.median)){
-    var ym=mapY(s.median), mTxt='Median '+Math.round(s.median)+'%';
+  if(s && userIsSubscribed()){
+    var ym=mapY(s.median), mTxt='Median '+s.median.toFixed(1)+'%';
     ctx.save(); ctx.font='600 10px '+ssSansFace(); ctx.textBaseline='middle'; ctx.textAlign='left';
     var mW=ctx.measureText(mTxt).width+10, mY=Math.max(mt+9, ym-11);
     ctx.fillStyle=isLight?'rgba(255,255,255,.92)':'rgba(11,18,32,.9)';
@@ -11223,9 +11178,8 @@ function rtRenderStrip(body, el){
   };
   var L=s?s.legs:b.legsNow;
   var legs='<div class="pa-lvs">'
-    +[['1 year',1],['3 years',3],['5 years',5],['10 years',10]].map(function(r,i){
-      var cg=L[i]==null?null:(Math.pow(1+L[i]/100, 1/r[1])-1)*100;
-      return '<div class="pa-lv"><span>'+r[0]+'</span><b>'+(L[i]==null?'-':paPct(L[i]))+'</b><em>'+(L[i]==null?'no data':(r[1]===1?'':paPct(cg)+' a yr'))+'</em></div>';
+    +[['1 year','total'],['3 years','a yr'],['5 years','a yr'],['10 years','a yr']].map(function(r,i){
+      return '<div class="pa-lv"><span>'+r[0]+'</span><b>'+(L[i]==null?'-':paPct(L[i]))+'</b><em>'+(L[i]==null?'no data':r[1])+'</em></div>';
     }).join('')+'</div>';
   var tiles='';
   if(!s){
@@ -11237,18 +11191,18 @@ function rtRenderStrip(body, el){
   } else {
     var zc=(BAND[s.zone]||BAND.na).clr, pos=Math.max(0,Math.min(100,s.pct));
     var rbar='<div class="pa-bar rt-bar"><span style="width:'+pos.toFixed(1)+'%"></span><i style="left:'+pos.toFixed(1)+'%"></i></div>'
-      +'<div class="pa-ends"><span>lowest</span><span>'+rtOrd(Math.round(s.pct))+' percentile</span><span>highest</span></div>';
+      +'<div class="pa-ends"><span>lowest</span><span>'+Math.round(s.pct)+'th percentile</span><span>highest</span></div>';
     var hist=s.years.toFixed(1)+' years of score history ('+rtMonth(s.from)+' to '+rtMonth(s.to)+')'
       +(s.short?'<span class="rt-flag">Short history</span>':'');
-    tiles+=tile('Returns score', paPct(s.cur,0), '',
-              'Sum of the total price gains over the last 1, 3, 5 and 10 years. Price only, dividends excluded.')
+    tiles+=tile('Returns score', paPct(s.cur)+'<small>a year</small>', '',
+              'Average of the 1-year return and the 3, 5 and 10-year yearly returns. Price only, dividends excluded.')
       +tile('Vs its own history', RT_ZONE[s.zone], zc,
-              'Rolling median '+paPct(s.median,0)+' (30% 3-yr, 60% 5-yr, 10% 10-yr). Zones from the last '+(s.winYears>=9.95?'10':s.winYears.toFixed(1))+' years. '+hist+(s.short?'<br><span class="pa-note">With this little history, treat the percentile as rough.</span>':''), rbar)
+              'Median '+paPct(s.median)+' a year. '+hist+(s.short?'<br><span class="pa-note">With this little history, treat the percentile as rough.</span>':''), rbar)
       +tile('The four returns','','','',legs);
     var ls=rtLastSeen(sec);
     if(ls){
       tiles+=tile('Last time this '+(ls.low?'low':'high'), ls.d?rtMonth(ls.d):'Not in this history', '',
-        ls.d ? 'Looking back past the last 12 months, the most recent time the score was at or '+(ls.low?'below ':'above ')+paPct(s.cur,0)+'.'
+        ls.d ? 'Looking back past the last 12 months, the most recent time the score was at or '+(ls.low?'below ':'above ')+paPct(s.cur)+' a year.'
              : 'Apart from the last 12 months, the score has not been this '+(ls.low?'low':'high')+' since '+rtMonth(s.from)+'.');
     }
     var vb=rtValuationBand(sec);
@@ -11363,8 +11317,7 @@ function cmNiceTicks(lo,hi,n){
 }
 function cmAxisFmt(key,v,step){
   var dp=0; while(dp<3 && Math.abs(Math.round(step*Math.pow(10,dp))-step*Math.pow(10,dp))>1e-6) dp++;
-  if(key==='ret') return v.toFixed(dp)+'%'; /* RETURNS_SUM_V1: sums run to hundreds of % */
-  if(key==='gsec'||key==='repo'||key==='roe') return v.toFixed(Math.max(1,dp))+'%';
+  if(key==='gsec'||key==='repo'||key==='roe'||key==='ret') return v.toFixed(Math.max(1,dp))+'%';
   if(key==='epsUsd') return '$'+v.toFixed(dp);
   if(key==='pe'||key==='pb') return v.toFixed(dp)+'×';
   return v.toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -11829,7 +11782,7 @@ function cmDrawCanvas(canvas, rows){
   }
 
   /* RETURNS_VIEW_V1: percentile zones, zero line and median under the score */
-  if(leftKey==='ret' && userIsSubscribed()) rtDrawBands(ctx, CM_STATE.sector, {ml:ml,mt:mt,pw:pw,ph:ph,mr:mr,isLight:isLight}, yLeftPx, leftRng, xPx, xMin, xMax);
+  if(leftKey==='ret' && userIsSubscribed()) rtDrawBands(ctx, CM_STATE.sector, {ml:ml,mt:mt,pw:pw,ph:ph,mr:mr,isLight:isLight}, yLeftPx, leftRng);
   /* Draw left series */
   function drawLine(pts, col, mapY, lw){
     if(!pts||pts.length<2) return;
@@ -11974,7 +11927,7 @@ function cmAttachHover(){
     if(key==='gsec')   return v.toFixed(2)+'%';
     if(key==='repo')   return v.toFixed(2)+'%';
     if(key==='roe')    return v.toFixed(1)+'%';
-    if(key==='ret')    return (v>0?'+':v<0?'\u2212':'')+Math.round(Math.abs(v))+'%'; /* RETURNS_VIEW_V1 / RETURNS_SUM_V1 */
+    if(key==='ret')    return (v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1)+'% a yr'; /* RETURNS_VIEW_V1 */
     return v.toFixed(2);
   }
   function fmtDate(d){
