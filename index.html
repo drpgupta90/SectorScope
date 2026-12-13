@@ -9750,13 +9750,10 @@ var GSEC_SECTORS={'Bank':1, 'PSU Bank':1, 'Fin Services':1, 'Realty':1};
    the policy rate itself. */
 var REPO_SECTORS={'Bank':1, 'PSU Bank':1, 'Fin Services':1};
 
-/* Sectors where implied ROE (P/B ÷ P/E) is shown as a chart metric.
-   Scoped to financials because ROE is the metric that *justifies* a bank's
-   P/B (justified P/B ≈ (ROE−g)/(r−g)), so plotting them together explains
-   whether the current multiple is earned. ROE is computable for every
-   sector at zero data cost — to enable it everywhere, replace the gate in
-   cmRenderControls with `false`, or add the sector names here. */
-var ROE_SECTORS={'Bank':1, 'PSU Bank':1, 'Fin Services':1};
+/* Implied ROE (P/B ÷ P/E) — ROE is shown for every sector (Dec 2026).
+   Originally scoped to financials (justified P/B ≈ (ROE−g)/(r−g)); it is
+   computed from each row's own pe/pb at zero data cost, so no per-sector
+   gate is needed. Rows with pe<=0 (loss years) are skipped in seriesFor. */
 
 var CM_RANGES=['1W','1M','3M','6M','1Y','3Y','5Y','All'];
 function cmRangeDays(r){
@@ -9901,8 +9898,6 @@ function cmRenderControls(){
     if(k==='gsec'   && !GSEC_SECTORS[CM_STATE.sector])    return;
     /* Hide Repo Rate for sectors outside banking/financials. */
     if(k==='repo'   && !REPO_SECTORS[CM_STATE.sector])    return;
-    /* Hide ROE outside financials (see ROE_SECTORS rationale). */
-    if(k==='roe'    && !ROE_SECTORS[CM_STATE.sector])     return;
     var m=CM_METRICS[k];
     var checked=CM_STATE.metrics.indexOf(k)>=0;
     var col=isLight?m.cLight:m.cDark;
