@@ -12377,7 +12377,7 @@ window.addEventListener('resize',function(){
    stages from wsStages() and price action from paRead() — the same rules
    the sector chart uses, run on the stock's own data. No medians/zones.
 
-   Price: daily OHLC + delivery % from the stockohlc worker (NSE bhavcopy
+   Price: daily OHLC + delivery % from the sectorscope worker's /ohlc (NSE bhavcopy
    archive, split/bonus adjusted, from 2020). If that worker has nothing
    for the symbol, falls back to IndianAPI weekly closes (stages only, no
    price action).
@@ -12392,7 +12392,7 @@ var STK_LS='ss_stk_v1:';
 var STK_LS_MAX=40;
 var STK_LABEL={pe:'Price to Earning', pb:'Price to book value', price:'Price'};
 var STK_FILTER={pe:'pe', pb:'ptb', price:'price'};
-var STK_OHLC='https://stockohlc.prashant-06f.workers.dev';
+var STK_OHLC=WORKER_BASE;  /* /ohlc/:SYMBOL on the sectorscope worker (STOCK_OHLC_V1) */
 var STK={sector:null, list:null, sym:null, metric:'pe', range:'1Y',
          showMetric:true, showStages:true, priceStyle:'candles', showLevels:true, readings:true, readOpen:false,
          mem:{}, ohlc:{}, stage:{}, seq:0, draw:null, hoverBound:false};
