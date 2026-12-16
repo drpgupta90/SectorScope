@@ -1729,18 +1729,17 @@ html.light .cm-checkbox-sw{color:#047857}
 .stk-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
 .stk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0}
 #chart-modal .stk-bar .cm-seg{margin-left:0}
-.stk-pr-ic{display:inline-block;width:14px;height:0;border-top:2px solid #ec4899;opacity:.55}
-html.light .stk-pr-ic{border-top-color:#db2777}
-.cm-checkbox.checked .stk-pr-ic{opacity:1}
+.stk-m-ic{display:inline-block;width:14px;height:0;border-top:2px solid #38bdf8;opacity:.55}
+html.light .stk-m-ic{border-top-color:#0ea5e9}
+.cm-checkbox.checked .stk-m-ic{opacity:1}
+.stk-tile-wide{flex:2 1 220px}
 .stk-sum{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
 .stk-sum:empty{display:none}
 .stk-tile{flex:1 1 120px;min-width:0;padding:8px 11px;border:1px solid var(--bdr);border-radius:9px;background:var(--bg)}
 .stk-k{font-family:var(--mono);font-size:.58rem;letter-spacing:.4px;text-transform:uppercase;color:var(--ghost)}
 .stk-v{font-family:var(--mono);font-size:1.02rem;font-weight:600;color:var(--txt);margin-top:3px;white-space:nowrap}
-.stk-v-sm{font-size:.84rem}
 .stk-s{font-size:.66rem;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk-s .up{color:var(--chp-c)}.stk-s .dn{color:var(--exp-c)}
-.stk-pill{display:inline-block;padding:1px 7px;border:1px solid;border-radius:999px;font-weight:600}
 .stk-plot{position:relative;flex:1 1 auto;min-height:200px;border:1px solid var(--bdr);border-radius:9px;background:var(--bg);overflow:hidden}
 .stk-plot canvas{position:absolute;inset:0;display:block}
 .stk-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:var(--mono);font-size:.76rem;color:var(--ghost);pointer-events:none}
@@ -1753,13 +1752,13 @@ html.light .stk-pr-ic{border-top-color:#db2777}
   html body #chart-modal .cm-header{gap:8px}
   #chart-modal .cm-title{min-width:0;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #chart-modal .cm-viewtabs button{padding:6px 8px;font-size:.72rem}
-  .stk-v-sm{font-size:.76rem}
 }
 @media(max-width:430px){#chart-modal .cm-quote{display:none}}
 @media(max-width:860px){
   .stk-tab-l{display:none}.stk-tab-s{display:inline}
   .cm-stk{padding:10px 12px;gap:8px}
   .stk-tile{flex:1 1 30%;padding:6px 9px}
+  .stk-tile-wide{flex:1 1 100%}
   .stk-v{font-size:.9rem}
 }
 @media(max-height:500px){
@@ -10201,11 +10200,11 @@ function cmFilteredRows(){
    Uses sliding-window pointers + a stride so a 10y dataset costs ~250 medians
    instead of ~2500. Cached per (sector, field). Returns [{d:tsMs, v:ref}, ...]. */
 var CM_REF_CACHE={};
-function cmRollingRef(sectorName, field, rowsOverride){
+function cmRollingRef(sectorName, field){
   var key=sectorName+'::'+field;
   if(CM_REF_CACHE[key]) return CM_REF_CACHE[key];
 
-  var rows=rowsOverride||dataCache[sectorName]||[];
+  var rows=dataCache[sectorName]||[];
   if(!rows.length){ CM_REF_CACHE[key]=[]; return []; }
 
   /* Pre-extract timestamps + values. Drop rows where the metric is missing,
@@ -10591,8 +10590,8 @@ function wsWeekly(rows){
   }
   return out;
 }
-function wsStages(sectorName){
-  var rows=dataCache[sectorName]||[];
+function wsStages(sectorName, rowsOverride){
+  var rows=rowsOverride||dataCache[sectorName]||[];
   var nRows=(sectorName==='Nifty 50')?[]:(dataCache['Nifty 50']||[]);
   var key=sectorName+'|'+rows.length+'|'+nRows.length;
   if(WS_CACHE[key]) return WS_CACHE[key];
@@ -12366,13 +12365,11 @@ window.addEventListener('resize',function(){
 
 /* ════════════════════════════════════════
    STK_VIEW_V1 — Constituents tab in the chart modal
-   One stock of the open sector at a time: its own P/E (or P/B) history
-   from IndianAPI (weekly, up to 10 years), scored with the SAME formula
-   as the sector cards — weightedRef() 30/60/10 blend of 3y/5y/10y
-   medians (60% 3y + 40% all-time under 5 years of history),
-   bandOfRefPct() for the band, pctRankOf(winsorise(3y)) for the
-   percentile and divergence() for the "Often Low / Often High" note.
-   The rolling reference line and zones come from cmRollingRef() too.
+   One stock of the open sector at a time: its P/E (or P/B) history and
+   weekly price from IndianAPI (up to 10 years), with Weinstein stages
+   from wsStages() — the same rules the sector chart uses, run on the
+   stock's own weekly closes and its RS vs Nifty 50. No medians, no
+   zones. No price action: IndianAPI gives closes only, no OHLC.
 
    Data: indianapi worker /pass/historical_data (filter pe | ptb | price).
    Fetched only for the stock the user picks, one request at a time
@@ -12386,8 +12383,8 @@ var STK_LS_MAX=40;
 var STK_LABEL={pe:'Price to Earning', pb:'Price to book value', price:'Price'};
 var STK_FILTER={pe:'pe', pb:'ptb', price:'price'};
 var STK={sector:null, list:null, sym:null, metric:'pe', range:'5Y',
-         showRef:true, showZones:true, showPrice:true,
-         mem:{}, stats:{}, seq:0, draw:null, hoverBound:false};
+         showMetric:true, showStages:true,
+         mem:{}, stage:{}, seq:0, draw:null, hoverBound:false};
 var STK_Q=Promise.resolve();
 
 function stkName(sym){ return String(sym||'').replace(/-/g,' '); }
@@ -12457,45 +12454,6 @@ function stkSeries(sym, kind){
   return p;
 }
 
-/* Rows in the shape the sector code uses: {date, pe|pb, price}. */
-function stkRows(mSeries, pSeries, metric){
-  var pi=0, rows=[];
-  for(var i=0;i<mSeries.length;i++){
-    var d=mSeries[i][0], r={date:d};
-    r[metric]=mSeries[i][1];
-    if(pSeries){
-      while(pi+1<pSeries.length && pSeries[pi+1][0]<=d) pi++;
-      var pp=pSeries[pi];
-      if(pp && pp[0]<=d && pp[1]>0 && (new Date(d)-new Date(pp[0]))<=10*MS_DAY) r.price=pp[1];
-    }
-    rows.push(r);
-  }
-  return rows;
-}
-
-/* Same steps as computeStats() for one field. */
-function stkStats(rows, f){
-  if(!rows||!rows.length) return null;
-  var last=rows[rows.length-1];
-  var s3=sliceYrs(rows,3), s5=sliceYrs(rows,5), s10=sliceYrs(rows,10);
-  var yrs=NaN;
-  if(rows.length>=2){
-    var a=new Date(rows[0].date), b=new Date(last.date);
-    if(!isNaN(a)&&!isNaN(b)) yrs=(b-a)/MS_YEAR;
-  }
-  var hasFull=!isNaN(yrs)&&yrs>=5;
-  var all=vv(rows,f), r3=vv(s3,f), r5=vv(s5,f), r10=vv(s10,f);
-  var m3=median(r3), m5=median(r5), m10=median(r10), mAll=median(all);
-  var ref=weightedRef(m3,m5,m10,mAll,hasFull);
-  var cur=(last[f]!=null&&!isNaN(last[f])&&last[f]>0)?last[f]:NaN;
-  var pctRef=(!isNaN(cur)&&!isNaN(ref)&&ref>0)?(cur/ref*100):NaN;
-  var pct=pctRankOf(winsorise(r3),cur);
-  var band=bandOfRefPct(pctRef), pBand=bandOfPctile(pct);
-  return {cur:cur, ref:ref, m3:m3, m5:m5, m10:m10, mAll:mAll, pctRef:pctRef, pct:pct,
-          band:band, pctBand:pBand, div:divergence(band,pBand), years:yrs,
-          hasFull:hasFull, nValid:all.length, asOf:last.date};
-}
-
 function stkEnter(){
   var sector=CM_STATE.sector;
   var modal=document.getElementById('chart-modal');
@@ -12507,6 +12465,12 @@ function stkEnter(){
     STK.metric=(cardType(sector)==='pb')?'pb':'pe';
   }
   stkRenderShell();
+  /* RS for the stages needs Nifty 50 closes (same source as the sector chart) */
+  if(!(dataCache['Nifty 50']&&dataCache['Nifty 50'].length)){
+    _ensureNifty50Loaded().then(function(){
+      if(STK.draw){ STK.draw.ws=null; stkRenderSummary(); stkDraw(); }
+    }).catch(function(){});
+  }
   if(STK.list){ stkRenderChips(); if(STK.sym) stkLoad(STK.sym); return; }
   var useCons=(typeof consState!=='undefined'&&consState&&consState.sector===sector&&consState.data&&consState.data.stocks);
   var p=useCons ? Promise.resolve(consState.data)
@@ -12548,9 +12512,10 @@ function stkRenderShell(){
 
 function stkRenderChips(){
   var c=document.getElementById('stk-chips'); if(!c||!STK.list) return;
+  var col=wsColors();
   c.innerHTML=STK.list.map(function(s){
-    var sym=s.symbol, on=sym===STK.sym, st=STK.stats[sym+'|'+STK.metric];
-    var dot=(st&&st.band&&BAND[st.band]&&st.band!=='na')?'<span class="stk-dot" style="background:'+BAND[st.band].clr+'" title="'+BAND[st.band].label+'"></span>':'';
+    var sym=s.symbol, on=sym===STK.sym, sg=STK.stage[sym];
+    var dot=sg?'<span class="stk-dot" style="background:rgb('+col[sg]+')" title="Stage '+sg+' · '+WS_NAMES[sg]+'"></span>':'';
     return '<button type="button" class="stk-chip'+(on?' on':'')+'" role="option" aria-selected="'+on+'" data-sym="'+escapeHtml(sym)+'">'
       +dot+'<span class="stk-sym">'+escapeHtml(sym)+'</span>'
       +(s.weight!=null?'<span class="stk-w">'+(+s.weight).toFixed(1)+'%</span>':'')
@@ -12571,17 +12536,16 @@ function stkRenderBar(){
         return '<button type="button" '+attr+'="'+o[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+o[1]+'</button>'; }).join('')
       +'</span>';
   }
-  function chk(key, label, on, icon){
-    return '<label class="cm-checkbox'+(on?' checked':'')+'" data-stk="'+key+'"><span class="'+icon+'"></span>'+label+'</label>';
+  function chk(key, label, on, icon, title){
+    return '<label class="cm-checkbox'+(on?' checked':'')+'" data-stk="'+key+'"'+(title?' title="'+title+'"':'')+'><span class="'+icon+'"></span>'+label+'</label>';
   }
   b.innerHTML=seg('Metric','data-stkm',[['pe','P/E'],['pb','P/B']],STK.metric)
     +seg('Range','data-stkr',[['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['All','10Y']],STK.range)
-    +chk('ref','Median',STK.showRef,'cm-checkbox-dash')
-    +chk('zones','Median zones',STK.showZones,'cm-checkbox-zones')
-    +chk('price','Price',STK.showPrice,'stk-pr-ic');
+    +chk('metric',STK.metric==='pb'?'P/B line':'P/E line',STK.showMetric,'stk-m-ic')
+    +chk('stages','Stages',STK.showStages,'cm-checkbox-stage','Weinstein stages on weekly closes: 30-week average, its direction, and Mansfield relative strength vs Nifty 50. Band = this stock\'s typical weekly move.');
   b.querySelectorAll('[data-stkm]').forEach(function(x){ x.addEventListener('click',function(){
     var m=x.getAttribute('data-stkm'); if(m===STK.metric) return;
-    STK.metric=m; stkRenderBar(); stkRenderChips(); if(STK.sym) stkLoad(STK.sym);
+    STK.metric=m; stkRenderBar(); if(STK.sym) stkLoad(STK.sym);
   }); });
   b.querySelectorAll('[data-stkr]').forEach(function(x){ x.addEventListener('click',function(){
     STK.range=x.getAttribute('data-stkr'); stkRenderBar(); stkDraw();
@@ -12589,9 +12553,8 @@ function stkRenderBar(){
   b.querySelectorAll('[data-stk]').forEach(function(x){ x.addEventListener('click',function(e){
     e.preventDefault();
     var k=x.getAttribute('data-stk');
-    if(k==='ref') STK.showRef=!STK.showRef;
-    if(k==='zones') STK.showZones=!STK.showZones;
-    if(k==='price') STK.showPrice=!STK.showPrice;
+    if(k==='metric') STK.showMetric=!STK.showMetric;
+    if(k==='stages') STK.showStages=!STK.showStages;
     stkRenderBar(); stkDraw();
   }); });
 }
@@ -12606,22 +12569,16 @@ function stkLoad(sym){
   stkMsg('Loading '+escapeHtml(sym)+'…');
   var cv=document.getElementById('stk-canvas');
   if(cv){ var cx=cv.getContext('2d'); cx.clearRect(0,0,cv.width,cv.height); }
-  var mS;
-  stkSeries(sym, metric).then(function(s){
-    mS=s;
-    return stkSeries(sym,'price').catch(function(e){ console.warn('[stk] price',sym,e&&e.message); return null; });
-  }).then(function(pS){
+  var pS=null;
+  stkSeries(sym,'price').catch(function(e){ console.warn('[stk] price',sym,e&&e.message); return null; })
+  .then(function(s){
+    pS=s;
+    return stkSeries(sym, metric).catch(function(e){ console.warn('[stk]',metric,sym,e&&e.message); return null; });
+  }).then(function(mS){
     if(my!==STK.seq) return;
-    var rows=stkRows(mS,pS,metric);
-    var st=stkStats(rows,metric);
-    STK.stats[sym+'|'+metric]=st;
-    var ref=cmRollingRef('§stk:'+sym, metric, rows);
-    STK.draw={sym:sym, metric:metric, rows:rows, price:pS, st:st, ref:ref};
-    stkRenderChips(); stkRenderSummary(); stkDraw();
-  }).catch(function(e){
-    console.warn('[stk]',sym,metric,e&&e.message);
-    if(my!==STK.seq) return;
-    stkMsg('Couldn\'t load '+(metric==='pb'?'P/B':'P/E')+' history for '+escapeHtml(sym)+'. Try again in a moment.');
+    if(!pS&&!mS){ stkMsg('Couldn\'t load history for '+escapeHtml(sym)+'. Try again in a moment.'); return; }
+    STK.draw={sym:sym, metric:metric, m:mS||[], price:pS||[], ws:null};
+    stkRenderSummary(); stkRenderChips(); stkDraw();
   });
 }
 function stkMsg(html){
@@ -12629,41 +12586,53 @@ function stkMsg(html){
   m.innerHTML=html||''; m.style.display=html?'flex':'none';
 }
 
+/* Weinstein stages for the stock: wsStages() on its weekly closes,
+   keyed apart from the sectors so the caches never mix. */
+function stkStages(){
+  var d=STK.draw; if(!d) return null;
+  if(d.ws) return d.ws;
+  var rows=[];
+  d.price.forEach(function(p){ if(p[1]>0) rows.push({date:p[0], price:p[1]}); });
+  d.ws=wsStages('§stk:'+d.sym, rows);
+  STK.stage[d.sym]=d.ws.cur||null;
+  return d.ws;
+}
+
+function stkLast(arr){
+  for(var i=arr.length-1;i>=0;i--){ if(arr[i][1]!=null&&arr[i][1]>0) return i; }
+  return -1;
+}
 function stkRenderSummary(){
   var d=STK.draw, el=document.getElementById('stk-sum'), foot=document.getElementById('stk-foot');
   if(!d||!el) return;
-  var st=d.st, lbl=d.metric==='pb'?'P/B':'P/E';
-  var b=BAND[st.band]||BAND.na;
-  var pr=d.price||[], li=pr.length-1;
-  while(li>=0&&!(pr[li][1]>0)) li--;
-  var pj=li-1; while(pj>=0&&!(pr[pj][1]>0)) pj--;
-  var priceTile='';
+  var lbl=d.metric==='pb'?'P/B':'P/E', html='', notes=[];
+  var li=stkLast(d.price);
   if(li>=0){
-    var p=pr[li][1], chg=(pj>=0)?(p/pr[pj][1]-1)*100:NaN;
-    priceTile='<div class="stk-tile"><div class="stk-k">Price</div><div class="stk-v">₹'
+    var p=d.price[li][1], pj=li-1; while(pj>=0&&!(d.price[pj][1]>0)) pj--;
+    var chg=(pj>=0)?(p/d.price[pj][1]-1)*100:NaN;
+    html+='<div class="stk-tile"><div class="stk-k">Price</div><div class="stk-v">₹'
       +p.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div>'
-      +'<div class="stk-s">'+(isNaN(chg)?'':'<span class="'+(chg>=0?'up':'dn')+'">'+(chg>=0?'+':'−')+Math.abs(chg).toFixed(2)+'% wk</span> · ')+fmtDate(pr[li][0])+'</div></div>';
+      +'<div class="stk-s">'+(isNaN(chg)?'':'<span class="'+(chg>=0?'up':'dn')+'">'+(chg>=0?'+':'−')+Math.abs(chg).toFixed(2)+'% wk</span> · ')+fmtDate(d.price[li][0])+'</div></div>';
   }
-  var noCur=isNaN(st.cur);
-  el.innerHTML=priceTile
-    +'<div class="stk-tile"><div class="stk-k">'+lbl+' now</div><div class="stk-v">'+(noCur?'–':f(st.cur,1)+'×')+'</div>'
-      +'<div class="stk-s">'+fmtDate(st.asOf)+'</div></div>'
-    +'<div class="stk-tile"><div class="stk-k">Reference</div><div class="stk-v">'+(isNaN(st.ref)?'–':f(st.ref,1)+'×')+'</div>'
-      +'<div class="stk-s">'+(st.hasFull?'30% 3y · 60% 5y · 10% 10y':'60% 3y · 40% all-time')+'</div></div>'
-    +'<div class="stk-tile stk-band" style="border-color:'+b.bd+'"><div class="stk-k">vs reference</div>'
-      +'<div class="stk-v" style="color:'+b.clr+'">'+(isNaN(st.pctRef)?'–':Math.round(st.pctRef)+'%')+'</div>'
-      +'<div class="stk-s"><span class="stk-pill" style="color:'+b.clr+';border-color:'+b.bd+'">'+(st.band==='na'?'No reading':b.label)+'</span></div></div>'
-    +'<div class="stk-tile"><div class="stk-k">3y percentile</div><div class="stk-v">'+(isNaN(st.pct)?'–':Math.round(st.pct)+'%')+'</div>'
-      +'<div class="stk-s">'+(st.div&&st.div.kind!=='none'?escapeHtml(st.div.msg):'of the last 3 years')+'</div></div>'
-    +'<div class="stk-tile"><div class="stk-k">Medians</div><div class="stk-v stk-v-sm">'
-      +f(st.m3,1)+' · '+f(st.m5,1)+' · '+f(st.m10,1)+'</div><div class="stk-s">3y · 5y · 10y</div></div>';
-  var notes=[];
-  if(noCur) notes.push(d.metric==='pe'
+  var mi=stkLast(d.m), mLast=d.m.length?d.m[d.m.length-1]:null;
+  var curOk=mi>=0&&mi===d.m.length-1;
+  html+='<div class="stk-tile"><div class="stk-k">'+lbl+' now</div><div class="stk-v">'+(curOk?f(d.m[mi][1],1)+'×':'–')+'</div>'
+    +'<div class="stk-s">'+(mLast?fmtDate(mLast[0]):'not available')+'</div></div>';
+  var ws=d.price.length?stkStages():null;
+  if(ws){
+    var col=wsColors();
+    html+='<div class="stk-tile stk-tile-wide"'+(ws.cur?' style="border-color:rgba('+col[ws.cur]+',.55)"':'')+'><div class="stk-k">Weinstein stage</div>'
+      +'<div class="stk-v"'+(ws.cur?' style="color:rgb('+col[ws.cur]+')"':'')+'>'+(ws.cur?'Stage '+ws.cur+' · '+WS_NAMES[ws.cur]:'–')+'</div>'
+      +'<div class="stk-s">'+(ws.cur?'since '+fmtDate(new Date(ws.since)):escapeHtml(wsSummary(ws)))+(wsBandText(ws)?' · '+wsBandText(ws):'')+'</div></div>';
+    if(!ws.rsOk) notes.push('RS vs Nifty 50 unavailable, so stages use the price rules only.');
+  }
+  el.innerHTML=html;
+  if(!d.m.length) notes.push(lbl+' history isn\'t available for this stock.');
+  else if(!curOk) notes.push(d.metric==='pe'
     ? 'No current P/E: trailing earnings are negative or not reported. Try P/B.'
     : 'No current P/B reported.');
-  if(!isNaN(st.years)&&st.years<5) notes.push('Only '+st.years.toFixed(1)+' years of history, so the reference blends 60% 3-year median and 40% all-time median, the same rule the sector cards use.');
-  if(!d.ref||!d.ref.length) notes.push('Not enough history yet to draw the rolling reference (needs a year).');
-  notes.push(lbl+' history from IndianAPI. Same reference and bands as the sector cards.');
+  if(!d.price.length) notes.push('Price history isn\'t available, so no stages.');
+  notes.push('Weekly prices and '+lbl+' from IndianAPI (closes only, so no price-action readings). Stages use the same rules as the sector chart.');
   if(foot) foot.innerHTML=notes.map(function(n){ return '<span>'+n+'</span>'; }).join('');
 }
 
@@ -12678,123 +12647,109 @@ function stkDraw(){
   var ctx=cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
-  if(!d){ return; }
+  if(!d) return;
   var isL=document.documentElement.classList.contains('light');
   var css=getComputedStyle(document.documentElement);
   var cTxt=(css.getPropertyValue('--sub')||'#8a94a6').trim();
   var cGrid=isL?'rgba(0,0,0,.07)':'rgba(255,255,255,.06)';
   var cM=CM_METRICS[d.metric]; var colM=isL?cM.cLight:cM.cDark;
   var colP=isL?CM_METRICS.cls.cLight:CM_METRICS.cls.cDark;
-  var colRef=isL?'rgba(30,41,59,.75)':'rgba(226,232,240,.75)';
 
-  var days=cmRangeDays(STK.range==='All'?'All':STK.range);
-  var lastT=new Date(d.rows[d.rows.length-1].date).getTime();
-  var x0=isFinite(days)?lastT-days*MS_DAY:new Date(d.rows[0].date).getTime();
-  var pts=[], pp=[];
-  d.rows.forEach(function(r){
-    var t=new Date(r.date).getTime(); if(t<x0) return;
-    var v=r[d.metric];
-    pts.push({t:t, v:(v!=null&&v>0)?v:null});
-  });
-  /* price from its own series (it can be weekly while P/E is daily) */
-  (d.price||[]).forEach(function(q){
-    var t=new Date(q[0]).getTime(); if(t>=x0&&q[1]>0) pp.push({t:t, v:q[1]});
-  });
-  if(pts.length<2){ stkMsg('Not enough data in this range.'); return; }
-  var valid=pts.filter(function(p){return p.v!=null;});
-  if(!valid.length){ stkMsg('No positive '+(d.metric==='pb'?'P/B':'P/E')+' readings in this range.'); }
-  else stkMsg('');
-  var refPts=(d.ref||[]).filter(function(p){ return p.d>=x0 && p.weighted>0; });
+  /* x window: end at the latest point of either series */
+  var lastT=0, firstT=Infinity;
+  [d.price,d.m].forEach(function(a){ if(a.length){
+    lastT=Math.max(lastT,new Date(a[a.length-1][0]).getTime());
+    firstT=Math.min(firstT,new Date(a[0][0]).getTime()); } });
+  if(!lastT){ stkMsg('No data.'); return; }
+  var days=cmRangeDays(STK.range);
+  var x0=isFinite(days)?Math.max(firstT,lastT-days*MS_DAY):firstT;
+  var pp=[], mp=[];
+  d.price.forEach(function(q){ var t=new Date(q[0]).getTime(); if(t>=x0&&q[1]>0) pp.push({t:t,v:q[1]}); });
+  d.m.forEach(function(q){ var t=new Date(q[0]).getTime(); if(t>=x0) mp.push({t:t,v:(q[1]!=null&&q[1]>0)?q[1]:null}); });
+  var showM=STK.showMetric&&mp.some(function(p){return p.v!=null;});
+  if(pp.length<2&&!showM){ stkMsg('Not enough data in this range.'); return; }
+  stkMsg('');
 
-  var showP=STK.showPrice&&pp.length>1;
-  var ml=46, mr=showP?62:14, mt=12, mb=26;
+  var ml=showM?46:14, mr=62, mt=12, mb=26;
   var pw=W-ml-mr, ph=H-mt-mb;
-  var xMin=pts[0].t, xMax=pts[pts.length-1].t;
+  var xMin=x0, xMax=lastT;
   function xPx(t){ return ml+(t-xMin)/((xMax-xMin)||1)*pw; }
 
-  /* Left axis: metric (and ref when shown); winsorised range so one spike
-     doesn't flatten the line. */
-  var lv=valid.map(function(p){return p.v;});
-  if(STK.showRef||STK.showZones) refPts.forEach(function(p){ lv.push(p.weighted); });
-  var lo=lv.length?Math.min.apply(null,winsorise(lv)):0, hi=lv.length?Math.max.apply(null,winsorise(lv)):1;
-  if(hi<=lo){ hi=lo+1; }
-  var pad=(hi-lo)*0.08; lo=Math.max(0,lo-pad); hi=hi+pad;
-  function yL(v){ return mt+ph-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*ph; }
-  var plo=0, phi=1;
-  if(showP){
-    var pv=pp.map(function(p){return p.v;});
-    plo=Math.min.apply(null,pv); phi=Math.max.apply(null,pv);
-    var pd=(phi-plo)*0.08||1; plo-=pd; phi+=pd;
-  }
+  /* Right axis: price (and the 30-week average when stages are on) */
+  var ws=(STK.showStages&&d.price.length)?stkStages():null;
+  var pv=pp.map(function(p){return p.v;});
+  if(ws) ws.weeks.forEach(function(w){ if(isFinite(w.ma)&&w.t>=xMin&&w.t<=xMax) pv.push(w.ma); });
+  var plo=pv.length?Math.min.apply(null,pv):0, phi=pv.length?Math.max.apply(null,pv):1;
+  var pd=(phi-plo)*0.08||1; plo-=pd; phi+=pd;
   function yR(v){ return mt+ph-(v-plo)/(phi-plo)*ph; }
+  /* Left axis: metric, winsorised so one spike doesn't flatten the line */
+  var lo=0, hi=1;
+  if(showM){
+    var lv=mp.filter(function(p){return p.v!=null;}).map(function(p){return p.v;});
+    var wv=winsorise(lv);
+    lo=Math.min.apply(null,wv); hi=Math.max.apply(null,wv);
+    if(hi<=lo) hi=lo+1;
+    var pad=(hi-lo)*0.08; lo=Math.max(0,lo-pad); hi+=pad;
+  }
+  function yL(v){ return mt+ph-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*ph; }
 
-  /* grid + axes */
   ctx.font='10px '+(css.getPropertyValue('--mono')||'monospace').trim();
   ctx.fillStyle=cTxt; ctx.strokeStyle=cGrid; ctx.lineWidth=1;
   for(var g=0;g<=4;g++){
-    var gv=lo+(hi-lo)*g/4, gy=yL(gv);
+    var gy=mt+ph-ph*g/4;
     ctx.beginPath(); ctx.moveTo(ml,gy); ctx.lineTo(ml+pw,gy); ctx.stroke();
-    ctx.textAlign='right'; ctx.textBaseline='middle';
-    ctx.fillText(gv.toFixed(gv<10?1:0), ml-6, gy);
-    if(showP){
-      var rv=plo+(phi-plo)*g/4;
-      ctx.textAlign='left';
-      ctx.fillText(rv>=1000?Math.round(rv).toLocaleString('en-IN'):rv.toFixed(rv<100?1:0), ml+pw+6, yR(rv));
-    }
+    ctx.textBaseline='middle';
+    if(showM){ var gv=lo+(hi-lo)*g/4; ctx.textAlign='right'; ctx.fillText(gv.toFixed(gv<10?1:0), ml-6, gy); }
+    if(pp.length){ var rv=plo+(phi-plo)*g/4; ctx.textAlign='left';
+      ctx.fillText(rv>=1000?Math.round(rv).toLocaleString('en-IN'):rv.toFixed(rv<100?1:0), ml+pw+6, gy); }
   }
-  /* x labels: years (or months under ~18 months) */
   ctx.textAlign='center'; ctx.textBaseline='top';
   var span=(xMax-xMin)/MS_YEAR, dt=new Date(xMin);
   if(span>1.5){
-    var y=dt.getFullYear()+1, step=span>6?2:1;
-    for(;;y+=step){ var t=new Date(y,0,1).getTime(); if(t>xMax) break; ctx.fillText(String(y),xPx(t),mt+ph+7); }
+    var step=span>6?2:1;
+    for(var y=dt.getFullYear()+1;;y+=step){ var t=new Date(y,0,1).getTime(); if(t>xMax) break; ctx.fillText(String(y),xPx(t),mt+ph+7); }
   } else {
     var mm=new Date(dt.getFullYear(),dt.getMonth()+1,1), mstep=span>0.6?2:1;
     while(mm.getTime()<=xMax){ ctx.fillText(PA_MON[mm.getMonth()]+(mm.getMonth()===0?' '+String(mm.getFullYear()).slice(2):''), xPx(mm.getTime()), mt+ph+7); mm.setMonth(mm.getMonth()+mstep); }
   }
 
   ctx.save(); ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
-  /* zones — same multipliers and colours as the sector chart */
-  if(STK.showZones&&refPts.length>=2){
-    var rgb=isL
-      ? {vchp:'0,150,60', chp:'5,150,105', neu:'180,130,20', exp:'194,65,12', vexp:'185,28,28'}
-      : {vchp:'0,200,83', chp:'105,240,174', neu:'255,215,64', exp:'255,112,67', vexp:'255,23,68'};
-    var bR=(ADV&&ADV.bandRef)||[80,90,105,120];
-    var bands=[['vchp',0,bR[0]/100],['chp',bR[0]/100,bR[1]/100],['neu',bR[1]/100,bR[2]/100],['exp',bR[2]/100,bR[3]/100],['vexp',bR[3]/100,999]];
-    bands.forEach(function(bd){
-      ctx.fillStyle='rgba('+rgb[bd[0]]+',0.18)';
-      ctx.beginPath();
-      refPts.forEach(function(p,i){ var yy=yL(p.weighted*bd[2]); if(i) ctx.lineTo(xPx(p.d),yy); else ctx.moveTo(xPx(p.d),yy); });
-      for(var k=refPts.length-1;k>=0;k--) ctx.lineTo(xPx(refPts[k].d), yL(refPts[k].weighted*bd[1]));
-      ctx.closePath(); ctx.fill();
-    });
-    [[bR[0],'chp'],[bR[1],'neu'],[bR[2],'exp'],[bR[3],'vexp']].forEach(function(e){
-      ctx.strokeStyle='rgba('+rgb[e[1]]+',0.45)'; ctx.lineWidth=1;
-      ctx.beginPath();
-      refPts.forEach(function(p,i){ var yy=yL(p.weighted*e[0]/100); if(i) ctx.lineTo(xPx(p.d),yy); else ctx.moveTo(xPx(p.d),yy); });
-      ctx.stroke();
-    });
-  }
-  /* price (right axis), drawn under the metric */
-  if(showP){
-    ctx.strokeStyle=colP; ctx.globalAlpha=0.55; ctx.lineWidth=1.2;
-    ctx.beginPath(); pp.forEach(function(p,i){ if(i) ctx.lineTo(xPx(p.t),yR(p.v)); else ctx.moveTo(xPx(p.t),yR(p.v)); });
-    ctx.stroke(); ctx.globalAlpha=1;
-  }
-  /* weighted reference */
-  if(STK.showRef&&refPts.length>=2){
-    ctx.strokeStyle=colRef; ctx.lineWidth=1.3; ctx.setLineDash([5,4]);
-    ctx.beginPath(); refPts.forEach(function(p,i){ if(i) ctx.lineTo(xPx(p.d),yL(p.weighted)); else ctx.moveTo(xPx(p.d),yL(p.weighted)); });
+  /* stages: same shading and bottom strip as the sector chart */
+  if(ws){
+    var wc=wsColors(), W2=ws.weeks;
+    for(var wi=0;wi<W2.length;){
+      var st=W2[wi].stage, j0=wi;
+      while(wi<W2.length&&W2[wi].stage===st) wi++;
+      if(!st) continue;
+      var t0=W2[j0].t, t1=(wi<W2.length)?W2[wi].t:W2[wi-1].t+7*MS_DAY;
+      if(t1<xMin||t0>xMax) continue;
+      var a=xPx(Math.max(t0,xMin)), b2=xPx(Math.min(t1,xMax));
+      ctx.fillStyle='rgba('+wc[st]+',0.10)'; ctx.fillRect(a,mt,Math.max(1,b2-a),ph);
+      ctx.fillStyle='rgba('+wc[st]+',0.85)'; ctx.fillRect(a,mt+ph-4,Math.max(1,b2-a),4);
+    }
+    ctx.beginPath(); var on=false;
+    W2.forEach(function(w){ if(!isFinite(w.ma)||w.t<xMin||w.t>xMax) return;
+      if(on) ctx.lineTo(xPx(w.t),yR(w.ma)); else { ctx.moveTo(xPx(w.t),yR(w.ma)); on=true; } });
+    ctx.setLineDash([6,4]); ctx.lineWidth=1.4;
+    ctx.strokeStyle=isL?'rgba(71,85,105,.85)':'rgba(203,213,225,.8)';
     ctx.stroke(); ctx.setLineDash([]);
   }
+  /* price */
+  if(pp.length>1){
+    ctx.strokeStyle=colP; ctx.lineWidth=1.8; ctx.lineJoin='round';
+    ctx.beginPath(); pp.forEach(function(p,i){ if(i) ctx.lineTo(xPx(p.t),yR(p.v)); else ctx.moveTo(xPx(p.t),yR(p.v)); });
+    ctx.stroke();
+  }
   /* metric — gaps where earnings/book were negative */
-  ctx.strokeStyle=colM; ctx.lineWidth=1.8; ctx.lineJoin='round';
-  ctx.beginPath(); var pen=false;
-  pts.forEach(function(p){ if(p.v==null){ pen=false; return; } var X=xPx(p.t),Y=yL(p.v); if(pen) ctx.lineTo(X,Y); else { ctx.moveTo(X,Y); pen=true; } });
-  ctx.stroke();
+  if(showM){
+    ctx.strokeStyle=colM; ctx.lineWidth=1.5; ctx.globalAlpha=0.9;
+    ctx.beginPath(); var pen=false;
+    mp.forEach(function(p){ if(p.v==null){ pen=false; return; } var X=xPx(p.t),Y=yL(p.v); if(pen) ctx.lineTo(X,Y); else { ctx.moveTo(X,Y); pen=true; } });
+    ctx.stroke(); ctx.globalAlpha=1;
+  }
   ctx.restore();
 
-  STK.draw.geo={ml:ml, mt:mt, pw:pw, ph:ph, xMin:xMin, xMax:xMax, pts:pts, pp:pp, refPts:refPts, xPx:xPx, yL:yL, colM:colM, colP:colP};
+  d.geo={ml:ml, mt:mt, pw:pw, ph:ph, xMin:xMin, xMax:xMax, pp:pp, mp:mp, ws:ws, xPx:xPx, colM:colM, colP:colP};
   stkBindHover();
 }
 
@@ -12802,9 +12757,9 @@ function stkBindHover(){
   if(STK.hoverBound) return;
   var wrap=document.getElementById('stk-plot'); if(!wrap) return;
   STK.hoverBound=true;
-  function near(arr,t,key){
+  function near(arr,t){
     var best=null, bd=Infinity;
-    for(var i=0;i<arr.length;i++){ var dd=Math.abs(arr[i][key]-t); if(dd<bd){ bd=dd; best=arr[i]; } }
+    for(var i=0;i<arr.length;i++){ var dd=Math.abs(arr[i].t-t); if(dd<bd){ bd=dd; best=arr[i]; } }
     return best;
   }
   function move(ev){
@@ -12814,21 +12769,20 @@ function stkBindHover(){
     var cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-rc.left;
     if(cx<g.ml||cx>g.ml+g.pw){ tt.style.display='none'; return; }
     var t=g.xMin+(cx-g.ml)/g.pw*(g.xMax-g.xMin);
-    var p=near(g.pts,t,'t'); if(!p){ tt.style.display='none'; return; }
-    var rf=g.refPts.length?near(g.refPts,p.t,'d'):null;
-    var pr=g.pp.length?near(g.pp,p.t,'t'):null;
+    var pr=g.pp.length?near(g.pp,t):null, m=g.mp.length?near(g.mp,t):null;
+    var at=pr?pr.t:(m?m.t:t);
     var lbl=d.metric==='pb'?'P/B':'P/E';
-    var h='<div class="cm-tt-date">'+fmtDate(new Date(p.t))+'</div>'
-      +'<div class="cm-tt-row"><span style="color:'+g.colM+'">'+lbl+'</span> <b class="cm-tt-val">'+(p.v!=null?p.v.toFixed(1)+'×':'–')+'</b></div>';
-    if(rf&&Math.abs(rf.d-p.t)<45*MS_DAY){
-      var pc=(p.v!=null)?p.v/rf.weighted*100:NaN;
-      h+='<div class="cm-tt-row">Reference <b class="cm-tt-val">'+rf.weighted.toFixed(1)+'×</b></div>';
-      if(!isNaN(pc)){ var bb=BAND[bandOfRefPct(pc)]; h+='<div class="cm-tt-row">vs ref <b class="cm-tt-val" style="color:'+bb.clr+'">'+Math.round(pc)+'% · '+bb.label+'</b></div>'; }
+    var h='<div class="cm-tt-date">'+fmtDate(new Date(at))+'</div>';
+    if(pr) h+='<div class="cm-tt-row"><span style="color:'+g.colP+'">Price</span> <b class="cm-tt-val">₹'+pr.v.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div>';
+    if(STK.showMetric&&m&&Math.abs(m.t-at)<10*MS_DAY) h+='<div class="cm-tt-row"><span style="color:'+g.colM+'">'+lbl+'</span> <b class="cm-tt-val">'+(m.v!=null?m.v.toFixed(1)+'×':'–')+'</b></div>';
+    if(g.ws){
+      var w=null; for(var i=g.ws.weeks.length-1;i>=0;i--){ if(g.ws.weeks[i].t<=at+3*MS_DAY){ w=g.ws.weeks[i]; break; } }
+      if(w&&isFinite(w.ma)) h+='<div class="cm-tt-row">30-wk avg <b class="cm-tt-val">₹'+w.ma.toLocaleString('en-IN',{maximumFractionDigits:1})+'</b></div>';
+      if(w&&w.stage){ var c=wsColors()[w.stage]; h+='<div class="cm-tt-row">Stage <b class="cm-tt-val" style="color:rgb('+c+')">'+w.stage+' · '+WS_NAMES[w.stage]+'</b></div>'; }
     }
-    if(pr&&Math.abs(pr.t-p.t)<10*MS_DAY) h+='<div class="cm-tt-row"><span style="color:'+g.colP+'">Price</span> <b class="cm-tt-val">₹'+pr.v.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div>';
     tt.innerHTML=h; tt.style.display='block';
-    var x=g.xPx(p.t), w=tt.offsetWidth||150;
-    tt.style.left=Math.max(4,Math.min(wrap.clientWidth-w-4, x+12>wrap.clientWidth-w-4?x-w-12:x+12))+'px';
+    var x=g.xPx(at), wd=tt.offsetWidth||150;
+    tt.style.left=Math.max(4,Math.min(wrap.clientWidth-wd-4, x+12>wrap.clientWidth-wd-4?x-wd-12:x+12))+'px';
     tt.style.top=(g.mt+6)+'px';
   }
   wrap.addEventListener('mousemove',move);
