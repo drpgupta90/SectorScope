@@ -1715,6 +1715,65 @@ html.light .cm-checkbox-sw{color:#047857}
 .cm-viewtabs button{padding:6px 14px;border:0;border-radius:7px;background:transparent;color:var(--sub);font-family:var(--body);font-size:.8rem;font-weight:600;cursor:pointer;line-height:1.1}
 .cm-viewtabs button.on{background:var(--bg3);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .cm-viewtabs button:focus-visible,.cm-readings-btn:focus-visible,.pa-back:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+/* STK_VIEW_V1 — Constituents tab */
+.cm-stk{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;gap:10px;padding:12px 20px 12px;background:var(--bg2);box-sizing:border-box;overflow:hidden}
+#chart-modal.cm-sv .cm-stk{display:flex}
+#chart-modal.cm-sv .cm-quote,#chart-modal.cm-sv .cm-icon-btn{display:none}
+.stk-tab-s{display:none}
+.stk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex-shrink:0;scrollbar-width:thin}
+.stk-chip{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:6px 11px;border-radius:999px;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:var(--body);font-size:.76rem;cursor:pointer;line-height:1}
+.stk-chip:hover{background:var(--bg3);color:var(--txt)}
+.stk-chip.on{background:var(--bg3);border-color:var(--sub);color:var(--txt);font-weight:600}
+.stk-chip:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.stk-w{font-family:var(--mono);font-size:.64rem;color:var(--ghost)}
+.stk-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.stk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0}
+#chart-modal .stk-bar .cm-seg{margin-left:0}
+.stk-m-ic{display:inline-block;width:14px;height:0;border-top:2px solid #38bdf8;opacity:.55}
+html.light .stk-m-ic{border-top-color:#0ea5e9}
+.cm-checkbox.checked .stk-m-ic{opacity:1}
+.stk-tile-wide{flex:2 1 220px}
+.stk-main{position:relative;flex:1 1 auto;min-height:200px;display:flex;gap:10px}
+.stk-main .stk-plot{flex:1 1 auto;min-width:0}
+.stk-read{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.stk-main.rd-side .stk-read{display:block;flex:0 0 300px}
+.stk-main.rd-side .stk-read .pa-tiles{display:flex;flex-direction:column;gap:8px}
+.stk-main.rd-over .stk-plot{display:none}
+.stk-main.rd-over .stk-read{display:block;flex:1 1 auto}
+#chart-modal .stk-bar .cm-readings-btn{margin-left:auto}
+.stk-sum{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.stk-sum:empty{display:none}
+.stk-tile{flex:1 1 120px;min-width:0;padding:8px 11px;border:1px solid var(--bdr);border-radius:9px;background:var(--bg)}
+.stk-k{font-family:var(--mono);font-size:.58rem;letter-spacing:.4px;text-transform:uppercase;color:var(--ghost)}
+.stk-v{font-family:var(--mono);font-size:1.02rem;font-weight:600;color:var(--txt);margin-top:3px;white-space:nowrap}
+.stk-s{font-size:.66rem;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk-s .up{color:var(--chp-c)}.stk-s .dn{color:var(--exp-c)}
+.stk-plot{position:relative;flex:1 1 auto;min-height:200px;border:1px solid var(--bdr);border-radius:9px;background:var(--bg);overflow:hidden}
+.stk-plot canvas{position:absolute;inset:0;display:block}
+.stk-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:var(--mono);font-size:.76rem;color:var(--ghost);pointer-events:none}
+.stk-state{font-family:var(--mono);font-size:.74rem;color:var(--ghost);padding:6px 0}
+.stk-state.err{color:var(--exp-c)}
+.stk-foot{display:flex;flex-direction:column;gap:2px;font-size:.66rem;color:var(--ghost);flex-shrink:0}
+.stk-tt{z-index:5}
+.stk-v{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){
+  html body #chart-modal .cm-header{gap:8px}
+  #chart-modal .cm-title{min-width:0;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #chart-modal .cm-viewtabs button{padding:6px 8px;font-size:.72rem}
+}
+@media(max-width:430px){#chart-modal .cm-quote{display:none}}
+@media(max-width:860px){
+  .stk-tab-l{display:none}.stk-tab-s{display:inline}
+  .cm-stk{padding:10px 12px;gap:8px}
+  .stk-tile{flex:1 1 30%;padding:6px 9px}
+  .stk-tile-wide{flex:1 1 100%}
+  .stk-v{font-size:.9rem}
+}
+@media(max-height:500px){
+  .stk-sum{flex-wrap:nowrap;overflow-x:auto}
+  .stk-tile{flex:0 0 auto}
+  .stk-foot{display:none}
+}
 /* toolbar */
 #chart-modal .cm-bar{gap:12px;padding:9px 20px}
 #chart-modal .cm-checkbox{border-radius:999px;padding:5px 11px;border:1px solid var(--bdr);color:var(--sub);font-size:.74rem}
@@ -4398,6 +4457,7 @@ html.ss-flat .pp-price-feats li strong{color:var(--ink);font-weight:600}
     <div class="cm-viewtabs" role="tablist" aria-label="Chart view" id="cm-viewtabs">
       <button type="button" role="tab" data-view="valuation" onclick="cmSetView('valuation')">Valuation</button>
       <button type="button" role="tab" data-view="price" onclick="cmSetView('price')">Price</button>
+      <button type="button" role="tab" data-view="stocks" onclick="cmSetView('stocks')"><span class="stk-tab-l">Constituents</span><span class="stk-tab-s">Stocks</span></button>
     </div>
     <button class="cm-icon-btn" onclick="cmExportPNG()" aria-label="Save chart as PNG" title="Save as PNG">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4407,6 +4467,7 @@ html.ss-flat .pp-price-feats li strong{color:var(--ink);font-weight:600}
     <button class="sd-close" onclick="closeChartModal()" aria-label="Close chart">✕</button>
   </div>
   <div class="cm-body">
+    <div class="cm-stk" id="cm-stk" role="region" aria-label="Constituent valuation"></div>
     <div class="cm-pa" id="cm-pa" role="region" aria-label="Price action"></div>
     <div class="cm-bar">
       <div class="cm-group" id="cm-metrics"><!-- populated by openChartModal() --></div>
@@ -9781,6 +9842,7 @@ function openChartModal(sectorName, opts){
   CM_STATE.showBands=false;
   CM_STATE.paView=false;
   CM_STATE.view='valuation';
+  CM_STATE.stk=false; stkLeave();
   CM_STATE.valMetrics=CM_STATE.metrics.slice();
   if(opts&&opts.pa){
     CM_STATE.view='price';
@@ -9841,6 +9903,7 @@ function cmPrefetchMedians(sectorName){
 }
 
 function closeChartModal(){
+  CM_STATE.stk=false; stkLeave();
   document.getElementById('chart-modal').classList.remove('open');
   document.body.style.overflow='';
   cmExitLandscape();
@@ -10535,8 +10598,8 @@ function wsWeekly(rows){
   }
   return out;
 }
-function wsStages(sectorName){
-  var rows=dataCache[sectorName]||[];
+function wsStages(sectorName, rowsOverride){
+  var rows=rowsOverride||dataCache[sectorName]||[];
   var nRows=(sectorName==='Nifty 50')?[]:(dataCache['Nifty 50']||[]);
   var key=sectorName+'|'+rows.length+'|'+nRows.length;
   if(WS_CACHE[key]) return WS_CACHE[key];
@@ -10660,8 +10723,8 @@ function paPivots(bars, k, from){
   return out;
 }
 
-function paRead(sectorName){
-  var rows=dataCache[sectorName]||[];
+function paRead(sectorName, rowsOverride){
+  var rows=rowsOverride||dataCache[sectorName]||[];
   var n=rows.length;
   if(n<60) return null;
   var key=sectorName+'|'+n+'|'+rows[n-1].date+'|'+(rows[n-1].high||0);
@@ -11285,6 +11348,16 @@ function msTile(s, C){
 }
 /* CHART_REDESIGN_V1 — view switch, header quote, per-view toolbar */
 function cmSetView(v){
+  /* STK_VIEW_V1: the Constituents tab is an overlay with its own state;
+     the sector chart's view/metrics stay as they were underneath. */
+  if(v==='stocks'){
+    if(CM_STATE.stk) return;
+    CM_STATE.stk=true; cmRenderControls(); stkEnter(); return;
+  }
+  if(CM_STATE.stk){
+    CM_STATE.stk=false; stkLeave();
+    if(v===CM_STATE.view){ cmRenderControls(); cmRenderChart(); return; }
+  }
   if(v===CM_STATE.view) return;
   if(v==='price'){
     CM_STATE.valMetrics=CM_STATE.metrics.slice();
@@ -11314,7 +11387,7 @@ function cmRenderQuote(){
 function cmApplyViewControls(mRow, oRow){
   var pv=CM_STATE.view==='price';
   document.querySelectorAll('#cm-viewtabs [data-view]').forEach(function(b){
-    var on=b.dataset.view===CM_STATE.view;
+    var on=CM_STATE.stk ? b.dataset.view==='stocks' : b.dataset.view===CM_STATE.view;
     b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
   });
   var chart=document.getElementById('chart-modal'); if(chart) chart.classList.toggle('cm-pv',pv);
@@ -12294,9 +12367,567 @@ function cmAttachDragMeasure(){
 /* Re-draw on resize so canvas stays sharp */
 window.addEventListener('resize',function(){
   var m=document.getElementById('chart-modal');
-  if(m&&m.classList.contains('open')){ cmRenderControls(); cmRenderChart(); }
+  if(m&&m.classList.contains('open')){ cmRenderControls(); cmRenderChart(); if(CM_STATE.stk){ stkRenderBar(); stkRenderReadings(); stkDraw(); } }
 });
 
+
+/* ════════════════════════════════════════
+   STK_VIEW_V1 — Constituents tab in the chart modal
+   One stock of the open sector at a time: price, P/E (or P/B), Weinstein
+   stages from wsStages() and price action from paRead() — the same rules
+   the sector chart uses, run on the stock's own data. No medians/zones.
+
+   Price: daily OHLC + delivery % from the stockohlc worker (NSE bhavcopy
+   archive, split/bonus adjusted, from 2020). If that worker has nothing
+   for the symbol, falls back to IndianAPI weekly closes (stages only, no
+   price action).
+   P/E, P/B: indianapi worker /pass/historical_data (filter pe | ptb),
+   one request at a time (IndianAPI returns wrong datasets under
+   concurrent calls), cached in memory and localStorage for 12h.
+   Never touches dataCache.
+════════════════════════════════════════ */
+var STK_BASE='https://indianapi.prashant-06f.workers.dev/pass/historical_data';
+var STK_TTL=12*3600*1000;
+var STK_LS='ss_stk_v1:';
+var STK_LS_MAX=40;
+var STK_LABEL={pe:'Price to Earning', pb:'Price to book value', price:'Price'};
+var STK_FILTER={pe:'pe', pb:'ptb', price:'price'};
+var STK_OHLC='https://stockohlc.prashant-06f.workers.dev';
+var STK={sector:null, list:null, sym:null, metric:'pe', range:'1Y',
+         showMetric:true, showStages:true, priceStyle:'candles', showLevels:true, readings:true, readOpen:false,
+         mem:{}, ohlc:{}, stage:{}, seq:0, draw:null, hoverBound:false};
+var STK_Q=Promise.resolve();
+
+function stkName(sym){ return String(sym||'').replace(/-/g,' '); }
+function stkLsGet(k){
+  try{
+    var raw=localStorage.getItem(STK_LS+k); if(!raw) return null;
+    var o=JSON.parse(raw);
+    if(!o||!o.t||Date.now()-o.t>STK_TTL||!Array.isArray(o.v)) return null;
+    return o.v;
+  }catch(e){ return null; }
+}
+function stkLsPut(k,v){
+  try{
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++){
+      var n=localStorage.key(i); if(n&&n.indexOf(STK_LS)===0) keys.push(n);
+    }
+    if(keys.length>=STK_LS_MAX){
+      keys.map(function(n){ var t=0; try{ t=JSON.parse(localStorage.getItem(n)).t||0; }catch(e){} return {n:n,t:t}; })
+        .sort(function(a,b){ return a.t-b.t; })
+        .slice(0, keys.length-STK_LS_MAX+1)
+        .forEach(function(x){ try{ localStorage.removeItem(x.n); }catch(e){} });
+    }
+    localStorage.setItem(STK_LS+k, JSON.stringify({t:Date.now(), v:v}));
+  }catch(e){
+    /* quota full: drop all of ours, keep going without disk cache */
+    try{
+      for(var j=localStorage.length-1;j>=0;j--){
+        var m=localStorage.key(j); if(m&&m.indexOf(STK_LS)===0) localStorage.removeItem(m);
+      }
+    }catch(e2){}
+  }
+}
+
+/* One series: [[ 'YYYY-MM-DD', number|null ], ...] ascending. */
+function stkSeries(sym, kind){
+  var k=sym+'|'+kind;
+  if(STK.mem[k]) return Promise.resolve(STK.mem[k]);
+  var disk=stkLsGet(k);
+  if(disk){ STK.mem[k]=disk; return Promise.resolve(disk); }
+  /* Serialise upstream calls: IndianAPI has returned another dataset
+     shape (daily, short window) when several requests run at once. */
+  /* IndianAPI's normal answer is weekly. A daily-spaced answer has come
+     back with wrong values (HDFCBANK P/B, 716 points, 1.0–2.3×), so it is
+     retried once, then accepted only for a short (newly listed) history. */
+  function attempt(n){
+    var url=STK_BASE+'?stock_name='+encodeURIComponent(stkName(sym))+'&period=10yr&filter='+STK_FILTER[kind];
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      var ds=(j&&j.datasets)||[];
+      var hit=null;
+      for(var i=0;i<ds.length;i++){ if(ds[i]&&ds[i].metric===STK_LABEL[kind]){ hit=ds[i]; break; } }
+      if(!hit||!Array.isArray(hit.values)||!hit.values.length) throw new Error('no '+kind+' series');
+      var out=[];
+      hit.values.forEach(function(p){
+        if(!p||!p[0]) return;
+        var v=(p[1]==null||p[1]==='')?null:+p[1];
+        out.push([String(p[0]).slice(0,10), (v!=null&&isFinite(v))?v:null]);
+      });
+      out.sort(function(a,b){ return a[0]<b[0]?-1:a[0]>b[0]?1:0; });
+      if(!out.length) throw new Error('empty '+kind+' series');
+      var span=(new Date(out[out.length-1][0])-new Date(out[0][0]))/MS_DAY;
+      var gap=out.length>1?span/(out.length-1):7;
+      if(gap<4){
+        if(n<1) return new Promise(function(res){ setTimeout(res,1500); }).then(function(){ return attempt(n+1); });
+        if(span>730) throw new Error('daily-spaced '+kind+' series rejected');
+      }
+      return out;
+    });
+  }
+  var p=STK_Q.then(function(){
+    if(STK.mem[k]) return STK.mem[k];
+    return attempt(0).then(function(out){ STK.mem[k]=out; stkLsPut(k,out); return out; });
+  });
+  STK_Q=p.catch(function(){});
+  return p;
+}
+
+/* Daily bars from the stockohlc worker → rows in the sector-row shape
+   ({date, open, high, low, price}) so paRead/paDrawCandles take them as is. */
+function stkOhlc(sym){
+  if(STK.ohlc[sym]) return Promise.resolve(STK.ohlc[sym]);
+  return fetch(STK_OHLC+'/ohlc/'+encodeURIComponent(sym)+'?days=2600')
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){
+      var rows=((j&&j.bars)||[]).filter(function(b){ return b&&b.d&&b.c>0; }).map(function(b){
+        return {date:b.d, open:b.o, high:b.h, low:b.l, price:b.c, vol:b.v, dp:b.dp};
+      });
+      STK.ohlc[sym]=rows;
+      return rows;
+    });
+}
+
+function stkEnter(){
+  var sector=CM_STATE.sector;
+  var modal=document.getElementById('chart-modal');
+  if(modal) modal.classList.add('cm-sv');
+  var el=document.getElementById('cm-stk');
+  if(!el) return;
+  if(STK.sector!==sector){
+    STK.sector=sector; STK.list=null; STK.sym=null;
+    STK.metric=(cardType(sector)==='pb')?'pb':'pe';
+  }
+  stkRenderShell();
+  /* RS for the stages needs Nifty 50 closes (same source as the sector chart) */
+  if(!(dataCache['Nifty 50']&&dataCache['Nifty 50'].length)){
+    _ensureNifty50Loaded().then(function(){
+      if(STK.draw){ STK.draw.ws=null; stkRenderSummary(); stkDraw(); }
+    }).catch(function(){});
+  }
+  if(STK.list){ stkRenderChips(); if(STK.sym) stkLoad(STK.sym); return; }
+  var useCons=(typeof consState!=='undefined'&&consState&&consState.sector===sector&&consState.data&&consState.data.stocks);
+  var p=useCons ? Promise.resolve(consState.data)
+    : fetch(WORKER_BASE+'/constituents/'+encodeURIComponent(sector),{redirect:'follow'})
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+  p.then(function(d){
+    if(STK.sector!==sector) return;
+    var list=((d&&d.stocks)||[]).slice().sort(function(a,b){ return (b.weight||0)-(a.weight||0); });
+    if(!list.length) throw new Error('no constituents');
+    STK.list=list;
+    stkRenderChips();
+    stkLoad(STK.sym||list[0].symbol);
+  }).catch(function(e){
+    console.warn('[stk] constituents',sector,e&&e.message);
+    if(STK.sector!==sector) return;
+    var c=document.getElementById('stk-chips');
+    if(c) c.innerHTML='<div class="stk-state err">Couldn\'t load this index\'s constituents.</div>';
+  });
+}
+function stkLeave(){
+  var modal=document.getElementById('chart-modal');
+  if(modal) modal.classList.remove('cm-sv');
+  var tt=document.getElementById('stk-tt'); if(tt) tt.style.display='none';
+}
+
+function stkRenderShell(){
+  var el=document.getElementById('cm-stk'); if(!el) return;
+  el.innerHTML=
+    '<div class="stk-chips" id="stk-chips" role="listbox" aria-label="Index constituents"><div class="stk-state">Loading constituents…</div></div>'
+    +'<div class="stk-bar" id="stk-bar"></div>'
+    +'<div class="stk-sum" id="stk-sum"></div>'
+    +'<div class="stk-main" id="stk-main">'
+      +'<div class="stk-plot" id="stk-plot"><canvas id="stk-canvas"></canvas>'
+        +'<div class="cm-tooltip stk-tt" id="stk-tt"></div>'
+        +'<div class="stk-msg" id="stk-msg"></div></div>'
+      +'<div class="stk-read" id="stk-read"></div>'
+    +'</div>'
+    +'<div class="stk-foot" id="stk-foot"></div>';
+  STK.hoverBound=false;
+  stkRenderBar();
+}
+
+function stkRenderChips(){
+  var c=document.getElementById('stk-chips'); if(!c||!STK.list) return;
+  var col=wsColors();
+  c.innerHTML=STK.list.map(function(s){
+    var sym=s.symbol, on=sym===STK.sym, sg=STK.stage[sym];
+    var dot=sg?'<span class="stk-dot" style="background:rgb('+col[sg]+')" title="Stage '+sg+' · '+WS_NAMES[sg]+'"></span>':'';
+    return '<button type="button" class="stk-chip'+(on?' on':'')+'" role="option" aria-selected="'+on+'" data-sym="'+escapeHtml(sym)+'">'
+      +dot+'<span class="stk-sym">'+escapeHtml(sym)+'</span>'
+      +(s.weight!=null?'<span class="stk-w">'+(+s.weight).toFixed(1)+'%</span>':'')
+      +'</button>';
+  }).join('');
+  c.querySelectorAll('.stk-chip').forEach(function(b){
+    b.addEventListener('click',function(){ stkLoad(b.getAttribute('data-sym')); });
+  });
+  var on=c.querySelector('.stk-chip.on');
+  if(on&&on.scrollIntoView) try{ on.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
+}
+
+function stkRenderBar(){
+  var b=document.getElementById('stk-bar'); if(!b) return;
+  function seg(label, attr, opts, cur){
+    return '<span class="cm-seg" role="group" aria-label="'+label+'">'
+      +opts.map(function(o){ var on=o[0]===cur;
+        return '<button type="button" '+attr+'="'+o[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+o[1]+'</button>'; }).join('')
+      +'</span>';
+  }
+  function chk(key, label, on, icon, title){
+    return '<label class="cm-checkbox'+(on?' checked':'')+'" data-stk="'+key+'"'+(title?' title="'+title+'"':'')+'><span class="'+icon+'"></span>'+label+'</label>';
+  }
+  var hasBars=!!(STK.draw&&STK.draw.bars);
+  var wide=paWide(), rOn=wide?STK.readings:STK.readOpen;
+  b.innerHTML=(hasBars?seg('Price style','data-stkp',[['line','Line'],['candles','<span class="cm-cdl-ic" aria-hidden="true"></span>Candles']],STK.priceStyle):'')
+    +seg('Metric','data-stkm',[['pe','P/E'],['pb','P/B']],STK.metric)
+    +seg('Range','data-stkr',[['6M','6M'],['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['All','Max']],STK.range)
+    +chk('metric',STK.metric==='pb'?'P/B line':'P/E line',STK.showMetric,'stk-m-ic')
+    +chk('stages','Stages',STK.showStages,'cm-checkbox-stage','Weinstein stages on weekly closes: 30-week average, its direction, and Mansfield relative strength vs Nifty 50. Band = this stock\'s typical weekly move.')
+    +(hasBars?chk('levels','Levels',STK.showLevels,'cm-checkbox-lv','Prices the stock turned at three or more times in the past year, plus the 52-week high and low'):'')
+    +(hasBars?'<button type="button" class="cm-readings-btn'+(rOn?' on':'')+'" id="stk-readings-btn" aria-pressed="'+rOn+'">'
+      +'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'
+      +(wide?'<rect x="1.5" y="1.5" width="11" height="11" rx="2"></rect><path d="M9 1.5v11"></path>':'<path d="M2 3.5h10M2 7h10M2 10.5h6"></path>')
+      +'</svg>Readings</button>':'');
+  b.querySelectorAll('[data-stkp]').forEach(function(x){ x.addEventListener('click',function(){
+    STK.priceStyle=x.getAttribute('data-stkp'); stkRenderBar(); stkDraw();
+  }); });
+  var rb=document.getElementById('stk-readings-btn');
+  if(rb) rb.addEventListener('click',function(){
+    if(paWide()) STK.readings=!STK.readings; else STK.readOpen=!STK.readOpen;
+    stkRenderBar(); stkRenderReadings(); stkDraw();
+  });
+  b.querySelectorAll('[data-stkm]').forEach(function(x){ x.addEventListener('click',function(){
+    var m=x.getAttribute('data-stkm'); if(m===STK.metric) return;
+    STK.metric=m; stkRenderBar(); if(STK.sym) stkLoad(STK.sym);
+  }); });
+  b.querySelectorAll('[data-stkr]').forEach(function(x){ x.addEventListener('click',function(){
+    STK.range=x.getAttribute('data-stkr'); stkRenderBar(); stkDraw();
+  }); });
+  b.querySelectorAll('[data-stk]').forEach(function(x){ x.addEventListener('click',function(e){
+    e.preventDefault();
+    var k=x.getAttribute('data-stk');
+    if(k==='metric') STK.showMetric=!STK.showMetric;
+    if(k==='stages') STK.showStages=!STK.showStages;
+    if(k==='levels') STK.showLevels=!STK.showLevels;
+    stkRenderBar(); stkDraw();
+  }); });
+}
+
+function stkLoad(sym){
+  if(!sym) return;
+  var my=++STK.seq, metric=STK.metric;
+  STK.sym=sym; STK.draw=null;
+  stkRenderChips();
+  var sum=document.getElementById('stk-sum'); if(sum) sum.innerHTML='';
+  var foot=document.getElementById('stk-foot'); if(foot) foot.innerHTML='';
+  stkMsg('Loading '+escapeHtml(sym)+'…');
+  var cv=document.getElementById('stk-canvas');
+  if(cv){ var cx=cv.getContext('2d'); cx.clearRect(0,0,cv.width,cv.height); }
+  var pS=null, bars=null;
+  STK.readOpen=false;
+  stkOhlc(sym).catch(function(e){ console.warn('[stk] ohlc',sym,e&&e.message); return null; })
+  .then(function(b){
+    if(b&&b.length>=60){ bars=b; return null; }
+    return stkSeries(sym,'price').catch(function(e){ console.warn('[stk] price',sym,e&&e.message); return null; });
+  }).then(function(s){
+    pS=bars?bars.map(function(r){ return [r.date, r.price]; }):s;
+    return stkSeries(sym, metric).catch(function(e){ console.warn('[stk]',metric,sym,e&&e.message); return null; });
+  }).then(function(mS){
+    if(my!==STK.seq) return;
+    if(!pS&&!mS){ stkMsg('Couldn\'t load history for '+escapeHtml(sym)+'. Try again in a moment.'); return; }
+    STK.draw={sym:sym, metric:metric, m:mS||[], price:pS||[], bars:bars, ws:null, pa:undefined};
+    stkRenderBar(); stkRenderSummary(); stkRenderReadings(); stkRenderChips(); stkDraw();
+  });
+}
+function stkMsg(html){
+  var m=document.getElementById('stk-msg'); if(!m) return;
+  m.innerHTML=html||''; m.style.display=html?'flex':'none';
+}
+
+/* Weinstein stages for the stock: wsStages() on its weekly closes,
+   keyed apart from the sectors so the caches never mix. */
+function stkStages(){
+  var d=STK.draw; if(!d) return null;
+  if(d.ws) return d.ws;
+  var rows=d.bars||[];
+  if(!rows.length) d.price.forEach(function(p){ if(p[1]>0) rows.push({date:p[0], price:p[1]}); });
+  d.ws=wsStages('§stk:'+d.sym, rows);
+  STK.stage[d.sym]=d.ws.cur||null;
+  return d.ws;
+}
+
+function stkPa(){
+  var d=STK.draw; if(!d||!d.bars) return null;
+  if(d.pa===undefined){ try{ d.pa=paRead('§stk:'+d.sym, d.bars); }catch(e){ console.warn('[stk] pa',e&&e.message); d.pa=null; } }
+  return d.pa;
+}
+function stkRenderReadings(){
+  var el=document.getElementById('stk-read'), main=document.getElementById('stk-main');
+  if(!el||!main) return;
+  var r=stkPa(), wide=paWide();
+  var side=!!r&&wide&&STK.readings, over=!!r&&!wide&&STK.readOpen;
+  main.classList.toggle('rd-side',side); main.classList.toggle('rd-over',over);
+  if(!side&&!over){ el.innerHTML=''; return; }
+  var g=r.range52, v=r.vol, ses=r.session;
+  var sec=function(lbl,head,tone,sub,extra){
+    return '<section class="pa-tile"><div class="pa-lbl">'+lbl+'</div>'
+      +(head?'<div class="pa-head" style="color:'+paToneColor(tone)+'">'+head+'</div>':'')
+      +(extra||'')+(sub?'<div class="pa-sub">'+sub+'</div>':'')+'</section>';
+  };
+  var pos=Math.max(0,Math.min(100,g.pos)).toFixed(1);
+  var bar52='<div class="pa-bar"><span style="width:'+pos+'%"></span><i style="left:'+pos+'%"></i></div>'
+    +'<div class="pa-ends"><span>'+paNum(g.lo)+'</span><span>'+(g.offHigh>-0.05?'at high':paPct(g.offHigh)+' from high')+'</span><span>'+paNum(g.hi)+'</span></div>';
+  var lv='<div class="pa-lvs">'
+    +'<div class="pa-lv"><span class="pa-h52">52-week high</span><b>'+paNum(g.hi)+'</b><em>'+(g.offHigh>-0.05?'at high':paPct((g.hi/r.close-1)*100))+'</em></div>';
+  if(r.resist&&!r.resist.is52) lv+='<div class="pa-lv"><span class="pa-r">Resistance · '+r.resist.n+'×</span><b>'+paNum(r.resist.v)+'</b><em>'+paPct((r.resist.v/r.close-1)*100)+'</em></div>';
+  r.support.forEach(function(sp){ lv+='<div class="pa-lv"><span class="pa-s">'+(sp.is52?'52-week low':'Support · '+sp.n+'×')+'</span><b>'+paNum(sp.v)+'</b><em>'+paPct((sp.v/r.close-1)*100)+'</em></div>'; });
+  lv+='</div>';
+  el.innerHTML='<div class="pa-top">'
+      +(over?'<button type="button" class="pa-back" id="stk-read-back">'
+        +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Chart</button>':'')
+      +'<span class="pa-title">Readings</span>'
+      +'<span class="pa-asof">daily · '+fmtDate(r.asOf)+' close</span></div>'
+    +'<div class="pa-tiles">'
+      +msTile(r.structure, r.close)
+      +sec('52-week range', Math.round(g.pos)+'<small>% of range</small>', 'na', '', bar52)
+      +sec('Nearest levels', '', 'na', '<span class="pa-note">Levels are prices the stock turned at three or more times in the past year.</span>', lv)
+      +(v?sec('Volatility', v.label, v.tone, v.atr.toFixed(2)+'% average daily range, '+v.ratio.toFixed(1)+'× its 1-year norm'+(v.closeBased?' (close-to-close)':'')+'.')
+         :sec('Volatility','-','na','Not enough history.'))
+      +sec('Last session', ses.label, ses.tone, ses.text)
+    +'</div>'
+    +'<p class="pa-foot">Describes what price has done. Not a forecast or advice.</p>';
+  var back=document.getElementById('stk-read-back');
+  if(back) back.addEventListener('click',function(){ STK.readOpen=false; stkRenderBar(); stkRenderReadings(); stkDraw(); });
+}
+
+function stkLast(arr){
+  for(var i=arr.length-1;i>=0;i--){ if(arr[i][1]!=null&&arr[i][1]>0) return i; }
+  return -1;
+}
+function stkRenderSummary(){
+  var d=STK.draw, el=document.getElementById('stk-sum'), foot=document.getElementById('stk-foot');
+  if(!d||!el) return;
+  var lbl=d.metric==='pb'?'P/B':'P/E', html='', notes=[];
+  var li=stkLast(d.price);
+  if(li>=0){
+    var p=d.price[li][1], pj=li-1; while(pj>=0&&!(d.price[pj][1]>0)) pj--;
+    var chg=(pj>=0)?(p/d.price[pj][1]-1)*100:NaN;
+    html+='<div class="stk-tile"><div class="stk-k">Price</div><div class="stk-v">₹'
+      +p.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div>'
+      +'<div class="stk-s">'+(isNaN(chg)?'':'<span class="'+(chg>=0?'up':'dn')+'">'+(chg>=0?'+':'−')+Math.abs(chg).toFixed(2)+'% wk</span> · ')+fmtDate(d.price[li][0])+'</div></div>';
+  }
+  if(d.bars&&d.bars.length){
+    var lb=d.bars[d.bars.length-1], dps=d.bars.slice(-20).map(function(b){return b.dp;}).filter(function(x){return x>0;});
+    var avg=dps.length?dps.reduce(function(a,b){return a+b;},0)/dps.length:NaN;
+    if(lb.dp>0) html+='<div class="stk-tile"><div class="stk-k">Delivery</div><div class="stk-v">'+lb.dp.toFixed(1)+'%</div>'
+      +'<div class="stk-s">'+(isFinite(avg)?'20-day avg '+avg.toFixed(1)+'%':'of traded qty')+'</div></div>';
+  }
+  var mi=stkLast(d.m), mLast=d.m.length?d.m[d.m.length-1]:null;
+  var curOk=mi>=0&&mi===d.m.length-1;
+  html+='<div class="stk-tile"><div class="stk-k">'+lbl+' now</div><div class="stk-v">'+(curOk?f(d.m[mi][1],1)+'×':'–')+'</div>'
+    +'<div class="stk-s">'+(mLast?fmtDate(mLast[0]):'not available')+'</div></div>';
+  var ws=d.price.length?stkStages():null;
+  if(ws){
+    var col=wsColors();
+    html+='<div class="stk-tile stk-tile-wide"'+(ws.cur?' style="border-color:rgba('+col[ws.cur]+',.55)"':'')+'><div class="stk-k">Weinstein stage</div>'
+      +'<div class="stk-v"'+(ws.cur?' style="color:rgb('+col[ws.cur]+')"':'')+'>'+(ws.cur?'Stage '+ws.cur+' · '+WS_NAMES[ws.cur]:'–')+'</div>'
+      +'<div class="stk-s">'+(ws.cur?'since '+fmtDate(new Date(ws.since)):escapeHtml(wsSummary(ws)))+(wsBandText(ws)?' · '+wsBandText(ws):'')+'</div></div>';
+    if(!ws.rsOk) notes.push('RS vs Nifty 50 unavailable, so stages use the price rules only.');
+  }
+  el.innerHTML=html;
+  if(!d.m.length) notes.push(lbl+' history isn\'t available for this stock.');
+  else if(!curOk) notes.push(d.metric==='pe'
+    ? 'No current P/E: trailing earnings are negative or not reported. Try P/B.'
+    : 'No current P/B reported.');
+  if(!d.price.length) notes.push('Price history isn\'t available, so no stages.');
+  notes.push(d.bars
+    ? 'Daily prices and delivery from NSE (adjusted for splits and bonuses), '+lbl+' from IndianAPI. Stages and price action use the same rules as the sector chart.'
+    : 'Weekly prices and '+lbl+' from IndianAPI (no daily candles for this stock yet, so no price action). Stages use the same rules as the sector chart.');
+  if(foot) foot.innerHTML=notes.map(function(n){ return '<span>'+n+'</span>'; }).join('');
+}
+
+function stkDraw(){
+  var d=STK.draw, cv=document.getElementById('stk-canvas'), wrap=document.getElementById('stk-plot');
+  if(!cv||!wrap) return;
+  var W=wrap.clientWidth, H=wrap.clientHeight;
+  if(!W||!H) return;
+  var dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(!d) return;
+  var isL=document.documentElement.classList.contains('light');
+  var css=getComputedStyle(document.documentElement);
+  var cTxt=(css.getPropertyValue('--sub')||'#8a94a6').trim();
+  var cGrid=isL?'rgba(0,0,0,.07)':'rgba(255,255,255,.06)';
+  var cM=CM_METRICS[d.metric]; var colM=isL?cM.cLight:cM.cDark;
+  var colP=isL?CM_METRICS.cls.cLight:CM_METRICS.cls.cDark;
+
+  /* x window: end at the latest point of either series */
+  var lastT=0, firstT=Infinity;
+  [d.price,d.m].forEach(function(a){ if(a.length){
+    lastT=Math.max(lastT,new Date(a[a.length-1][0]).getTime());
+    firstT=Math.min(firstT,new Date(a[0][0]).getTime()); } });
+  if(!lastT){ stkMsg('No data.'); return; }
+  var days=cmRangeDays(STK.range);
+  var x0=isFinite(days)?Math.max(firstT,lastT-days*MS_DAY):firstT;
+  var pp=[], mp=[], br=[];
+  d.price.forEach(function(q){ var t=new Date(q[0]).getTime(); if(t>=x0&&q[1]>0) pp.push({t:t,v:q[1]}); });
+  if(d.bars) d.bars.forEach(function(r){ if(new Date(r.date).getTime()>=x0) br.push(r); });
+  var cdl=STK.priceStyle==='candles'&&br.length>1;
+  d.m.forEach(function(q){ var t=new Date(q[0]).getTime(); if(t>=x0) mp.push({t:t,v:(q[1]!=null&&q[1]>0)?q[1]:null}); });
+  var showM=STK.showMetric&&mp.some(function(p){return p.v!=null;});
+  if(pp.length<2&&!showM){ stkMsg('Not enough data in this range.'); return; }
+  stkMsg('');
+
+  var ml=showM?46:14, mr=62, mt=12, mb=26;
+  var pw=W-ml-mr, ph=H-mt-mb;
+  var xMin=x0, xMax=lastT;
+  function xPx(t){ return ml+(t-xMin)/((xMax-xMin)||1)*pw; }
+
+  /* Right axis: price (and the 30-week average when stages are on) */
+  var ws=(STK.showStages&&d.price.length)?stkStages():null;
+  var pv=pp.map(function(p){return p.v;});
+  if(cdl) br.forEach(function(r){ if(r.high>0) pv.push(r.high); if(r.low>0) pv.push(r.low); });
+  if(ws) ws.weeks.forEach(function(w){ if(isFinite(w.ma)&&w.t>=xMin&&w.t<=xMax) pv.push(w.ma); });
+  var plo=pv.length?Math.min.apply(null,pv):0, phi=pv.length?Math.max.apply(null,pv):1;
+  var pd=(phi-plo)*0.08||1; plo-=pd; phi+=pd;
+  function yR(v){ return mt+ph-(v-plo)/(phi-plo)*ph; }
+  /* Left axis: metric, winsorised so one spike doesn't flatten the line */
+  var lo=0, hi=1;
+  if(showM){
+    var lv=mp.filter(function(p){return p.v!=null;}).map(function(p){return p.v;});
+    var wv=winsorise(lv);
+    lo=Math.min.apply(null,wv); hi=Math.max.apply(null,wv);
+    if(hi<=lo) hi=lo+1;
+    var pad=(hi-lo)*0.08; lo=Math.max(0,lo-pad); hi+=pad;
+  }
+  function yL(v){ return mt+ph-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*ph; }
+
+  ctx.font='10px '+(css.getPropertyValue('--mono')||'monospace').trim();
+  ctx.fillStyle=cTxt; ctx.strokeStyle=cGrid; ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){
+    var gy=mt+ph-ph*g/4;
+    ctx.beginPath(); ctx.moveTo(ml,gy); ctx.lineTo(ml+pw,gy); ctx.stroke();
+    ctx.textBaseline='middle';
+    if(showM){ var gv=lo+(hi-lo)*g/4; ctx.textAlign='right'; ctx.fillText(gv.toFixed(gv<10?1:0), ml-6, gy); }
+    if(pp.length){ var rv=plo+(phi-plo)*g/4; ctx.textAlign='left';
+      ctx.fillText(rv>=1000?Math.round(rv).toLocaleString('en-IN'):rv.toFixed(rv<100?1:0), ml+pw+6, gy); }
+  }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  var span=(xMax-xMin)/MS_YEAR, dt=new Date(xMin);
+  if(span>1.5){
+    var step=span>6?2:1;
+    for(var y=dt.getFullYear()+1;;y+=step){ var t=new Date(y,0,1).getTime(); if(t>xMax) break; ctx.fillText(String(y),xPx(t),mt+ph+7); }
+  } else {
+    var mm=new Date(dt.getFullYear(),dt.getMonth()+1,1), mstep=span>0.6?2:1;
+    while(mm.getTime()<=xMax){ ctx.fillText(PA_MON[mm.getMonth()]+(mm.getMonth()===0?' '+String(mm.getFullYear()).slice(2):''), xPx(mm.getTime()), mt+ph+7); mm.setMonth(mm.getMonth()+mstep); }
+  }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
+  /* stages: same shading and bottom strip as the sector chart */
+  if(ws){
+    var wc=wsColors(), W2=ws.weeks;
+    for(var wi=0;wi<W2.length;){
+      var st=W2[wi].stage, j0=wi;
+      while(wi<W2.length&&W2[wi].stage===st) wi++;
+      if(!st) continue;
+      var t0=W2[j0].t, t1=(wi<W2.length)?W2[wi].t:W2[wi-1].t+7*MS_DAY;
+      if(t1<xMin||t0>xMax) continue;
+      var a=xPx(Math.max(t0,xMin)), b2=xPx(Math.min(t1,xMax));
+      ctx.fillStyle='rgba('+wc[st]+',0.10)'; ctx.fillRect(a,mt,Math.max(1,b2-a),ph);
+      ctx.fillStyle='rgba('+wc[st]+',0.85)'; ctx.fillRect(a,mt+ph-4,Math.max(1,b2-a),4);
+    }
+    ctx.beginPath(); var on=false;
+    W2.forEach(function(w){ if(!isFinite(w.ma)||w.t<xMin||w.t>xMax) return;
+      if(on) ctx.lineTo(xPx(w.t),yR(w.ma)); else { ctx.moveTo(xPx(w.t),yR(w.ma)); on=true; } });
+    ctx.setLineDash([6,4]); ctx.lineWidth=1.4;
+    ctx.strokeStyle=isL?'rgba(71,85,105,.85)':'rgba(203,213,225,.8)';
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* price: candles (daily → weekly/monthly by span, same rule as the sector chart) or line */
+  if(cdl){
+    ctx.restore();
+    paDrawCandles(ctx, br, xPx, yR, {isLight:isL, ml:ml, mt:mt, pw:pw, ph:ph});
+    ctx.save(); ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
+  } else if(pp.length>1){
+    ctx.strokeStyle=colP; ctx.lineWidth=1.8; ctx.lineJoin='round';
+    ctx.beginPath(); pp.forEach(function(p,i){ if(i) ctx.lineTo(xPx(p.t),yR(p.v)); else ctx.moveTo(xPx(p.t),yR(p.v)); });
+    ctx.stroke();
+  }
+  /* metric — gaps where earnings/book were negative */
+  if(showM){
+    ctx.strokeStyle=colM; ctx.lineWidth=1.5; ctx.globalAlpha=0.9;
+    ctx.beginPath(); var pen=false;
+    mp.forEach(function(p){ if(p.v==null){ pen=false; return; } var X=xPx(p.t),Y=yL(p.v); if(pen) ctx.lineTo(X,Y); else { ctx.moveTo(X,Y); pen=true; } });
+    ctx.stroke(); ctx.globalAlpha=1;
+  }
+  /* levels: nearest resistance, two supports, 52-week high (paRead) */
+  var pa=STK.showLevels?stkPa():null;
+  if(pa){
+    var lvCol=isL?'#5b5bd6':'#8b93ff', hiCol=isL?'#b7791f':'#f5c542', resCol=isL?'#c2410c':'#ff8a65';
+    ctx.font='600 9px '+(css.getPropertyValue('--mono')||'monospace').trim();
+    ctx.textAlign='left'; ctx.textBaseline='bottom';
+    paLevelsToShow(pa).forEach(function(l){
+      if(!(l.v>plo&&l.v<phi)) return;
+      var col=l.kind==='hi'?hiCol:(l.kind==='res'?resCol:lvCol), y=Math.round(yR(l.v))+0.5;
+      ctx.strokeStyle=col; ctx.globalAlpha=0.85; ctx.lineWidth=1; ctx.setLineDash(l.kind==='hi'?[2,3]:[]);
+      ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha=1; ctx.fillStyle=col; ctx.fillText(l.txt+' · '+paNum(l.v), ml+6, y-3);
+    });
+  }
+  ctx.restore();
+
+  d.geo={ml:ml, mt:mt, pw:pw, ph:ph, xMin:xMin, xMax:xMax, pp:pp, mp:mp, br:br, ws:ws, xPx:xPx, colM:colM, colP:colP};
+  stkBindHover();
+}
+
+function stkBindHover(){
+  if(STK.hoverBound) return;
+  var wrap=document.getElementById('stk-plot'); if(!wrap) return;
+  STK.hoverBound=true;
+  function near(arr,t){
+    var best=null, bd=Infinity;
+    for(var i=0;i<arr.length;i++){ var dd=Math.abs(arr[i].t-t); if(dd<bd){ bd=dd; best=arr[i]; } }
+    return best;
+  }
+  function move(ev){
+    var d=STK.draw, tt=document.getElementById('stk-tt');
+    if(!d||!d.geo||!tt) return;
+    var g=d.geo, rc=wrap.getBoundingClientRect();
+    var cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-rc.left;
+    if(cx<g.ml||cx>g.ml+g.pw){ tt.style.display='none'; return; }
+    var t=g.xMin+(cx-g.ml)/g.pw*(g.xMax-g.xMin);
+    var pr=g.pp.length?near(g.pp,t):null, m=g.mp.length?near(g.mp,t):null;
+    var at=pr?pr.t:(m?m.t:t);
+    var lbl=d.metric==='pb'?'P/B':'P/E';
+    var h='<div class="cm-tt-date">'+fmtDate(new Date(at))+'</div>';
+    var bar=null;
+    if(g.br&&g.br.length){ for(var bi=g.br.length-1;bi>=0;bi--){ if(new Date(g.br[bi].date).getTime()<=at+12*3600*1000){ bar=g.br[bi]; break; } } }
+    if(bar&&bar.open>0) h+='<div class="cm-tt-ohlc">O '+paNum(bar.open)+' · H '+paNum(bar.high)+' · L '+paNum(bar.low)+' · C '+paNum(bar.price)+'</div>';
+    else if(pr) h+='<div class="cm-tt-row"><span style="color:'+g.colP+'">Price</span> <b class="cm-tt-val">₹'+pr.v.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div>';
+    if(bar&&bar.dp>0) h+='<div class="cm-tt-row">Delivery <b class="cm-tt-val">'+bar.dp.toFixed(1)+'%</b></div>';
+    if(STK.showMetric&&m&&Math.abs(m.t-at)<10*MS_DAY) h+='<div class="cm-tt-row"><span style="color:'+g.colM+'">'+lbl+'</span> <b class="cm-tt-val">'+(m.v!=null?m.v.toFixed(1)+'×':'–')+'</b></div>';
+    if(g.ws){
+      var w=null; for(var i=g.ws.weeks.length-1;i>=0;i--){ if(g.ws.weeks[i].t<=at+3*MS_DAY){ w=g.ws.weeks[i]; break; } }
+      if(w&&isFinite(w.ma)) h+='<div class="cm-tt-row">30-wk avg <b class="cm-tt-val">₹'+w.ma.toLocaleString('en-IN',{maximumFractionDigits:1})+'</b></div>';
+      if(w&&w.stage){ var c=wsColors()[w.stage]; h+='<div class="cm-tt-row">Stage <b class="cm-tt-val" style="color:rgb('+c+')">'+w.stage+' · '+WS_NAMES[w.stage]+'</b></div>'; }
+    }
+    tt.innerHTML=h; tt.style.display='block';
+    var x=g.xPx(at), wd=tt.offsetWidth||150;
+    tt.style.left=Math.max(4,Math.min(wrap.clientWidth-wd-4, x+12>wrap.clientWidth-wd-4?x-wd-12:x+12))+'px';
+    tt.style.top=(g.mt+6)+'px';
+  }
+  wrap.addEventListener('mousemove',move);
+  wrap.addEventListener('touchmove',move,{passive:true});
+  wrap.addEventListener('touchstart',move,{passive:true});
+  wrap.addEventListener('mouseleave',function(){ var tt=document.getElementById('stk-tt'); if(tt) tt.style.display='none'; });
+}
 
 /* ===== TIMELINE MODULE (injected) ===== */
 /* ════════════════════════════════════════════════════════════════════
