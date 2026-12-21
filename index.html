@@ -8219,6 +8219,7 @@ function openSectorDetail(name){
    per sector; absent → section stays hidden). A 404 is remembered for
    the session; any other failure is not cached, so a reopen retries.
    ════════════════════════════════════════ */
+var VC_BASE='https://valuechain.prashant-06f.workers.dev';
 var vcCache={}, vcState={sector:null,sel:null};
 function fetchValueChain(name){
   vcState.sector=name; vcState.sel=null;
@@ -8226,11 +8227,20 @@ function fetchValueChain(name){
   if(wrap) wrap.style.display='none';
   if(vcCache[name]===null) return;
   if(vcCache[name]){ vcRender(); return; }
-  fetch('/assets/valuechain/'+encodeURIComponent(name)+'.json',{cache:'no-cache'})
-    .then(function(r){
-      if(r.status===404){ vcCache[name]=null; return null; }
-      if(!r.ok) throw new Error('valuechain '+r.status);
-      return r.json();
+  /* The valuechain worker serves chains it built from the reports; the
+     static file is the fallback while a sector's first build is pending
+     or the worker can't be reached. */
+  fetch(VC_BASE+'/chain/'+encodeURIComponent(name))
+    .then(function(r){ return r.ok?r.json():null; })
+    .catch(function(){ return null; })
+    .then(function(w){
+      if(w) return w;
+      return fetch('/assets/valuechain/'+encodeURIComponent(name)+'.json',{cache:'no-cache'})
+        .then(function(r){
+          if(r.status===404){ vcCache[name]=null; return null; }
+          if(!r.ok) throw new Error('valuechain '+r.status);
+          return r.json();
+        });
     })
     .then(function(d){
       if(!d) return;
@@ -8289,7 +8299,8 @@ function vcRender(){
   var gaps=(d.gaps&&d.gaps.length)?'<details class="vc-gaps"><summary>What the reports didn\u2019t say</summary><ul>'
     +d.gaps.map(function(g){ return '<li>'+E(g)+'</li>'; }).join('')+'</ul></details>':'';
   body.innerHTML='<div class="vc-find">'+E(d.find||'')+'</div>'
-    +'<div class="vc-meta">Built from the '+E(d.source||'annual reports')+' of '+(d.read?d.read.length:0)+' constituents · '+d.edges.length+' links, each with its report page</div>'
+    +'<div class="vc-meta">Built from the '+E(d.source||'annual reports')+': '+(d.read?d.read.length:0)+' constituents read in depth'
+      +(d.placed&&d.placed.length?', '+d.placed.length+' placed by a short read':'')+' · '+d.edges.length+' links, each with its report page</div>'
     +'<div class="vc-legend"><span><i class="vc-k1"></i>Index constituent</span><span><i class="vc-k2"></i>Named in a report, not in the index</span><span><i class="vc-k3"></i>Selected</span></div>'
     +'<div class="vc-scroll"><div class="vc-grid" style="--vc-n:'+d.cols.length+'">'+grid+'</div></div>'
     +panel+gaps;
