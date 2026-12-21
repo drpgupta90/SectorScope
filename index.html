@@ -1027,6 +1027,44 @@ html.light .sd-header{background:rgba(var(--lbg-rgb),.96)}
 
 /* stat grid inside detail */
 .sd-section-title{font-family:var(--mono);font-size:.52rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--ghost);padding:4px 0 8px;border-bottom:1px solid var(--bdr);margin-bottom:12px}
+/* ── Value Chain (sector detail) — built from constituents' annual reports.
+   Constituents: filled brand chips. Outside companies a report names:
+   dashed, smaller, muted. Selected company ringed; its partners stay lit. */
+.vc-find{font-size:.95rem;font-weight:600;color:var(--txt);margin:0 0 4px;line-height:1.35}
+.vc-meta{font-size:.75rem;color:var(--sub);margin-bottom:10px}
+.vc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.72rem;color:var(--sub);margin-bottom:10px;align-items:center}
+.vc-legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.vc-k1{width:20px;height:12px;border-radius:3px;background:var(--brand)}
+.vc-k2{width:20px;height:12px;border-radius:3px;border:1px dashed var(--sub)}
+.vc-k3{width:12px;height:12px;border-radius:3px;border:2px solid var(--exp-c)}
+.vc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.vc-grid{display:grid;grid-template-columns:repeat(var(--vc-n,6),minmax(140px,1fr));gap:8px;align-items:start}
+.vc-col{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:8px;min-width:0}
+.vc-col-h{display:flex;justify-content:space-between;gap:4px;font-size:.72rem;font-weight:700;color:var(--txt);margin-bottom:6px}
+.vc-arr{color:var(--ghost);font-weight:400}
+.vc-chips{display:flex;flex-direction:column;gap:5px}
+.vc-chip{font:700 .8rem/1.2 var(--body);text-align:left;color:#fff;background:var(--brand);border:2px solid transparent;border-radius:7px;padding:8px 9px;min-height:38px;cursor:pointer}
+.vc-chip.vc-out{font-weight:400;font-size:.72rem;color:var(--sub);background:transparent;border:1px dashed var(--ghost);min-height:30px;padding:5px 8px}
+.vc-chip.vc-on{border-color:var(--exp-c)}
+.vc-chip.vc-out.vc-near,.vc-chip.vc-out.vc-on{border-style:solid;border-color:var(--exp-c);color:var(--txt)}
+.vc-chip.vc-dim{background:var(--sur);color:var(--sub)}
+.vc-chip.vc-out.vc-dim{background:transparent;color:var(--ghost)}
+.vc-chip:focus-visible{outline:2px solid var(--exp-c);outline-offset:2px}
+.vc-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:10px}
+.vc-card{background:var(--brand);color:#fff;border-radius:10px;padding:12px}
+.vc-card b{display:block;font-size:1rem;margin-bottom:4px}
+.vc-card p{margin:0 0 6px;font-size:.8rem;line-height:1.45}
+.vc-card small{font-size:.7rem;opacity:.85}
+.vc-links{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:2px 12px}
+.vc-link{padding:8px 0;border-bottom:1px solid var(--bdr2);font-size:.8rem;color:var(--txt)}
+.vc-link:last-child{border-bottom:0}
+.vc-link span{display:block;color:var(--sub);font-size:.75rem;margin-top:2px}
+.vc-link em{display:block;font-style:normal;color:var(--ghost);font-size:.68rem;margin-top:2px}
+.vc-hint{margin-top:10px;font-size:.78rem;color:var(--sub)}
+.vc-gaps{margin:10px 0 18px;font-size:.78rem;color:var(--sub)}
+.vc-gaps summary{cursor:pointer;color:var(--txt)}
+.vc-gaps ul{margin:6px 0 0;padding-left:18px}
+@media(max-width:640px){.vc-grid{grid-template-columns:1fr}.vc-chips{flex-direction:row;flex-wrap:wrap}.vc-panel{grid-template-columns:1fr}.vc-arr{transform:rotate(90deg)}}
 .sd-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:22px}
 /* drv: What drove the move — price = fundamental x multiple */
 .sd-drv{background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:14px 16px;margin-bottom:16px}
@@ -8116,6 +8154,12 @@ function buildSectorDetailHTML(sec, st, data){
       +'<div class="sd-section-title">Shareholding Pattern <span class="plus-tag">PLUS</span> <span id="sd-shp-period" style="font-weight:400;color:var(--ghost);letter-spacing:0;text-transform:none"></span></div>'
       +'<div id="sd-shp-body"></div>'
     +'</div>'
+    /* Value Chain — filled async by fetchValueChain(); stays hidden for
+       sectors with no chain file yet. */
+    +'<div id="sd-vc-wrap" style="display:none">'
+      +'<div class="sd-section-title">Value Chain <span style="font-weight:400;color:var(--ghost);letter-spacing:0;text-transform:none">from annual reports</span></div>'
+      +'<div id="sd-vc-body"></div>'
+    +'</div>'
     +'<div class="sd-section-title">Quarterly Averages · Last 5 Years <span style="font-weight:400;color:var(--ghost);letter-spacing:0;text-transform:none">(scroll)</span></div>'
     +'<div class="sd-qtbl-wrap"><div class="sd-qtbl-scroll">'+qtbl+'</div></div>';
 }
@@ -8146,6 +8190,7 @@ function openSectorDetail(name){
      resets to FII per sector open. */
   shpActiveTab='fii';
   fetchShareholding(name);
+  fetchValueChain(name);
 
   /* For sectors where EPS (USD) is meaningful, ensure the FX series is
      loaded so the EPS growth chart can show grouped INR+USD bars. If the
@@ -8168,9 +8213,93 @@ function openSectorDetail(name){
   }
 }
 
+/* ════════════════════════════════════════
+   VALUE CHAIN — how a sector's constituents connect, read from their
+   annual reports only. Data: /assets/valuechain/<Sector>.json (one file
+   per sector; absent → section stays hidden). A 404 is remembered for
+   the session; any other failure is not cached, so a reopen retries.
+   ════════════════════════════════════════ */
+var vcCache={}, vcState={sector:null,sel:null};
+function fetchValueChain(name){
+  vcState.sector=name; vcState.sel=null;
+  var wrap=document.getElementById('sd-vc-wrap');
+  if(wrap) wrap.style.display='none';
+  if(vcCache[name]===null) return;
+  if(vcCache[name]){ vcRender(); return; }
+  fetch('/assets/valuechain/'+encodeURIComponent(name)+'.json',{cache:'no-cache'})
+    .then(function(r){
+      if(r.status===404){ vcCache[name]=null; return null; }
+      if(!r.ok) throw new Error('valuechain '+r.status);
+      return r.json();
+    })
+    .then(function(d){
+      if(!d) return;
+      if(!d.cols||!d.nodes||!d.edges) throw new Error('valuechain: bad file');
+      vcCache[name]=d;
+      if(vcState.sector===name) vcRender();
+    })
+    .catch(function(e){ console.warn(e); });
+}
+function vcPick(k){
+  vcState.sel=(vcState.sel===k)?null:k;
+  vcRender();
+}
+function vcRender(){
+  var d=vcCache[vcState.sector];
+  var wrap=document.getElementById('sd-vc-wrap');
+  var body=document.getElementById('sd-vc-body');
+  if(!d||!wrap||!body) return;
+  var E=escapeHtml, sel=vcState.sel;
+  var key=function(n){ return n.co||n.id; };
+  var byId={}; d.nodes.forEach(function(n){ byId[n.id]=n; });
+  var mine=d.nodes.filter(function(n){ return key(n)===sel; }).map(function(n){ return n.id; });
+  var near={};
+  d.edges.forEach(function(e){
+    if(mine.indexOf(e.from)>-1) near[e.to]=1;
+    if(mine.indexOf(e.to)>-1) near[e.from]=1;
+  });
+  var last=d.cols.length-1;
+  var grid=d.cols.map(function(t,c){
+    var chips=d.nodes.filter(function(n){ return n.col===c; }).map(function(n){
+      var k=key(n), on=sel&&k===sel, nr=sel&&!on&&near[n.id];
+      var cls='vc-chip'+(n.co?'':' vc-out')+(on?' vc-on':'')+(nr?' vc-near':'')+(sel&&!on&&!nr?' vc-dim':'');
+      return '<button type="button" class="'+cls+'" data-vck="'+E(k)+'" aria-pressed="'+(on?'true':'false')+'" onclick="vcPick(this.getAttribute(\'data-vck\'))">'+E(n.label)+'</button>';
+    }).join('');
+    return '<div class="vc-col"><div class="vc-col-h"><span>'+E(t)+'</span>'+(c<last?'<span class="vc-arr" aria-hidden="true">→</span>':'')+'</div><div class="vc-chips">'+chips+'</div></div>';
+  }).join('');
+  var panel;
+  if(sel){
+    var co=d.cos&&d.cos[sel];
+    var stages=[]; d.nodes.forEach(function(n){ if(key(n)===sel&&stages.indexOf(d.cols[n.col])<0) stages.push(d.cols[n.col]); });
+    var kinds={d:'named in report',p:'matched across two reports',i:'within the company'};
+    var links=d.edges.filter(function(e){ return mine.indexOf(e.from)>-1||mine.indexOf(e.to)>-1; }).map(function(e){
+      var out=mine.indexOf(e.from)>-1, other=byId[out?e.to:e.from];
+      var self=mine.indexOf(e.from)>-1&&mine.indexOf(e.to)>-1;
+      var head=self?'Within the company: <b>'+E(d.cols[byId[e.from].col])+' \u2192 '+E(d.cols[byId[e.to].col])+'</b>'
+        :(out?'To ':'From ')+'<b>'+E(other?other.label:'')+'</b>';
+      return '<div class="vc-link">'+head+'<span>'+E(e.text)+'</span><em>Annual report: '+E(e.src)+' · '+E(kinds[e.kind]||'')+'</em></div>';
+    }).join('');
+    panel='<div class="vc-panel"><div class="vc-card"><b>'+E(co?co.name:(byId[sel]?byId[sel].label:sel))+'</b>'
+      +'<p>'+E(co?co.role:'Outside company, shown because a constituent\u2019s report names it.')+'</p>'
+      +'<small>Stage: '+E(stages.join(', '))+'</small></div>'
+      +'<div class="vc-links">'+(links||'<div class="vc-link">No links found in the reports.</div>')+'</div></div>';
+  } else {
+    panel='<div class="vc-hint">Tap a company to see who it buys from and sells to, with the report page for each link.</div>';
+  }
+  var gaps=(d.gaps&&d.gaps.length)?'<details class="vc-gaps"><summary>What the reports didn\u2019t say</summary><ul>'
+    +d.gaps.map(function(g){ return '<li>'+E(g)+'</li>'; }).join('')+'</ul></details>':'';
+  body.innerHTML='<div class="vc-find">'+E(d.find||'')+'</div>'
+    +'<div class="vc-meta">Built from the '+E(d.source||'annual reports')+' of '+(d.read?d.read.length:0)+' constituents · '+d.edges.length+' links, each with its report page</div>'
+    +'<div class="vc-legend"><span><i class="vc-k1"></i>Index constituent</span><span><i class="vc-k2"></i>Named in a report, not in the index</span><span><i class="vc-k3"></i>Selected</span></div>'
+    +'<div class="vc-scroll"><div class="vc-grid" style="--vc-n:'+d.cols.length+'">'+grid+'</div></div>'
+    +panel+gaps;
+  wrap.style.display='';
+}
+
 function closeSectorDetail(){
   document.getElementById('sector-detail').classList.remove('open');
   document.body.style.overflow='';
+  vcState.sector=null;
   stopConstituentsTracking();
 }
 

@@ -1,0 +1,504 @@
+{
+ "v": 1,
+ "sector": "Defence",
+ "source": "FY26 annual reports",
+ "asof": "FY26",
+ "read": [
+  "HAL",
+  "BEL",
+  "BHARATFORG",
+  "SOLARINDS",
+  "MAZDOCK",
+  "BDL",
+  "MTARTECH",
+  "ASTRAMICRO",
+  "DATAPATTNS",
+  "COCHINSHIP"
+ ],
+ "find": "Ten companies, one buyer: every chain ends at the Indian forces, and the big two, BEL and HAL, buy from the smaller names.",
+ "cols": [
+  "Raw materials",
+  "Energetics & parts",
+  "Electronic subsystems",
+  "Systems & platforms",
+  "Repair & refit",
+  "Buyers"
+ ],
+ "nodes": [
+  {
+   "id": "midhani",
+   "co": null,
+   "col": 0,
+   "label": "MIDHANI"
+  },
+  {
+   "id": "yantra",
+   "co": null,
+   "col": 0,
+   "label": "Yantra India"
+  },
+  {
+   "id": "imports",
+   "co": null,
+   "col": 0,
+   "label": "Imported materials"
+  },
+  {
+   "id": "an",
+   "co": null,
+   "col": 0,
+   "label": "Ammonium nitrate"
+  },
+  {
+   "id": "solar1",
+   "co": "solar",
+   "col": 1,
+   "label": "Solar Industries"
+  },
+  {
+   "id": "bf1",
+   "co": "bf",
+   "col": 1,
+   "label": "Bharat Forge"
+  },
+  {
+   "id": "mtar",
+   "co": "mtar",
+   "col": 1,
+   "label": "MTAR Technologies"
+  },
+  {
+   "id": "safran",
+   "co": null,
+   "col": 1,
+   "label": "Safran engines"
+  },
+  {
+   "id": "astra",
+   "co": "astra",
+   "col": 2,
+   "label": "Astra Microwave"
+  },
+  {
+   "id": "dp",
+   "co": "dp",
+   "col": 2,
+   "label": "Data Patterns"
+  },
+  {
+   "id": "bel2",
+   "co": "bel",
+   "col": 2,
+   "label": "BEL"
+  },
+  {
+   "id": "hal3",
+   "co": "hal",
+   "col": 3,
+   "label": "HAL"
+  },
+  {
+   "id": "bel3",
+   "co": "bel",
+   "col": 3,
+   "label": "BEL"
+  },
+  {
+   "id": "bdl",
+   "co": "bdl",
+   "col": 3,
+   "label": "Bharat Dynamics"
+  },
+  {
+   "id": "solar3",
+   "co": "solar",
+   "col": 3,
+   "label": "Solar Industries"
+  },
+  {
+   "id": "bf3",
+   "co": "bf",
+   "col": 3,
+   "label": "Bharat Forge (KSSL)"
+  },
+  {
+   "id": "mdl3",
+   "co": "mdl",
+   "col": 3,
+   "label": "Mazagon Dock"
+  },
+  {
+   "id": "csl3",
+   "co": "csl",
+   "col": 3,
+   "label": "Cochin Shipyard"
+  },
+  {
+   "id": "brahmos",
+   "co": null,
+   "col": 3,
+   "label": "BrahMos Aerospace"
+  },
+  {
+   "id": "hal4",
+   "co": "hal",
+   "col": 4,
+   "label": "HAL"
+  },
+  {
+   "id": "mdl4",
+   "co": "mdl",
+   "col": 4,
+   "label": "Mazagon Dock"
+  },
+  {
+   "id": "csl4",
+   "co": "csl",
+   "col": 4,
+   "label": "Cochin Shipyard"
+  },
+  {
+   "id": "iaf",
+   "co": null,
+   "col": 5,
+   "label": "Indian Air Force"
+  },
+  {
+   "id": "army",
+   "co": null,
+   "col": 5,
+   "label": "Indian Army"
+  },
+  {
+   "id": "navy",
+   "co": null,
+   "col": 5,
+   "label": "Indian Navy"
+  },
+  {
+   "id": "forces",
+   "co": null,
+   "col": 5,
+   "label": "Armed forces (not split)"
+  },
+  {
+   "id": "isro",
+   "co": null,
+   "col": 5,
+   "label": "ISRO"
+  },
+  {
+   "id": "drdo",
+   "co": null,
+   "col": 5,
+   "label": "DRDO"
+  },
+  {
+   "id": "exp",
+   "co": null,
+   "col": 5,
+   "label": "Export buyers"
+  },
+  {
+   "id": "sci",
+   "co": null,
+   "col": 5,
+   "label": "Commercial ship owners"
+  }
+ ],
+ "edges": [
+  {
+   "from": "midhani",
+   "to": "hal3",
+   "text": "Strategic metal bank for critical raw materials (MoU, Nov 2025)",
+   "src": "HAL p.38",
+   "kind": "d"
+  },
+  {
+   "from": "yantra",
+   "to": "hal3",
+   "text": "HAL funds a 10,000-ton extrusion press at Yantra India",
+   "src": "HAL p.38",
+   "kind": "d"
+  },
+  {
+   "from": "imports",
+   "to": "hal3",
+   "text": "80% of materials and parts consumed are imported",
+   "src": "HAL p.235",
+   "kind": "d"
+  },
+  {
+   "from": "safran",
+   "to": "hal3",
+   "text": "Agreement with Safran Aircraft Engines, June 2025",
+   "src": "HAL p.38",
+   "kind": "d"
+  },
+  {
+   "from": "an",
+   "to": "solar1",
+   "text": "Ammonium nitrate is the key explosives input",
+   "src": "Solar p.55",
+   "kind": "d"
+  },
+  {
+   "from": "solar1",
+   "to": "solar3",
+   "text": "Its own explosives and propellants go into its Pinaka rockets",
+   "src": "Solar p.55",
+   "kind": "i"
+  },
+  {
+   "from": "solar1",
+   "to": "bdl",
+   "text": "Composite propellant for Akash (Solar names Akash; BDL builds Akash)",
+   "src": "Solar p.55 · BDL p.18",
+   "kind": "p"
+  },
+  {
+   "from": "solar1",
+   "to": "brahmos",
+   "text": "Composite propellant for BrahMos",
+   "src": "Solar p.55",
+   "kind": "d"
+  },
+  {
+   "from": "bf1",
+   "to": "bf3",
+   "text": "Components supplied to its defence arm KSSL",
+   "src": "Bharat Forge p.62",
+   "kind": "i"
+  },
+  {
+   "from": "mtar",
+   "to": "hal3",
+   "text": "HAL named as a domestic customer",
+   "src": "MTAR p.10",
+   "kind": "d"
+  },
+  {
+   "from": "mtar",
+   "to": "isro",
+   "text": "Vikas engines and cryogenic stage parts",
+   "src": "MTAR p.60",
+   "kind": "d"
+  },
+  {
+   "from": "mtar",
+   "to": "drdo",
+   "text": "DRDO named as a customer",
+   "src": "MTAR p.10",
+   "kind": "d"
+  },
+  {
+   "from": "mtar",
+   "to": "exp",
+   "text": "Rafael, Elbit, IAI and Thales named as clients",
+   "src": "MTAR p.63",
+   "kind": "d"
+  },
+  {
+   "from": "astra",
+   "to": "bel2",
+   "text": "₹71 Cr of units delivered to BEL; MoU to co-develop",
+   "src": "Astra Microwave p.53, p.30",
+   "kind": "d"
+  },
+  {
+   "from": "dp",
+   "to": "brahmos",
+   "text": "Says it contributed to the BrahMos programme",
+   "src": "Data Patterns p.8",
+   "kind": "d"
+  },
+  {
+   "from": "dp",
+   "to": "exp",
+   "text": "Precision approach radar exported to a European customer",
+   "src": "Data Patterns p.9",
+   "kind": "d"
+  },
+  {
+   "from": "bel2",
+   "to": "hal3",
+   "text": "Avionics for LCA (BEL order; HAL builds the LCA Tejas)",
+   "src": "BEL p.35 · HAL p.9",
+   "kind": "p"
+  },
+  {
+   "from": "bel3",
+   "to": "navy",
+   "text": "Smart ammunition for the Navy's 76mm gun among new projects",
+   "src": "BEL p.76",
+   "kind": "d"
+  },
+  {
+   "from": "bel3",
+   "to": "exp",
+   "text": "Export order book of about US$495 million",
+   "src": "BEL p.36",
+   "kind": "d"
+  },
+  {
+   "from": "hal3",
+   "to": "iaf",
+   "text": "Contract for 180 LCA Tejas",
+   "src": "HAL p.9",
+   "kind": "d"
+  },
+  {
+   "from": "hal3",
+   "to": "army",
+   "text": "156 LCH Prachand for the Army and Air Force",
+   "src": "HAL p.9",
+   "kind": "d"
+  },
+  {
+   "from": "hal3",
+   "to": "navy",
+   "text": "Navy and Coast Guard among primary customers",
+   "src": "HAL p.118",
+   "kind": "d"
+  },
+  {
+   "from": "hal3",
+   "to": "hal4",
+   "text": "Repairs, overhauls and upgrades its own fleet types",
+   "src": "HAL p.89",
+   "kind": "i"
+  },
+  {
+   "from": "hal4",
+   "to": "iaf",
+   "text": "MRO and upgrades for the forces",
+   "src": "HAL p.89",
+   "kind": "d"
+  },
+  {
+   "from": "bdl",
+   "to": "forces",
+   "text": "Akash weapon system for the armed forces",
+   "src": "BDL p.21",
+   "kind": "d"
+  },
+  {
+   "from": "solar3",
+   "to": "army",
+   "text": "Pinaka Enhanced Mk-I rockets and Nagastra drones",
+   "src": "Solar p.12",
+   "kind": "d"
+  },
+  {
+   "from": "solar3",
+   "to": "exp",
+   "text": "Guided Pinaka rockets exported to Armenia",
+   "src": "Solar p.6",
+   "kind": "d"
+  },
+  {
+   "from": "bf3",
+   "to": "forces",
+   "text": "ATAGS gun and carbine orders start execution in FY27",
+   "src": "Bharat Forge p.62",
+   "kind": "d"
+  },
+  {
+   "from": "mdl3",
+   "to": "navy",
+   "text": "Destroyers and Scorpene submarines",
+   "src": "Mazagon Dock p.20",
+   "kind": "d"
+  },
+  {
+   "from": "mdl3",
+   "to": "mdl4",
+   "text": "Builds, then repairs and refits",
+   "src": "Mazagon Dock p.19",
+   "kind": "i"
+  },
+  {
+   "from": "mdl4",
+   "to": "navy",
+   "text": "Repair and refurbishment of warships and submarines",
+   "src": "Mazagon Dock p.19",
+   "kind": "d"
+  },
+  {
+   "from": "csl3",
+   "to": "navy",
+   "text": "Built INS Vikrant, the first indigenous aircraft carrier",
+   "src": "Cochin Shipyard p.4",
+   "kind": "d"
+  },
+  {
+   "from": "csl3",
+   "to": "csl4",
+   "text": "Ship repair is its second business",
+   "src": "Cochin Shipyard p.13",
+   "kind": "i"
+  },
+  {
+   "from": "csl4",
+   "to": "navy",
+   "text": "Repairs of the aircraft carrier and other naval ships",
+   "src": "Cochin Shipyard p.30",
+   "kind": "d"
+  },
+  {
+   "from": "csl4",
+   "to": "sci",
+   "text": "Tanker repairs for Shipping Corporation and private owners",
+   "src": "Cochin Shipyard p.30",
+   "kind": "d"
+  }
+ ],
+ "cos": {
+  "hal": {
+   "name": "Hindustan Aeronautics",
+   "role": "Builds aircraft, helicopters and engines, then repairs them. Imports 80% of the materials it uses."
+  },
+  "bel": {
+   "name": "Bharat Electronics",
+   "role": "Sits in two places: avionics for other platform makers (LCA), and radars, air defence and EW sold straight to the forces."
+  },
+  "bf": {
+   "name": "Bharat Forge",
+   "role": "Forgings and explosives upstream; through KSSL it assembles guns (ATAGS) and carbines."
+  },
+  "solar": {
+   "name": "Solar Industries",
+   "role": "Makes explosives and propellants others use, and its own Pinaka rockets and Nagastra drones."
+  },
+  "mdl": {
+   "name": "Mazagon Dock",
+   "role": "Destroyers and submarines for the Navy, plus repairs and refits."
+  },
+  "bdl": {
+   "name": "Bharat Dynamics",
+   "role": "Missile maker: Akash, Astra, MRSAM and torpedoes. Now makes its own RF seekers (p.18)."
+  },
+  "mtar": {
+   "name": "MTAR Technologies",
+   "role": "Precision engine and rocket parts for HAL, ISRO, DRDO and foreign defence firms."
+  },
+  "astra": {
+   "name": "Astra Microwave",
+   "role": "RF modules and radar subsystems, with BEL as a named buyer."
+  },
+  "dp": {
+   "name": "Data Patterns",
+   "role": "Radar, EW and avionics electronics. Its report names BrahMos but not its Indian buyers."
+  },
+  "csl": {
+   "name": "Cochin Shipyard",
+   "role": "Warships including INS Vikrant, and a large ship-repair business."
+  }
+ },
+ "gaps": [
+  "Data Patterns' report never names HAL or BEL, so its Indian buyers stay unlinked.",
+  "Mazagon Dock's report names no equipment suppliers, so nothing feeds into it on the map.",
+  "Bharat Forge mentions warhead forgings for a missile programme but not the buyer, so that link isn't drawn.",
+  "BrahMos Aerospace is named by two constituents but isn't listed, so it shows as an outside box with no buyer."
+ ]
+}
