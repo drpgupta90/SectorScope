@@ -9,7 +9,7 @@ crons = ["*/10 * * * *"]
 [[d1_databases]]
 binding = "VC_DB"
 database_name = "valuechain-db"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "c190a7b1-1a31-4aab-a93c-fff16d5ddba1"
 
 # Same-account workers.dev fetches fail (error 1042), so the two existing
 # workers are reached through service bindings.
