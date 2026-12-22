@@ -1,0 +1,535 @@
+{
+ "v": 1,
+ "sector": "Pharma",
+ "source": "FY26 annual reports",
+ "asof": "FY26",
+ "read": [
+  "SUNPHARMA",
+  "DIVISLAB",
+  "LAURUSLABS",
+  "DRREDDY",
+  "CIPLA",
+  "LUPIN",
+  "TORNTPHARM",
+  "ZYDUSLIFE",
+  "AUROPHARMA",
+  "MANKIND"
+ ],
+ "find": "Same chemistry, three ways out: API makers, contract makers for global innovators, and finished-medicine sellers. Aurobindo covers the most stages.",
+ "cols": [
+  "Starting materials",
+  "APIs",
+  "Contract making & licences",
+  "Finished medicines",
+  "Reaching doctors",
+  "Markets"
+ ],
+ "nodes": [
+  {
+   "id": "china",
+   "co": null,
+   "col": 0,
+   "label": "Chinese API suppliers"
+  },
+  {
+   "id": "valves",
+   "co": null,
+   "col": 0,
+   "label": "European inhaler valves"
+  },
+  {
+   "id": "auro0",
+   "co": "auro",
+   "col": 0,
+   "label": "Aurobindo"
+  },
+  {
+   "id": "divis0",
+   "co": "divis",
+   "col": 0,
+   "label": "Divi's"
+  },
+  {
+   "id": "divis1",
+   "co": "divis",
+   "col": 1,
+   "label": "Divi's"
+  },
+  {
+   "id": "auro1",
+   "co": "auro",
+   "col": 1,
+   "label": "Aurobindo"
+  },
+  {
+   "id": "drl1",
+   "co": "drl",
+   "col": 1,
+   "label": "Dr Reddy's"
+  },
+  {
+   "id": "laurus1",
+   "co": "laurus",
+   "col": 1,
+   "label": "Laurus Labs"
+  },
+  {
+   "id": "az",
+   "co": null,
+   "col": 2,
+   "label": "AstraZeneca"
+  },
+  {
+   "id": "galen",
+   "co": null,
+   "col": 2,
+   "label": "Galenicum"
+  },
+  {
+   "id": "divis2",
+   "co": "divis",
+   "col": 2,
+   "label": "Divi's"
+  },
+  {
+   "id": "laurus2",
+   "co": "laurus",
+   "col": 2,
+   "label": "Laurus Labs"
+  },
+  {
+   "id": "drl2",
+   "co": "drl",
+   "col": 2,
+   "label": "Dr Reddy's"
+  },
+  {
+   "id": "lupin2",
+   "co": "lupin",
+   "col": 2,
+   "label": "Lupin (LMS)"
+  },
+  {
+   "id": "zydus2",
+   "co": "zydus",
+   "col": 2,
+   "label": "Zydus"
+  },
+  {
+   "id": "formycon",
+   "co": null,
+   "col": 2,
+   "label": "Formycon"
+  },
+  {
+   "id": "sun3",
+   "co": "sun",
+   "col": 3,
+   "label": "Sun Pharma"
+  },
+  {
+   "id": "lupin3",
+   "co": "lupin",
+   "col": 3,
+   "label": "Lupin"
+  },
+  {
+   "id": "cipla",
+   "co": "cipla",
+   "col": 3,
+   "label": "Cipla"
+  },
+  {
+   "id": "auro3",
+   "co": "auro",
+   "col": 3,
+   "label": "Aurobindo"
+  },
+  {
+   "id": "drl3",
+   "co": "drl",
+   "col": 3,
+   "label": "Dr Reddy's"
+  },
+  {
+   "id": "laurus3",
+   "co": "laurus",
+   "col": 3,
+   "label": "Laurus Labs"
+  },
+  {
+   "id": "zydus3",
+   "co": "zydus",
+   "col": 3,
+   "label": "Zydus"
+  },
+  {
+   "id": "torrent3",
+   "co": "torrent",
+   "col": 3,
+   "label": "Torrent"
+  },
+  {
+   "id": "mankind3",
+   "co": "mankind",
+   "col": 3,
+   "label": "Mankind"
+  },
+  {
+   "id": "sun4",
+   "co": "sun",
+   "col": 4,
+   "label": "Sun Pharma"
+  },
+  {
+   "id": "torrent4",
+   "co": "torrent",
+   "col": 4,
+   "label": "Torrent"
+  },
+  {
+   "id": "mankind4",
+   "co": "mankind",
+   "col": 4,
+   "label": "Mankind"
+  },
+  {
+   "id": "india",
+   "co": null,
+   "col": 5,
+   "label": "Patients in India"
+  },
+  {
+   "id": "us",
+   "co": null,
+   "col": 5,
+   "label": "US market"
+  },
+  {
+   "id": "eu",
+   "co": null,
+   "col": 5,
+   "label": "Europe"
+  },
+  {
+   "id": "em",
+   "co": null,
+   "col": 5,
+   "label": "Emerging markets"
+  },
+  {
+   "id": "innov",
+   "co": null,
+   "col": 5,
+   "label": "Global innovators"
+  },
+  {
+   "id": "gpharma",
+   "co": null,
+   "col": 5,
+   "label": "Other drug makers"
+  }
+ ],
+ "edges": [
+  {
+   "from": "china",
+   "to": "cipla",
+   "text": "API and drug supplies; the dependence is flagged as a risk",
+   "src": "Cipla p.63",
+   "kind": "d"
+  },
+  {
+   "from": "valves",
+   "to": "cipla",
+   "text": "Inhaler valves sourced from Europe",
+   "src": "Cipla p.63",
+   "kind": "d"
+  },
+  {
+   "from": "auro0",
+   "to": "auro1",
+   "text": "Own Pen-G and 6-APA plants feed its antibiotic APIs",
+   "src": "Aurobindo p.50",
+   "kind": "i"
+  },
+  {
+   "from": "divis0",
+   "to": "divis1",
+   "text": "Backward integration into starting materials",
+   "src": "Divi's p.11",
+   "kind": "i"
+  },
+  {
+   "from": "auro1",
+   "to": "auro3",
+   "text": "53% of its API output is used in-house",
+   "src": "Aurobindo p.22",
+   "kind": "i"
+  },
+  {
+   "from": "drl1",
+   "to": "drl3",
+   "text": "PSAI sells to its own generics arm at cost",
+   "src": "Dr Reddy's p.225",
+   "kind": "i"
+  },
+  {
+   "from": "laurus1",
+   "to": "laurus3",
+   "text": "APIs and finished doses under one roof",
+   "src": "Laurus p.8",
+   "kind": "i"
+  },
+  {
+   "from": "divis1",
+   "to": "gpharma",
+   "text": "Generic APIs for the largest pharma and nutraceutical firms",
+   "src": "Divi's p.6",
+   "kind": "d"
+  },
+  {
+   "from": "drl1",
+   "to": "gpharma",
+   "text": "APIs for innovators, biotechs and other generic firms",
+   "src": "Dr Reddy's p.52",
+   "kind": "d"
+  },
+  {
+   "from": "divis2",
+   "to": "innov",
+   "text": "Custom synthesis for 12 of the top 20 pharma firms; over half of revenue",
+   "src": "Divi's p.11, p.3",
+   "kind": "d"
+  },
+  {
+   "from": "laurus2",
+   "to": "innov",
+   "text": "125+ active CDMO projects; CDMO revenue up 36%",
+   "src": "Laurus p.12",
+   "kind": "d"
+  },
+  {
+   "from": "drl2",
+   "to": "innov",
+   "text": "Contract development and manufacturing through APSL",
+   "src": "Dr Reddy's p.52",
+   "kind": "d"
+  },
+  {
+   "from": "lupin2",
+   "to": "innov",
+   "text": "Contract manufacturing partnerships with global customers",
+   "src": "Lupin p.64",
+   "kind": "d"
+  },
+  {
+   "from": "zydus2",
+   "to": "innov",
+   "text": "Biologics contract manufacturing at acquired US sites",
+   "src": "Zydus p.11",
+   "kind": "d"
+  },
+  {
+   "from": "az",
+   "to": "sun3",
+   "text": "Licence for SZC in India",
+   "src": "Sun p.40",
+   "kind": "d"
+  },
+  {
+   "from": "formycon",
+   "to": "zydus3",
+   "text": "Pembrolizumab biosimilar licensed for the US",
+   "src": "Zydus p.93",
+   "kind": "d"
+  },
+  {
+   "from": "galen",
+   "to": "lupin3",
+   "text": "Semaglutide licence across 23 countries",
+   "src": "Lupin p.115",
+   "kind": "d"
+  },
+  {
+   "from": "sun3",
+   "to": "us",
+   "text": "13th largest generics company in the US; innovative medicines are 22% of sales",
+   "src": "Sun p.30, p.14",
+   "kind": "d"
+  },
+  {
+   "from": "sun3",
+   "to": "sun4",
+   "text": "Its own field force",
+   "src": "Sun p.47",
+   "kind": "i"
+  },
+  {
+   "from": "sun4",
+   "to": "india",
+   "text": "Largest in India; ranked #1 with 11 classes of doctors",
+   "src": "Sun p.47",
+   "kind": "d"
+  },
+  {
+   "from": "cipla",
+   "to": "us",
+   "text": "The US is among its major markets",
+   "src": "Cipla p.31",
+   "kind": "d"
+  },
+  {
+   "from": "cipla",
+   "to": "em",
+   "text": "Africa and other emerging markets",
+   "src": "Cipla p.31",
+   "kind": "d"
+  },
+  {
+   "from": "lupin3",
+   "to": "eu",
+   "text": "Acquisition to grow its specialty presence in Europe",
+   "src": "Lupin p.115",
+   "kind": "d"
+  },
+  {
+   "from": "zydus3",
+   "to": "us",
+   "text": "Building a US specialty franchise",
+   "src": "Zydus p.11",
+   "kind": "d"
+  },
+  {
+   "from": "torrent3",
+   "to": "torrent4",
+   "text": "Field-force-led prescription model",
+   "src": "Torrent p.7",
+   "kind": "i"
+  },
+  {
+   "from": "torrent4",
+   "to": "india",
+   "text": "About 9,300 reps after adding JB Pharma",
+   "src": "Torrent p.79",
+   "kind": "d"
+  },
+  {
+   "from": "torrent3",
+   "to": "em",
+   "text": "Brazil and other branded markets",
+   "src": "Torrent p.7",
+   "kind": "d"
+  },
+  {
+   "from": "mankind3",
+   "to": "mankind4",
+   "text": "Over 75% of manufacturing in-house",
+   "src": "Mankind p.71",
+   "kind": "i"
+  },
+  {
+   "from": "mankind4",
+   "to": "india",
+   "text": "17,600+ stockists, 18,500 reps, 5 lakh+ doctors",
+   "src": "Mankind p.29",
+   "kind": "d"
+  },
+  {
+   "from": "mankind3",
+   "to": "em",
+   "text": "International business of ₹2,061 Cr",
+   "src": "Mankind p.22",
+   "kind": "d"
+  },
+  {
+   "from": "auro3",
+   "to": "us",
+   "text": "Largest generics company in the US by prescriptions",
+   "src": "Aurobindo p.4",
+   "kind": "d"
+  },
+  {
+   "from": "auro3",
+   "to": "eu",
+   "text": "Present in 10 European countries",
+   "src": "Aurobindo p.43",
+   "kind": "d"
+  },
+  {
+   "from": "drl3",
+   "to": "us",
+   "text": "North America is 33.9% of sales",
+   "src": "Dr Reddy's p.60",
+   "kind": "d"
+  },
+  {
+   "from": "drl3",
+   "to": "eu",
+   "text": "Europe is 16.5% of sales",
+   "src": "Dr Reddy's p.60",
+   "kind": "d"
+  },
+  {
+   "from": "drl3",
+   "to": "em",
+   "text": "Emerging markets are 20.1% of sales",
+   "src": "Dr Reddy's p.60",
+   "kind": "d"
+  },
+  {
+   "from": "drl3",
+   "to": "india",
+   "text": "India is 18.5% of sales",
+   "src": "Dr Reddy's p.60",
+   "kind": "d"
+  }
+ ],
+ "cos": {
+  "sun": {
+   "name": "Sun Pharma",
+   "role": "Biggest branded player in India, a large US generics seller, and the only one with its own innovative medicines at scale (22% of sales)."
+  },
+  "divis": {
+   "name": "Divi's Laboratories",
+   "role": "Pure API house that makes no finished medicines. Custom synthesis for innovators is now over half of revenue."
+  },
+  "laurus": {
+   "name": "Laurus Labs",
+   "role": "From APIs to finished doses, with contract manufacturing (CDMO) the fastest-growing arm."
+  },
+  "drl": {
+   "name": "Dr Reddy's",
+   "role": "Sells finished generics worldwide; its PSAI arm makes APIs for itself and others, plus contract work."
+  },
+  "cipla": {
+   "name": "Cipla",
+   "role": "Finished medicines, strong in respiratory; relies on Chinese API suppliers and European inhaler valves."
+  },
+  "lupin": {
+   "name": "Lupin",
+   "role": "Finished medicines plus a separate contract manufacturer, Lupin Manufacturing Solutions."
+  },
+  "torrent": {
+   "name": "Torrent Pharma",
+   "role": "Branded medicines sold through a large field force; bought JB Chemicals in January 2026."
+  },
+  "zydus": {
+   "name": "Zydus Lifesciences",
+   "role": "Finished medicines, biosimilars and its own new drug; has added biologics contract manufacturing."
+  },
+  "auro": {
+   "name": "Aurobindo Pharma",
+   "role": "Most integrated: makes its own penicillin raw material, then APIs, then finished generics for the US and Europe."
+  },
+  "mankind": {
+   "name": "Mankind Pharma",
+   "role": "India-first branded medicines with one of the widest distribution networks."
+  }
+ },
+ "gaps": [
+  "Most medicine makers don't name their API suppliers. Only Cipla says where it depends (China).",
+  "Laurus's report doesn't say which markets its finished doses go to, so that box has no market link.",
+  "Torrent took over JB Chemicals in January 2026. If JB stays a separate constituent, the two need merging on the map.",
+  "Lupin's report names few markets for its finished medicines beyond Europe."
+ ]
+}
