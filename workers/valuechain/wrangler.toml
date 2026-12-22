@@ -30,8 +30,9 @@ service = "annualreports"
 # year's reports). Set e.g. "2026" to pin it.
 VC_FY = ""
 GEMINI_MODEL = "gemini-flash-lite-latest"
-CLAUDE_MODEL = "claude-sonnet-5-5"
+# Joining step: a stronger model than the per-report reads.
+MERGE_MODEL = "gemini-flash-latest"
 DEEP_COUNT = "10"
 
 # Secrets (wrangler secret put <NAME>, from this folder):
-#   GEMINI_API_KEY, ANTHROPIC_API_KEY, ADMIN_KEY
+#   GEMINI_API_KEY, ADMIN_KEY

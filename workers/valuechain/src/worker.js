@@ -12,7 +12,7 @@
                    read of their annual report (Gemini, PDF in context).
                    A missing or useless report is skipped and the next
                    constituent by weight takes its place.
-     3. Merge    — once the deep reads are in, Claude merges them into
+     3. Merge    — once the deep reads are in, Gemini merges them into
                    stages, companies and links (only facts from the reads,
                    each with its report page).
      4. Short    — every other constituent gets a short read that places
@@ -349,7 +349,7 @@ async function deepRead(env, sector, fy, symbol) {
   }
 }
 
-/* ── 3. Merge (Claude) ── */
+/* ── 3. Merge (Gemini, text only) ── */
 function mergePrompt(sector, fy, reads) {
   return 'Build the value chain of the Nifty ' + sector + ' index from these readings of FY' + fy + ' annual reports. '
     + 'Each reading is one constituent\'s report, with page numbers. Use ONLY these facts: no outside knowledge, no template.\n\n'
@@ -370,15 +370,17 @@ function mergePrompt(sector, fy, reads) {
     + 'Readings:\n' + JSON.stringify(reads);
 }
 
-async function claude(env, prompt) {
-  var res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.CLAUDE_MODEL || 'claude-sonnet-5-5', max_tokens: 12000, messages: [{ role: 'user', content: prompt }] })
+async function geminiText(env, prompt) {
+  var model = env.MERGE_MODEL || env.GEMINI_MODEL || 'gemini-flash-latest';
+  var res = await fetch(GEMINI + '/v1beta/models/' + model + ':generateContent?key=' + env.GEMINI_API_KEY, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 16000 } })
   });
   var j = await res.json().catch(function () { return null; });
-  if (!res.ok || !j) throw transient('Claude ' + res.status);
-  return parseJson((j.content || []).map(function (c) { return c.text || ''; }).join(''));
+  if (!res.ok || !j) throw transient('Gemini merge ' + res.status);
+  var parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+  return parseJson(parts.map(function (p) { return p.text || ''; }).join(''));
 }
 
 /* Keep only what holds together; refuse a chain that doesn't. */
@@ -413,7 +415,7 @@ async function merge(env, sector, fy, ok) {
   var rows = await env.VC_DB.prepare('SELECT symbol,body FROM vc_reads WHERE sector=? AND fy=? AND tier=\'deep\' AND status=\'ok\'').bind(sector, fy).all();
   var reads = (rows.results || []).filter(function (r) { return ok.indexOf(r.symbol) > -1; }).map(function (r) { return JSON.parse(r.body); });
   try {
-    var chain = cleanChain(await claude(env, mergePrompt(sector, fy, reads)), ok);
+    var chain = cleanChain(await geminiText(env, mergePrompt(sector, fy, reads)), ok);
     var prev = await env.VC_DB.prepare('SELECT ver FROM vc_chains WHERE sector=? AND fy=?').bind(sector, fy).first();
     var ver = (prev && prev.ver || 0) + 1;
     await env.VC_DB.prepare('INSERT OR REPLACE INTO vc_chains(sector,fy,base,base_members,ver,built_at) VALUES(?,?,?,?,?,?)')

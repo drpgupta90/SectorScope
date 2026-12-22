@@ -33,6 +33,15 @@ const ANNUALREPORTS = { async fetch(u) {
   return new Response('%PDF-1.7 ' + sym, { headers: { 'content-type': 'application/pdf', 'content-length': String(9 + sym.length) } });
 } };
 
+function mergeReply(prompt) {
+    const reads = JSON.parse(prompt.split('Readings:\n')[1]);
+    const nodes = reads.map(r => ({ id: r.symbol.toLowerCase(), co: r.symbol.toLowerCase(), col: 1, label: r.symbol === 'HAL' ? 'HAL' : r.symbol }));
+    nodes.push({ id: 'navy', co: null, col: 2, label: 'Indian Navy' }, { id: 'bad', co: 'NOTAMEMBER', col: 9, label: 'x' });
+    const edges = reads.map(r => ({ from: r.symbol.toLowerCase(), to: 'navy', text: 'sells', src: r.symbol + ' AR p.3', kind: 'd' }));
+    edges.push({ from: 'ghost', to: 'navy', text: 'x', src: 'y', kind: 'd' });
+    const chain = { find: 'f', cols: ['A', 'B', 'C'], nodes, edges, cos: Object.fromEntries(reads.map(r => [r.symbol, { name: r.symbol, role: 'r' }])), gaps: ['g'] };
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(chain) }] } }] });
+}
 let calls = { upload: 0, gen: 0, claude: 0, del: 0 };
 globalThis.fetch = async (u, init = {}) => {
   u = String(u);
@@ -41,27 +50,19 @@ globalThis.fetch = async (u, init = {}) => {
   if (init.method === 'DELETE') { calls.del++; return new Response('{}'); }
   if (u.includes(':generateContent')) {
     calls.gen++;
-    const b = JSON.parse(init.body); const p = b.contents[0].parts[1].text;
+    const b = JSON.parse(init.body);
+    if (b.contents[0].parts.length === 1) { calls.claude++; return mergeReply(b.contents[0].parts[0].text); }
+    const p = b.contents[0].parts[1].text;
     const sym = p.match(/NSE: (\w+)/)[1];
     const out = p.includes('smaller constituent')
       ? { usable: true, name: sym, role: 'makes things', stages: [1], links: [{ dir: 'to', label: 'HAL', text: 'parts to HAL', page: 9 }, { dir: 'to', label: 'Railways', new_stage: 2, text: 'coaches', page: 11 }] }
       : { usable: true, name: sym, activities: [{ what: 'x', page: 1 }], inputs: [{ what: 'y', from: null, page: 2 }], outputs: [{ what: 'z', to: 'Navy', page: 3 }] };
     return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] });
   }
-  if (u.includes('api.anthropic.com')) {
-    calls.claude++;
-    const reads = JSON.parse(JSON.parse(init.body).messages[0].content.split('Readings:\n')[1]);
-    const nodes = reads.map(r => ({ id: r.symbol.toLowerCase(), co: r.symbol.toLowerCase(), col: 1, label: r.symbol === 'HAL' ? 'HAL' : r.symbol }));
-    nodes.push({ id: 'navy', co: null, col: 2, label: 'Indian Navy' }, { id: 'bad', co: 'NOTAMEMBER', col: 9, label: 'x' });
-    const edges = reads.map(r => ({ from: r.symbol.toLowerCase(), to: 'navy', text: 'sells', src: r.symbol + ' AR p.3', kind: 'd' }));
-    edges.push({ from: 'ghost', to: 'navy', text: 'x', src: 'y', kind: 'd' });
-    const chain = { find: 'f', cols: ['A', 'B', 'C'], nodes, edges, cos: Object.fromEntries(reads.map(r => [r.symbol, { name: r.symbol, role: 'r' }])), gaps: ['g'] };
-    return Response.json({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(chain) + '\n```' }] });
-  }
   throw new Error('unexpected fetch ' + u);
 };
 
-const env = { VC_DB, SECTORSCOPE, ANNUALREPORTS, VC_FY: '2026', DEEP_COUNT: '10', GEMINI_API_KEY: 'k', ANTHROPIC_API_KEY: 'k', ADMIN_KEY: 'adm' };
+const env = { VC_DB, SECTORSCOPE, ANNUALREPORTS, VC_FY: '2026', DEEP_COUNT: '10', GEMINI_API_KEY: 'k', ADMIN_KEY: 'adm' };
 const admin = (path, method = 'POST') => W.fetch(new Request('https://w' + path, { method, headers: { 'x-admin-key': 'adm' } }), env, {}).then(r => r.json());
 const log = [];
 for (let i = 0; i < 30; i++) {
@@ -84,7 +85,7 @@ assert(!out.nodes.some(n => n.co === 'notamember'), 'non-member co cleaned');
 assert(out.edges.every(e => out.nodes.find(n => n.id === e.from) && out.nodes.find(n => n.id === e.to)), 'every edge has both ends');
 assert(out.read.includes('BEML') && out.placed.includes('GRSE') && out.placed.includes('ZENTEC'), 'rest placed by short read: ' + out.placed.join(','));
 assert(out.nodes.some(n => n.label === 'Railways' && n.co === null), 'new outside name from a short read');
-assert(calls.del === calls.gen, 'every uploaded file deleted (' + calls.del + '/' + calls.gen + ')');
+assert(calls.del === calls.gen - calls.claude, 'every uploaded file deleted (' + calls.del + '/' + calls.gen + ')');
 
 // Index change: BEML leaves, NEWCO joins
 MEMBERS = MEMBERS.filter(s => s !== 'BEML').concat(['NEWCO']);
