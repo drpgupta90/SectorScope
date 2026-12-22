@@ -2,8 +2,8 @@
    valuechain — builds each sector's value chain from its constituents'
    annual reports, and serves it to the sector detail page.
 
-   Every 10 minutes the cron does one reading step for each of up to
-   STEPS_PER_TICK sectors (round-robin), so all sectors fill in within a day and a quiet
+   Every 2 minutes the cron does one reading step for each of the next
+   STEPS_PER_TICK sectors (round-robin, in parallel), so all sectors fill in within a few hours and a quiet
    year costs nothing:
 
      1. Members  — daily sync of the sector's constituents and weights
@@ -111,24 +111,23 @@ function targetFY(env) {
 function deepCount(env) { return Math.max(3, parseInt(env.DEEP_COUNT || '10', 10) || 10); }
 
 /* ── Cron: one step for the first sector (from the cursor) that has work ── */
-/* Each run takes one step for up to STEPS_PER_TICK different sectors
-   (default 3), so all 15 sectors fill in within a day instead of days. */
+/* Each run takes one step for each of the next STEPS_PER_TICK sectors
+   (default 5), in parallel — different sectors touch different rows, so
+   they don't collide. With the 2-minute cron, all sectors fill in within
+   a few hours. */
 async function tick(env) {
-  var want = Math.max(1, parseInt(env.STEPS_PER_TICK || '3', 10) || 3);
+  var want = Math.max(1, Math.min(SECTORS.length, parseInt(env.STEPS_PER_TICK || '5', 10) || 5));
   var start = parseInt(await getState(env, 'cursor') || '0', 10) || 0;
-  var done = [];
-  for (var i = 0; i < SECTORS.length && done.length < want; i++) {
-    var idx = (start + i) % SECTORS.length;
-    var r;
-    try { r = await stepSector(env, SECTORS[idx], false); }
-    catch (e) { console.error('[valuechain]', SECTORS[idx], e.message); continue; }
-    if (r.did !== 'nothing') {
-      await setState(env, 'cursor', (idx + 1) % SECTORS.length);
-      console.log('[valuechain]', SECTORS[idx], JSON.stringify(r));
-      done.push(r);
-    }
-  }
-  return done.length ? done : { did: 'nothing' };
+  var picks = [];
+  for (var i = 0; i < want; i++) picks.push(SECTORS[(start + i) % SECTORS.length]);
+  await setState(env, 'cursor', (start + want) % SECTORS.length);
+  var results = await Promise.all(picks.map(function (sec) {
+    return stepSector(env, sec, false).then(function (r) {
+      if (r.did !== 'nothing') console.log('[valuechain]', sec, JSON.stringify(r));
+      return r;
+    }, function (e) { console.error('[valuechain]', sec, e.message); return { sector: sec, did: 'error' }; });
+  }));
+  return results;
 }
 
 async function stepSector(env, sector, force) {
@@ -300,9 +299,9 @@ async function geminiOnPdf(env, pdfRes, name, prompt) {
       file = await g.json();
     }
     if (file.state !== 'ACTIVE') throw transient('Gemini file ' + file.state);
-    var text = await genWithFallback(env, env.GEMINI_MODEL || 'gemini-flash-latest,gemini-3.5-flash-lite', {
+    var text = await genWithFallback(env, env.GEMINI_MODEL || 'gemini-flash-latest,gemini-3.5-flash-lite,gemini-4-hydrogen,gemini-helium', {
       contents: [{ role: 'user', parts: [{ file_data: { mime_type: 'application/pdf', file_uri: file.uri } }, { text: prompt }] }],
-      generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 32768 }
     });
     return parseJson(text);
   } finally {
@@ -329,7 +328,7 @@ async function genWithFallback(env, list, body) {
       }
       lastStatus = res.status;
       if ([401, 402, 403].indexOf(res.status) >= 0) throw transient('Gemini ' + res.status);
-      if ([429, 500, 503].indexOf(res.status) < 0) break;
+      if ([429, 500, 502, 503, 504, 524].indexOf(res.status) < 0) break;
       if (a === 0) await new Promise(function (r) { setTimeout(r, 2000); });
     }
     console.warn('[valuechain] model busy/failed, falling back from', models[m], lastStatus);
