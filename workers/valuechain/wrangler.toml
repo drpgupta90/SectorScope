@@ -18,6 +18,10 @@ binding = "SECTORSCOPE"
 service = "sectorscope"
 
 [[services]]
+binding = "INDIANAPI"
+service = "indianapi"
+
+[[services]]
 binding = "ANNUALREPORTS"
 service = "annualreports"
 

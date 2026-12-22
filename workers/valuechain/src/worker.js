@@ -228,6 +228,24 @@ async function saveRead(env, sector, fy, symbol, tier, status, body, note, chain
 async function arPdf(env, symbol, fy) {
   var ov = await env.VC_DB.prepare('SELECT url FROM vc_ar_override WHERE symbol=? AND fy=?').bind(symbol, fy).first();
   var company = symbol;
+  /* First choice: the indianapi worker's /annual (BSE-hosted PDF links), so
+     NSE's datacenter blocking doesn't stall reading. NSE stays as fallback. */
+  if (!ov && env.INDIANAPI) {
+    try {
+      var ir = await env.INDIANAPI.fetch('https://indianapi/annual?symbol=' + encodeURIComponent(symbol), { headers: { Origin: 'https://sectorscope.in' } });
+      var ij = ir.ok ? await ir.json() : null;
+      if (ij && Array.isArray(ij.annualReports)) {
+        company = ij.name || ij.stockName || symbol;
+        var pick = ij.annualReports.filter(function (a) { return new RegExp('\\b' + fy + '\\b').test(a.year || '') && /^https:\/\//.test(a.url || ''); })[0];
+        if (pick) {
+          var br = await fetch(pick.url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://www.bseindia.com/' } });
+          var bct = br.headers.get('content-type') || '';
+          if (br.ok && bct.indexOf('pdf') > -1) return { status: 'ok', res: br, company: company };
+          try { await br.body.cancel(); } catch (e) {}
+        }
+      }
+    } catch (e) { console.warn('[valuechain] indianapi', symbol, e && e.message); }
+  }
   if (!ov) {
     var lr = await env.ANNUALREPORTS.fetch('https://annualreports/ar?symbol=' + encodeURIComponent(symbol));
     var lj = null;
