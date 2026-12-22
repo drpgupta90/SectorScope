@@ -2,8 +2,8 @@
    valuechain — builds each sector's value chain from its constituents'
    annual reports, and serves it to the sector detail page.
 
-   Every 10 minutes the cron does ONE reading step for one sector
-   (round-robin), so a whole index fills in over a few hours and a quiet
+   Every 10 minutes the cron does one reading step for each of up to
+   STEPS_PER_TICK sectors (round-robin), so all sectors fill in within a day and a quiet
    year costs nothing:
 
      1. Members  — daily sync of the sector's constituents and weights
@@ -111,18 +111,24 @@ function targetFY(env) {
 function deepCount(env) { return Math.max(3, parseInt(env.DEEP_COUNT || '10', 10) || 10); }
 
 /* ── Cron: one step for the first sector (from the cursor) that has work ── */
+/* Each run takes one step for up to STEPS_PER_TICK different sectors
+   (default 3), so all 15 sectors fill in within a day instead of days. */
 async function tick(env) {
+  var want = Math.max(1, parseInt(env.STEPS_PER_TICK || '3', 10) || 3);
   var start = parseInt(await getState(env, 'cursor') || '0', 10) || 0;
-  for (var i = 0; i < SECTORS.length; i++) {
+  var done = [];
+  for (var i = 0; i < SECTORS.length && done.length < want; i++) {
     var idx = (start + i) % SECTORS.length;
-    var r = await stepSector(env, SECTORS[idx], false);
+    var r;
+    try { r = await stepSector(env, SECTORS[idx], false); }
+    catch (e) { console.error('[valuechain]', SECTORS[idx], e.message); continue; }
     if (r.did !== 'nothing') {
       await setState(env, 'cursor', (idx + 1) % SECTORS.length);
       console.log('[valuechain]', SECTORS[idx], JSON.stringify(r));
-      return r;
+      done.push(r);
     }
   }
-  return { did: 'nothing' };
+  return done.length ? done : { did: 'nothing' };
 }
 
 async function stepSector(env, sector, force) {
@@ -294,21 +300,41 @@ async function geminiOnPdf(env, pdfRes, name, prompt) {
       file = await g.json();
     }
     if (file.state !== 'ACTIVE') throw transient('Gemini file ' + file.state);
-    var gen = await fetch(GEMINI + '/v1beta/models/' + (env.GEMINI_MODEL || 'gemini-flash-lite-latest') + ':generateContent?key=' + key, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ file_data: { mime_type: 'application/pdf', file_uri: file.uri } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-      })
+    var text = await genWithFallback(env, env.GEMINI_MODEL || 'gemini-flash-latest,gemini-3.5-flash-lite', {
+      contents: [{ role: 'user', parts: [{ file_data: { mime_type: 'application/pdf', file_uri: file.uri } }, { text: prompt }] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
     });
-    var gj = await gen.json().catch(function () { return null; });
-    if (!gen.ok || !gj) throw transient('Gemini generate ' + gen.status);
-    var text = (((gj.candidates || [])[0] || {}).content || {}).parts;
-    text = (text || []).map(function (p) { return p.text || ''; }).join('');
     return parseJson(text);
   } finally {
     fetch(GEMINI + '/v1beta/' + file.name + '?key=' + key, { method: 'DELETE' }).catch(function () {});
   }
+}
+/* Gemini generateContent, walking a comma-separated model list: a model that
+   is busy (429/500/503) gets one retry, then the next model is tried. */
+async function genWithFallback(env, list, body) {
+  var models = String(list).split(',').map(function (m) { return m.trim(); }).filter(Boolean);
+  var lastStatus = 0;
+  for (var m = 0; m < models.length; m++) {
+    for (var a = 0; a < 2; a++) {
+      var res = await fetch(GEMINI + '/v1beta/models/' + models[m] + ':generateContent', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        var j = await res.json().catch(function () { return null; });
+        if (j) {
+          var parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+          return parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
+        }
+      }
+      lastStatus = res.status;
+      if ([401, 402, 403].indexOf(res.status) >= 0) throw transient('Gemini ' + res.status);
+      if ([429, 500, 503].indexOf(res.status) < 0) break;
+      if (a === 0) await new Promise(function (r) { setTimeout(r, 2000); });
+    }
+    console.warn('[valuechain] model busy/failed, falling back from', models[m], lastStatus);
+  }
+  throw transient('Gemini generate ' + lastStatus);
 }
 function transient(msg) { var e = new Error(msg); e.transient = true; return e; }
 function parseJson(text) {
@@ -371,16 +397,10 @@ function mergePrompt(sector, fy, reads) {
 }
 
 async function geminiText(env, prompt) {
-  var model = env.MERGE_MODEL || env.GEMINI_MODEL || 'gemini-flash-latest';
-  var res = await fetch(GEMINI + '/v1beta/models/' + model + ':generateContent?key=' + env.GEMINI_API_KEY, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 16000 } })
-  });
-  var j = await res.json().catch(function () { return null; });
-  if (!res.ok || !j) throw transient('Gemini merge ' + res.status);
-  var parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-  return parseJson(parts.map(function (p) { return p.text || ''; }).join(''));
+  var text = await genWithFallback(env, env.MERGE_MODEL || 'gemini-flash-latest,gemini-4-hydrogen,gemini-3.5-flash-lite', {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: 'application/json', maxOutputTokens: 32000 } });
+  return parseJson(text);
 }
 
 /* Keep only what holds together; refuse a chain that doesn't. */
