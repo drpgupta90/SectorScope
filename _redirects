@@ -13,4 +13,5 @@
 /videos/    /index.html   200
 
 # Worker source lives in this repo but is deployed with wrangler, not Pages.
-/workers/*  /404  404
+# Pages redirects cannot return 404, so send these paths to the home page.
+/workers/*  /  302
