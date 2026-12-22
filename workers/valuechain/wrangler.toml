@@ -2,9 +2,9 @@ name = "valuechain"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
-# One reading step every 10 minutes, round-robin across sectors.
+# Every 2 minutes: one reading step for each of the next 5 sectors, in parallel.
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["*/2 * * * *"]
 
 [[d1_databases]]
 binding = "VC_DB"
@@ -29,10 +29,10 @@ service = "annualreports"
 # Leave VC_FY empty to pick the year automatically (Oct onwards = this
 # year's reports). Set e.g. "2026" to pin it.
 VC_FY = ""
-GEMINI_MODEL = "gemini-flash-latest,gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-flash-latest,gemini-3.5-flash-lite,gemini-4-hydrogen,gemini-helium"
 # Joining step: a stronger model than the per-report reads.
 MERGE_MODEL = "gemini-flash-latest,gemini-4-hydrogen,gemini-3.5-flash-lite"
-STEPS_PER_TICK = "3"
+STEPS_PER_TICK = "5"
 DEEP_COUNT = "10"
 
 # Secrets (wrangler secret put <NAME>, from this folder):
