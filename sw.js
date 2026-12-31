@@ -7,7 +7,7 @@
  *     URL so ?v= cache-busting produces a fresh entry automatically.
  */
 
-const VERSION = 'ss-v2';
+const VERSION = 'ss-v3';
 const SHELL_CACHE = `shell-${VERSION}`;
 const RUNTIME_CACHE = `runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -115,6 +115,9 @@ async function handleStatic(request) {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
+
+  // Standalone page: must never be saved as, or replaced by, the app shell.
+  if (url.pathname.startsWith('/gift2027')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigation(event));
