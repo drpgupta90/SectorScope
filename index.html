@@ -2054,6 +2054,24 @@ html.light .cm-paywall{background:rgba(var(--lbg-rgb),.7)}
 @keyframes dwUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @keyframes dwFlick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
 @media (prefers-reduced-motion:reduce){#dwOv,#dwOv *{animation:none!important;opacity:1!important}#dwOv canvas{display:none}}
+/* ny: New Year 2027 greeting */
+#nyOv{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 100%,#343a78,#0c0f26 62%,#070918);animation:nyIn .4s ease both}
+#nyOv.nyOut{animation:nyOutK .6s ease forwards}
+#nyOv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#nyOv .nyBox{position:relative;text-align:center;padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#nyOv .nyHi{font-family:var(--cond);font-weight:600;font-size:clamp(24px,6.5vw,38px);line-height:1.1;color:#f3f5ff;margin:0;opacity:0;animation:nyUp .5s ease .2s forwards}
+#nyOv .nyYr{display:flex;font-family:'Bebas Neue',var(--ttl);font-weight:400;font-size:clamp(112px,32vw,230px);line-height:1;height:1em;overflow:hidden;color:#ffd166;opacity:0;animation:nyUp .5s ease .35s forwards}
+#nyOv .nyYr span{display:block;height:1em}
+#nyOv .nyRoll{height:1em}
+#nyOv .nyRoll i{display:block;font-style:normal;height:1em;animation:nyRollK .8s cubic-bezier(.6,-.2,.25,1.15) 1.25s both}
+#nyOv .nySig{font-family:var(--body);font-size:clamp(14px,3.8vw,17px);color:#c6cdea;opacity:0;animation:nyUp .5s ease 1.9s forwards}
+#nyOv .nySkip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-family:var(--body);font-size:12px;color:#a3acd0}
+@keyframes nyIn{from{opacity:0}to{opacity:1}}
+@keyframes nyOutK{to{opacity:0;visibility:hidden}}
+@keyframes nyUp{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes nyRollK{from{transform:translateY(0)}to{transform:translateY(-1em)}}
+@media (prefers-reduced-motion:reduce){#nyOv,#nyOv *{animation:none!important;opacity:1!important}#nyOv .nyRoll i{transform:translateY(-1em)}#nyOv canvas{display:none}}
 /* bf: Warren Buffett tribute, Dec 2026 */
 #bfOv{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
   background:rgba(20,20,19,.45);-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1);
@@ -17121,6 +17139,77 @@ async function submitDeleteAccount(){
 
   if (document.body) dwShow();
   else document.addEventListener('DOMContentLoaded', dwShow);
+})();
+</script>
+<script>
+/* ny: New Year 2027 greeting, 31 Dec 2026 - 2 Jan 2027 IST, once per device; ?newyear=1 forces. Safe to remove after 2 Jan 2027 */
+(function(){
+  var nyForce = /[?&]newyear=1\b/.test(location.search);
+  var nyNow = Date.now();
+  var nyFrom = Date.UTC(2026,11,30,18,30);  /* 31 Dec 2026 00:00 IST */
+  var nyTo   = Date.UTC(2027,0,2,18,30);    /* 3 Jan 2027 00:00 IST  */
+  var nyKey  = 'ss_ny_2027';
+  if (!nyForce){
+    if (nyNow < nyFrom || nyNow >= nyTo) return;
+    try{ if (localStorage.getItem(nyKey)) return; }catch(e){ return; }
+    if (navigator.webdriver) return;
+    try{ localStorage.setItem(nyKey, '1'); }catch(e){}
+  }
+
+  var nyShow = function(){
+    if (document.getElementById('nyOv')) return;
+    var ov = document.createElement('div');
+    ov.id = 'nyOv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Happy New Year 2027');
+    ov.innerHTML = '<canvas></canvas><div class="nyBox"><h2 class="nyHi">Happy New Year</h2>'+
+      '<div class="nyYr" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span class="nyRoll"><i>6</i><i>7</i></span></div>'+
+      '<div class="nySig">Warm wishes from SectorScope</div></div>'+
+      '<div class="nySkip">Tap anywhere to continue</div>';
+    document.body.appendChild(ov);
+
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cv = ov.querySelector('canvas'), cx = cv.getContext && cv.getContext('2d'), raf = 0, parts = [], rockets = [];
+    var W = innerWidth, H = innerHeight;
+    if (cx){ var d = Math.min(window.devicePixelRatio||1,2); cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); }
+    var cols = ['#ffd166','#ff7a90','#7cc7ff','#9af0c0','#fff3d0'];
+    /* launch time (ms), x and burst height as fractions of the screen */
+    var plan = [[150,.22,.24],[600,.78,.2],[1000,.5,.13],[1650,.14,.36],[1750,.86,.34],[2100,.34,.15],[2350,.68,.17]];
+    var burst = function(x,y,c){ var n = W < 600 ? 38 : 56, v = Math.min(W,900)/260 + 1.2;
+      for (var i=0;i<n;i++){ var a = i/n*6.283, s = v*(i%2 ? 1 : .6)*(.9+Math.random()*.2);
+        parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%5 ? c : '#ffffff'}); } };
+    var t0 = 0, last = 0;
+    var tick = function(t){
+      if (!t0){ t0 = t; last = t; }
+      var e = t - t0, k = Math.min((t - last)/16.7, 3), i, p; last = t;
+      cx.clearRect(0,0,W,H); cx.lineCap = 'round'; cx.lineWidth = 2;
+      while (plan.length && e >= plan[0][0]){ p = plan.shift(); rockets.push({x:p[1]*W, y1:p[2]*H, t:e, c:cols[plan.length%5]}); }
+      for (i=rockets.length-1;i>=0;i--){ p = rockets[i];
+        var q = Math.min((e - p.t)/600, 1), y = H + (p.y1 - H)*(1 - (1-q)*(1-q));
+        if (q >= 1){ burst(p.x, p.y1, p.c); rockets.splice(i,1); continue; }
+        cx.globalAlpha = .9; cx.strokeStyle = p.c; cx.beginPath(); cx.moveTo(p.x,y); cx.lineTo(p.x,y+26*(1-q)+4); cx.stroke(); }
+      for (i=parts.length-1;i>=0;i--){ p = parts[i];
+        p.x += p.vx*k; p.y += p.vy*k; p.vy += .03*k; var f = Math.pow(.972,k); p.vx *= f; p.vy *= f; p.l -= .0125*k;
+        if (p.l <= 0){ parts.splice(i,1); continue; }
+        cx.globalAlpha = p.l; cx.strokeStyle = p.c; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(p.x-p.vx*3,p.y-p.vy*3); cx.stroke(); }
+      cx.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    };
+    if (cx && !reduce) raf = requestAnimationFrame(tick);
+
+    var done = false;
+    var onKey = function(ev){ if (ev.key === 'Escape') close(); };
+    var close = function(){
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey);
+      ov.classList.add('nyOut');
+      setTimeout(function(){ cancelAnimationFrame(raf); if (ov.parentNode) ov.parentNode.removeChild(ov); }, 650);
+    };
+    ov.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    setTimeout(close, reduce ? 2500 : 4400);
+  };
+
+  if (document.body) nyShow();
+  else document.addEventListener('DOMContentLoaded', nyShow);
 })();
 </script>
 <script id="ss-spectrum-toggle">
