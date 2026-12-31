@@ -26,6 +26,9 @@
 /offline.html
   Cache-Control: no-cache
 
+/gift2027
+  Cache-Control: no-cache
+
 # ── Service worker ──
 # Browsers cap SW script caching at 24h on their own, but an intermediary
 # cache can still hide a deployed update. no-cache removes that window.

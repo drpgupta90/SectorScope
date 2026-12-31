@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#0c0f26">
+<title>Gift a month of SectorScope</title>
+<!-- New Year 2027 gift page. Closes 16 Jan 2027 00:00 IST; safe to delete after that. Logic lives in the worker: src/gift2027.js -->
+<link rel="icon" href="/assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&family=Bebas+Neue&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;background:#0c0f26 radial-gradient(ellipse at 50% 100%,#343a78,#0c0f26 65%) no-repeat fixed;color:#eef1ff;
+  font:400 17px/1.55 'Barlow',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 16px}
+.brand{font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#eef1ff;text-decoration:none}
+main{width:100%;max-width:440px;margin:auto 0;padding:32px 0}
+h1{font:600 clamp(34px,9vw,44px)/1.08 'Barlow Condensed',sans-serif;color:#ffd166;margin-bottom:12px;text-wrap:balance}
+p{color:#c9d0ee;margin-bottom:14px;overflow-wrap:anywhere}
+p b{color:#fff;font-weight:600}
+form{margin-top:26px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.hint{font-size:15px;color:#b3bbdf;margin:6px 0 0}
+.f{margin-bottom:20px}
+input{width:100%;height:50px;border:1px solid #6a73ab;border-radius:8px;background:#0a0d22;color:#fff;font:inherit;padding:0 14px}
+input[aria-invalid=true]{border-color:#ff9d9d}
+.err{color:#ffb3b3;font-size:15px;margin:6px 0 0}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:8px;border:0;font:600 17px/1.2 'Barlow',sans-serif;cursor:pointer;text-decoration:none;background:#ffd166;color:#12163a}
+button:hover,.btn:hover{background:#ffdd8c}
+button:disabled{opacity:.6;cursor:default}
+.wide{width:100%}
+.ghost{background:transparent;color:#eef1ff;border:1px solid #6a73ab}
+.ghost:hover{background:#262c5c}
+:focus-visible{outline:3px solid #7cc7ff;outline-offset:2px}
+h1:focus{outline:none}
+dialog{margin:auto;width:calc(100% - 32px);max-width:420px;border:0;border-radius:12px;padding:26px 24px;background:#1b2050;color:#eef1ff}
+dialog::backdrop{background:rgba(5,7,20,.75)}
+dialog h2{font:600 27px/1.15 'Barlow Condensed',sans-serif;margin-bottom:10px}
+dialog .em{display:block;background:#0a0d22;border-radius:8px;padding:12px 14px;margin:0 0 14px;color:#ffd166;font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;margin-top:20px}.row>*{flex:1}
+footer{font-size:14px;color:#aab2d8;text-align:center}
+footer a{color:#dfe4ff}
+</style>
+</head>
+<body>
+<a class="brand" href="/">SectorScope</a>
+<main aria-live="polite">
+  <section id="loading"><p>Opening your gift…</p></section>
+
+  <section id="ready" hidden>
+    <h1>Gift a free month of SectorScope</h1>
+    <p>Give one friend or family member 1 month of SectorScope Plus. It costs neither of you anything, and it stops by itself.</p>
+    <form id="form" novalidate>
+      <div class="f">
+        <label for="name">Your name</label>
+        <input id="name" maxlength="40" autocomplete="name" aria-describedby="nameErr">
+        <p class="err" id="nameErr" hidden></p>
+      </div>
+      <div class="f">
+        <label for="to">Their Gmail address</label>
+        <input id="to" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="toHint toErr">
+        <p class="err" id="toErr" hidden></p>
+        <p class="hint" id="toHint">They will sign in with this address.</p>
+      </div>
+      <button class="wide">Continue</button>
+      <p class="hint">You can gift one person, until 15 January 2027.</p>
+    </form>
+  </section>
+
+  <section id="msg" hidden><h1 id="msgH" tabindex="-1"></h1><p id="msgP"></p><a class="btn" id="msgB" href="/">Open SectorScope</a></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgH">
+  <h2 id="dlgH">Gift 1 month to this person?</h2>
+  <span class="em" id="dlgTo"></span>
+  <p>Their access starts straight away and we will email them. You can't change the address afterwards.</p>
+  <p class="err" id="dlgErr" role="alert" hidden></p>
+  <div class="row"><button type="button" class="ghost" id="back">Go back</button><button type="button" id="yes">Yes, gift it</button></div>
+</dialog>
+<footer>Need help? <a href="mailto:help@sectorscope.in">help@sectorscope.in</a></footer>
+<script>
+(function(){
+  var API = 'https://sectorscope.prashant-06f.workers.dev/gift2027';
+  var $ = function(id){ return document.getElementById(id); };
+  var q = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  var auth = { e: q.get('e') || '', t: q.get('t') || '' };
+  var dlg = $('dlg'), busy = false;
+
+  var post = function(extra){
+    return fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(Object.assign({}, auth, extra)) })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+  };
+  var show = function(id){ ['loading','ready','msg'].forEach(function(k){ $(k).hidden = k !== id; }); };
+  /* parts: strings are plain text, arrays are bold */
+  var message = function(h, parts, btn, onBtn){
+    $('msgH').textContent = h; var p = $('msgP'); p.textContent = '';
+    parts.forEach(function(x){ if (Array.isArray(x)){ var b = document.createElement('b'); b.textContent = x[0]; p.appendChild(b); } else p.appendChild(document.createTextNode(x)); });
+    $('msgB').textContent = btn || 'Open SectorScope';
+    $('msgB').onclick = onBtn ? function(ev){ ev.preventDefault(); onBtn(); } : null;
+    show('msg'); $('msgH').focus({ preventScroll:true });
+  };
+  var fieldErr = function(id, text){
+    $(id + 'Err').textContent = text || ''; $(id + 'Err').hidden = !text;
+    if (text){ $(id).setAttribute('aria-invalid','true'); $(id).focus(); } else $(id).removeAttribute('aria-invalid');
+  };
+  var ERR = {
+    name:   ['name', 'Enter your name, up to 40 letters, with no web links.'],
+    email:  ['to', 'Check this address. It should look like name@gmail.com.'],
+    self:   ['to', 'This is your own address. Enter a friend or family member\u2019s.'],
+    hasplus:['to', 'This person already has SectorScope Plus. Please choose someone else.'],
+    gotgift:['to', 'Someone has already gifted this person a month. Please choose someone else.']
+  };
+  var render = function(r){
+    if (r.state === 'ready'){ show('ready'); if (r.error && ERR[r.error]) fieldErr(ERR[r.error][0], ERR[r.error][1]); return; }
+    if (r.state === 'done') return message('Your gift is on its way', [[r.to], ' now has SectorScope Plus until ', [r.until], '. ',
+      r.mailed ? 'We have emailed them the details.' : 'We could not send them an email, so please tell them to sign in at sectorscope.in with this address.']);
+    if (r.state === 'used') return message('You have already sent your gift', ['It went to ', [r.to], ', who has SectorScope Plus until ', [r.until], '.']);
+    if (r.state === 'ended') return message('This offer has ended', ['Gifts closed on 15 January 2027. Thank you for being with SectorScope.']);
+    if (r.state === 'notplus') return message('Gifting is for Plus members', ['Your SectorScope Plus is not active right now. If that looks wrong, write to help@sectorscope.in.']);
+    message('Open this page from your email', ['Use the \u201cGift 1 month free\u201d button in the New Year email we sent you. The link there is personal to you.']);
+  };
+  var load = function(){
+    show('loading');
+    if (!auth.e || !auth.t) return render({ state:'invalid' });
+    post({}).then(render).catch(function(){ message('We could not open your gift', ['Please check your internet connection and try again.'], 'Try again', load); });
+  };
+
+  $('form').addEventListener('submit', function(ev){
+    ev.preventDefault(); fieldErr('name'); fieldErr('to');
+    var n = $('name').value.trim(), t = $('to').value.trim().toLowerCase();
+    if (!n) return fieldErr('name', 'Enter your name so they know who sent it.');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(t)) return fieldErr.apply(null, ERR.email);
+    if (t === auth.e.toLowerCase()) return fieldErr.apply(null, ERR.self);
+    $('dlgTo').textContent = t; $('dlgErr').hidden = true; dlg.showModal(); $('yes').focus();
+  });
+  $('back').addEventListener('click', function(){ dlg.close(); $('to').focus(); });
+  dlg.addEventListener('cancel', function(ev){ if (busy) ev.preventDefault(); });
+  $('yes').addEventListener('click', function(){
+    if (busy) return; busy = true; $('yes').disabled = $('back').disabled = true; $('yes').textContent = 'Sending…';
+    post({ action:'gift', to: $('dlgTo').textContent, name: $('name').value.trim() })
+      .then(function(r){ dlg.close(); render(r); })
+      .catch(function(){ $('dlgErr').textContent = 'That did not go through. Please try again.'; $('dlgErr').hidden = false; })
+      .then(function(){ busy = false; $('yes').disabled = $('back').disabled = false; $('yes').textContent = 'Yes, gift it'; });
+  });
+  window.addEventListener('hashchange', function(){ location.reload(); });
+  load();
+})();
+</script>
+</body>
+</html>
